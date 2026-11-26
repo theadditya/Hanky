@@ -15,10 +15,14 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
             intent.action == "android.intent.action.QUICKBOOT_POWERON"
         ) {
-            // 1. Reschedule 1-hour inactivity reminder
+            // 1. Reschedule daytime inactivity & 2x/day planning reminders
             InactivityReminderManager.scheduleInactivityAlarm(context)
+            DailyPlanningReminderManager.scheduleNextPlanningReminder(context)
 
-            // 2. Reschedule midnight streak evaluation
+            // 2. Reschedule morning wake-up alarm
+            BedtimeAlarmManager.scheduleWakeAlarm(context)
+
+            // 3. Reschedule midnight streak evaluation
             scheduleMidnightStreakWorker(context)
         }
     }

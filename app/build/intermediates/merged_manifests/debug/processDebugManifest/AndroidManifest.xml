@@ -76,6 +76,17 @@
                 android:value="Focus session timer and distraction enforcement" />
         </service>
 
+        <!-- Morning Wake-Up Alarm Foreground Service -->
+        <service
+            android:name="com.theadditya.hanky.service.WakeAlarmService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" >
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Scheduled morning wake-up alarm playback" />
+        </service>
+
         <!-- Phone call state broadcast receiver -->
         <receiver
             android:name="com.theadditya.hanky.service.PhoneCallReceiver"
@@ -85,13 +96,37 @@
             </intent-filter>
         </receiver>
 
-        <!-- Inactivity alarm receiver for hourly notifications -->
+        <!-- Inactivity alarm receiver for unfinished-task reminders -->
         <receiver
             android:name="com.theadditya.hanky.service.InactivityReceiver"
             android:exported="false" >
             <intent-filter>
                 <action android:name="com.theadditya.hanky.ACTION_INACTIVITY_CHECK" />
                 <action android:name="com.theadditya.hanky.ACTION_TEST_CHIME" />
+                <action android:name="com.theadditya.hanky.ACTION_DISMISS_INACTIVITY_ALERT" />
+                <action android:name="com.theadditya.hanky.ACTION_SNOOZE_INACTIVITY_ALERT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Twice-daily planning reminder receiver when 0 tasks are planned -->
+        <receiver
+            android:name="com.theadditya.hanky.service.DailyPlanningReceiver"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="com.theadditya.hanky.ACTION_PLANNING_CHECK" />
+                <action android:name="com.theadditya.hanky.ACTION_DISMISS_PLANNING" />
+                <action android:name="com.theadditya.hanky.ACTION_TEST_PLANNING" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Bedtime wake-up alarm receiver -->
+        <receiver
+            android:name="com.theadditya.hanky.service.BedtimeAlarmReceiver"
+            android:exported="false" >
+            <intent-filter>
+                <action android:name="com.theadditya.hanky.ACTION_BEDTIME_WAKE_ALARM" />
+                <action android:name="com.theadditya.hanky.ACTION_DISMISS_BEDTIME_ALARM" />
+                <action android:name="com.theadditya.hanky.ACTION_TEST_WAKE_ALARM" />
             </intent-filter>
         </receiver>
 

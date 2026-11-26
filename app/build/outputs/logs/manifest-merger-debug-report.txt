@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-111:12
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-111:12
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-111:12
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-111:12
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
 MERGED from [androidx.work:work-runtime-ktx:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/76be40d845b46c350e3c91711fd5d26b/transformed/work-runtime-ktx-2.10.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:17:1-145:12
 MERGED from [androidx.navigation:navigation-common:2.8.4] /home/theadditya/.gradle/caches/8.13/transforms/4b7ade9c80fac027c1570c262527c94d/transformed/navigation-common-2.8.4/AndroidManifest.xml:17:1-22:12
@@ -145,8 +145,8 @@ MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/
 	android:name
 		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:35:22-78
 application
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-109:19
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-109:19
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-144:19
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-144:19
 MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:28:5-143:19
 MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:28:5-143:19
 MERGED from [androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
@@ -207,72 +207,130 @@ ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:62:13-64:83
 		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:64:17-80
 	android:name
 		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:63:17-76
+service#com.theadditya.hanky.service.WakeAlarmService
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:68:9-76:19
+	android:enabled
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:70:13-35
+	android:exported
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:71:13-37
+	android:foregroundServiceType
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:72:13-55
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:69:13-53
 receiver#com.theadditya.hanky.service.PhoneCallReceiver
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:68:9-74:20
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:79:9-85:20
 	android:exported
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:70:13-36
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:81:13-36
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:69:13-54
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:80:13-54
 intent-filter#action:name:android.intent.action.PHONE_STATE
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:71:13-73:29
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:82:13-84:29
 action#android.intent.action.PHONE_STATE
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:72:17-76
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:83:17-76
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:72:25-73
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:83:25-73
 receiver#com.theadditya.hanky.service.InactivityReceiver
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:77:9-84:20
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:88:9-97:20
 	android:exported
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:79:13-37
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:90:13-37
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:78:13-55
-intent-filter#action:name:com.theadditya.hanky.ACTION_INACTIVITY_CHECK+action:name:com.theadditya.hanky.ACTION_TEST_CHIME
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:80:13-83:29
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:89:13-55
+intent-filter#action:name:com.theadditya.hanky.ACTION_DISMISS_INACTIVITY_ALERT+action:name:com.theadditya.hanky.ACTION_INACTIVITY_CHECK+action:name:com.theadditya.hanky.ACTION_SNOOZE_INACTIVITY_ALERT+action:name:com.theadditya.hanky.ACTION_TEST_CHIME
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:91:13-96:29
 action#com.theadditya.hanky.ACTION_INACTIVITY_CHECK
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:81:17-87
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:17-87
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:81:25-84
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:25-84
 action#com.theadditya.hanky.ACTION_TEST_CHIME
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:82:17-81
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:93:17-81
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:82:25-78
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:93:25-78
+action#com.theadditya.hanky.ACTION_DISMISS_INACTIVITY_ALERT
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:94:17-95
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:94:25-92
+action#com.theadditya.hanky.ACTION_SNOOZE_INACTIVITY_ALERT
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:95:17-94
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:95:25-91
+receiver#com.theadditya.hanky.service.DailyPlanningReceiver
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:100:9-108:20
+	android:exported
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:102:13-37
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:101:13-58
+intent-filter#action:name:com.theadditya.hanky.ACTION_DISMISS_PLANNING+action:name:com.theadditya.hanky.ACTION_PLANNING_CHECK+action:name:com.theadditya.hanky.ACTION_TEST_PLANNING
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:103:13-107:29
+action#com.theadditya.hanky.ACTION_PLANNING_CHECK
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:104:17-85
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:104:25-82
+action#com.theadditya.hanky.ACTION_DISMISS_PLANNING
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:105:17-87
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:105:25-84
+action#com.theadditya.hanky.ACTION_TEST_PLANNING
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:106:17-84
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:106:25-81
+receiver#com.theadditya.hanky.service.BedtimeAlarmReceiver
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:111:9-119:20
+	android:exported
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:113:13-37
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:112:13-57
+intent-filter#action:name:com.theadditya.hanky.ACTION_BEDTIME_WAKE_ALARM+action:name:com.theadditya.hanky.ACTION_DISMISS_BEDTIME_ALARM+action:name:com.theadditya.hanky.ACTION_TEST_WAKE_ALARM
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:114:13-118:29
+action#com.theadditya.hanky.ACTION_BEDTIME_WAKE_ALARM
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:115:17-89
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:115:25-86
+action#com.theadditya.hanky.ACTION_DISMISS_BEDTIME_ALARM
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:116:17-92
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:116:25-89
+action#com.theadditya.hanky.ACTION_TEST_WAKE_ALARM
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:117:17-86
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:117:25-83
 receiver#com.theadditya.hanky.service.BootReceiver
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:87:9-94:20
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:122:9-129:20
 	android:exported
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:89:13-36
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:124:13-36
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:88:13-49
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:123:13-49
 intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.QUICKBOOT_POWERON
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:90:13-93:29
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:125:13-128:29
 action#android.intent.action.BOOT_COMPLETED
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:91:17-79
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:126:17-79
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:91:25-76
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:126:25-76
 action#android.intent.action.QUICKBOOT_POWERON
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:17-82
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:127:17-82
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:25-79
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:127:25-79
 receiver#com.theadditya.hanky.widget.HankyWidgetProvider
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:97:9-107:20
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:132:9-142:20
 	android:exported
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:99:13-36
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:134:13-36
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:98:13-55
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:133:13-55
 intent-filter#action:name:android.appwidget.action.APPWIDGET_UPDATE+action:name:com.theadditya.hanky.ACTION_UPDATE_WIDGET
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:100:13-103:29
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:135:13-138:29
 action#android.appwidget.action.APPWIDGET_UPDATE
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:101:17-84
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:17-84
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:101:25-81
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:25-81
 action#com.theadditya.hanky.ACTION_UPDATE_WIDGET
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:102:17-84
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:17-84
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:102:25-81
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:25-81
 meta-data#android.appwidget.provider
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:104:13-106:61
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:13-141:61
 	android:resource
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:106:17-58
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:141:17-58
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:105:17-58
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:17-58
 uses-sdk
 INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml

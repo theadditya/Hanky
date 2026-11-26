@@ -26,6 +26,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HankyRepository(
     private val database: HankyDatabase,
     val preferences: PreferencesManager
@@ -46,6 +47,19 @@ class HankyRepository(
 
     init {
         repoScope.launch {
+            // Immediate synchronous pre-fill if user ID is known
+            val initialUserId = preferences.cachedUserId
+            if (initialUserId > 0) {
+                val preloadedUser = userDao.getUserByIdSync(initialUserId)
+                if (preloadedUser != null) {
+                    cachedUser = preloadedUser
+                    _activeUserFlow.value = preloadedUser
+                    if (preloadedUser.profilePictureUri != null) {
+                        preferences.setProfilePictureUri(preloadedUser.profilePictureUri)
+                    }
+                }
+            }
+
             preferences.currentUserId.flatMapLatest { userId ->
                 if (userId > 0) {
                     userDao.getUserById(userId)
@@ -55,6 +69,9 @@ class HankyRepository(
             }.collect { user ->
                 cachedUser = user
                 _activeUserFlow.value = user
+                if (user?.profilePictureUri != null) {
+                    preferences.setProfilePictureUri(user.profilePictureUri)
+                }
             }
         }
     }
@@ -242,6 +259,13 @@ class HankyRepository(
         _activeUserFlow.value = null
         preferences.clearSession()
         preferences.updateStreak(0)
+        val app = HankyApplication.instance
+        if (com.theadditya.hanky.service.FocusForegroundService.serviceState.value is com.theadditya.hanky.service.FocusForegroundService.FocusState.Running) {
+            com.theadditya.hanky.service.FocusForegroundService.stopFocus(app)
+        }
+        com.theadditya.hanky.service.InactivityReminderManager.cancelInactivityAlarm(app)
+        com.theadditya.hanky.service.DailyPlanningReminderManager.cancelPlanningReminders(app)
+        com.theadditya.hanky.service.AlarmSoundController.stop(app)
     }
 
     suspend fun updateUserProfile(user: UserEntity): Result<Unit> {
@@ -253,7 +277,8 @@ class HankyRepository(
         userDao.update(user)
         cachedUser = user
         _activeUserFlow.value = user
-        preferences.updateProfile(user.username, user.bio)
+        preferences.updateProfile(user.username, user.bio, user.profilePictureUri)
+        preferences.setProfilePictureUri(user.profilePictureUri)
         return Result.success(Unit)
     }
 
@@ -306,6 +331,7 @@ class HankyRepository(
             penaltyMinutesPerInfraction = penaltyMinutesPerInfraction
         )
         val id = activityDao.insert(activity)
+        com.theadditya.hanky.service.InactivityReminderManager.recordActivity(HankyApplication.instance)
         com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(HankyApplication.instance)
         return id
     }
@@ -328,6 +354,7 @@ class HankyRepository(
 
     suspend fun markCompleted(activityId: Long) {
         activityDao.markCompleted(activityId)
+        com.theadditya.hanky.service.InactivityReminderManager.recordActivity(HankyApplication.instance)
         com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(HankyApplication.instance)
     }
 

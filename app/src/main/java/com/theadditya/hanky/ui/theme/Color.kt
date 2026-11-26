@@ -1,7 +1,8 @@
 package com.theadditya.hanky.ui.theme
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -133,6 +134,7 @@ enum class ColorThemePalette(
 /**
  * Resolved dynamic theme color state for the active mode & palette.
  */
+@Immutable
 data class NeoThemeColors(
     val isDark: Boolean,
     val background: Color,
@@ -154,7 +156,7 @@ data class NeoThemeColors(
     val brandGradient: Brush
 )
 
-val LocalHankyColors = staticCompositionLocalOf<NeoThemeColors> {
+val LocalHankyColors = compositionLocalOf<NeoThemeColors> {
     error("LocalHankyColors not provided. Ensure HankyTheme wraps the content hierarchy.")
 }
 

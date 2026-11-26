@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.theadditya.hanky.R
+import com.theadditya.hanky.ui.components.HankyThemedLogo
 import com.theadditya.hanky.ui.theme.AccentOrange
 import com.theadditya.hanky.ui.theme.DarkBackground
 import com.theadditya.hanky.ui.theme.TextPrimary
@@ -90,9 +88,8 @@ fun SplashScreen(
                     .background(AccentOrange.copy(alpha = auraAlpha))
             )
 
-            // Crisp 3D Shape Logo
-            Image(
-                painter = painterResource(id = R.drawable.ic_hanky_logo),
+            // Crisp Theme-Reactive Vector Logo
+            HankyThemedLogo(
                 contentDescription = "Hanky Logo",
                 modifier = Modifier.size(92.dp)
             )

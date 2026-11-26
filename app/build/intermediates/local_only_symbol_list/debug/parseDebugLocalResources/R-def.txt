@@ -15,6 +15,7 @@ drawable ic_hanky_word_logo
 drawable ic_launcher_background
 drawable ic_launcher_foreground
 drawable ic_launcher_monochrome
+drawable ic_stat_hanky
 drawable widget_bg
 drawable widget_button_bg
 drawable widget_card_bg

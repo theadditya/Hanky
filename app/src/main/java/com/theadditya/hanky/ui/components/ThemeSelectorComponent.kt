@@ -1,7 +1,5 @@
 package com.theadditya.hanky.ui.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,13 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.ui.theme.*
-import kotlinx.coroutines.launch
 
 private data class ThemeModeOption(
     val key: String,
@@ -37,19 +36,19 @@ private data class ThemeModeOption(
 )
 
 /**
- * Neo-Brutalist Theme Mode & Color Palette Selector Component.
- * Supports Light & Dark modes and 6 curated color themes.
+ * High-contrast Neo-Brutalist Theme Mode, Font Size & Color Palette Selector Component.
+ * Updates theme/font/palette synchronously in lockstep with the whole app (zero lag).
  */
 @Composable
 fun ThemeAndPaletteSelectorCard(
     modifier: Modifier = Modifier
 ) {
     val prefs = HankyApplication.instance.preferencesManager
-    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
 
-    val currentThemeMode by prefs.themeMode.collectAsState(initial = "LIGHT")
-    val currentColorTheme by prefs.colorTheme.collectAsState(initial = "HANKY_ORCHID")
-    val currentFontScale by prefs.fontScale.collectAsState(initial = "DEFAULT")
+    val currentThemeMode by prefs.themeModeState.collectAsState()
+    val currentColorTheme by prefs.colorThemeState.collectAsState()
+    val currentFontScale by prefs.fontScaleState.collectAsState()
 
     Card(
         colors = CardDefaults.cardColors(containerColor = SurfaceDark),
@@ -60,7 +59,6 @@ fun ThemeAndPaletteSelectorCard(
             .neoBrutalShadow(shadowColor = NeoShadow, offsetX = 3.dp, offsetY = 3.dp, cornerRadius = 20.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Header
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Palette, contentDescription = null, tint = AccentOrange)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -94,25 +92,25 @@ fun ThemeAndPaletteSelectorCard(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                val modes = listOf(
-                    ThemeModeOption("LIGHT", "Light", Icons.Default.LightMode),
-                    ThemeModeOption("DARK", "Dark", Icons.Default.DarkMode),
-                    ThemeModeOption("SYSTEM", "System", Icons.Default.SettingsSuggest)
-                )
+                val modes = remember {
+                    listOf(
+                        ThemeModeOption("LIGHT", "Light", Icons.Default.LightMode),
+                        ThemeModeOption("DARK", "Dark", Icons.Default.DarkMode),
+                        ThemeModeOption("SYSTEM", "System", Icons.Default.SettingsSuggest)
+                    )
+                }
                 modes.forEach { mode ->
                     val isSelected = currentThemeMode.equals(mode.key, ignoreCase = true)
-                    val pillBg by animateColorAsState(
-                        targetValue = if (isSelected) AccentOrange else Color.Transparent,
-                        animationSpec = tween(durationMillis = 220),
-                        label = "themeModePillBg"
-                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(pillBg)
+                            .background(if (isSelected) AccentOrange else Color.Transparent)
                             .clickable {
-                                scope.launch { prefs.setThemeMode(mode.key) }
+                                if (!isSelected) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    prefs.setThemeMode(mode.key)
+                                }
                             }
                             .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center
@@ -161,25 +159,25 @@ fun ThemeAndPaletteSelectorCard(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                val fontSizes = listOf(
-                    "SMALL" to "A- Small",
-                    "DEFAULT" to "A Default",
-                    "LARGE" to "A+ Large"
-                )
+                val fontSizes = remember {
+                    listOf(
+                        "SMALL" to "A- Small",
+                        "DEFAULT" to "A Default",
+                        "LARGE" to "A+ Large"
+                    )
+                }
                 fontSizes.forEach { (scaleKey, scaleLabel) ->
                     val isSelected = currentFontScale.equals(scaleKey, ignoreCase = true)
-                    val fontPillBg by animateColorAsState(
-                        targetValue = if (isSelected) AccentOrange else Color.Transparent,
-                        animationSpec = tween(durationMillis = 220),
-                        label = "fontSizePillBg"
-                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(fontPillBg)
+                            .background(if (isSelected) AccentOrange else Color.Transparent)
                             .clickable {
-                                scope.launch { prefs.setFontScale(scaleKey) }
+                                if (!isSelected) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    prefs.setFontScale(scaleKey)
+                                }
                             }
                             .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center
@@ -196,7 +194,7 @@ fun ThemeAndPaletteSelectorCard(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // 3. Color Palette Selector (2 in one row for compact space-saving layout)
+            // 3. Color Palette Selector
             Text(
                 text = "ACCENT COLOR",
                 color = AccentOrange,
@@ -230,7 +228,10 @@ fun ThemeAndPaletteSelectorCard(
                                         RoundedCornerShape(12.dp)
                                     )
                                     .clickable {
-                                        scope.launch { prefs.setColorTheme(palette.id) }
+                                        if (!isSelected) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            prefs.setColorTheme(palette.id)
+                                        }
                                     }
                                     .padding(horizontal = 10.dp, vertical = 9.dp)
                             ) {

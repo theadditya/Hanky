@@ -1,10 +1,9 @@
 package com.theadditya.hanky
 
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import android.os.Build
 import com.theadditya.hanky.data.HankyDatabase
 import com.theadditya.hanky.data.repository.HankyRepository
@@ -14,8 +13,10 @@ class HankyApplication : Application() {
 
     companion object {
         const val FOCUS_CHANNEL_ID = "hanky_focus_channel"
-        const val REMINDER_CHANNEL_ID = "hanky_reminder_channel_v2"
-        const val PENALTY_CHANNEL_ID = "hanky_penalty_channel"
+        const val REMINDER_CHANNEL_ID = "hanky_reminder_channel_v3"
+        const val PLANNING_CHANNEL_ID = "hanky_planning_channel_v2"
+        const val PENALTY_CHANNEL_ID = "hanky_penalty_channel_v3"
+        const val BEDTIME_ALARM_CHANNEL_ID = "hanky_bedtime_alarm_channel_v2"
 
         lateinit var instance: HankyApplication
             private set
@@ -45,54 +46,78 @@ class HankyApplication : Application() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager = getSystemService(NotificationManager::class.java)
 
-            // Clean up legacy channel without alarm sound
-            try {
-                notificationManager.deleteNotificationChannel("hanky_reminder_channel")
-            } catch (ignored: Exception) {}
+            // Clean up legacy channels whose immutable sound/name settings were replaced
+            listOf(
+                "hanky_reminder_channel",
+                "hanky_reminder_channel_v2",
+                "hanky_planning_channel",
+                "hanky_penalty_channel",
+                "hanky_penalty_channel_v2",
+                "hanky_bedtime_alarm_channel"
+            ).forEach { legacyId ->
+                runCatching { notificationManager.deleteNotificationChannel(legacyId) }
+            }
 
-            // 1. Ongoing Focus & Daily Active Hours Channel
+            // 1. Live Focus Session Channel (silent ongoing status bar timer)
             val focusChannel = NotificationChannel(
                 FOCUS_CHANNEL_ID,
-                "Ongoing Focus & Day Countdown",
+                "Live Focus Session",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows remaining active day hours and live running task timer"
+                description = "Live timer, task progress, and remaining active hours"
                 setShowBadge(false)
             }
 
-            // 2. Hourly Inactivity Chime Channel (Strong ringtone & vibration)
-            val alarmSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-
-            val alarmAudioAttributes = AudioAttributes.Builder()
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .build()
-
+            // 2. Focus Nudges & Inactivity Channel (audio/vibration handled by AlarmSoundController)
             val reminderChannel = NotificationChannel(
                 REMINDER_CHANNEL_ID,
-                "Hourly Inactivity Reminders",
+                "Focus Nudges & Inactivity",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Chimes every 60 minutes with strong ringtone if you are inactive during waking hours"
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 800, 400, 800, 400, 1200)
-                setSound(alarmSoundUri, alarmAudioAttributes)
+                description = "Interactive reminders when unfinished daily tasks are waiting"
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
 
-            // 3. Distraction Penalty Channel
+            // 3. Daily Planning Reminders Channel (audio handled by AlarmSoundController)
+            val planningChannel = NotificationChannel(
+                PLANNING_CHANNEL_ID,
+                "Daily Planning Reminders",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Twice-daily gentle nudges when no tasks have been planned yet"
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+
+            // 4. Distraction Guard Alerts Channel (audio handled by AlarmSoundController)
             val penaltyChannel = NotificationChannel(
                 PENALTY_CHANNEL_ID,
-                "Distraction Penalty Alerts",
+                "Distraction Guard Alerts",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Alerts when a distraction app is opened with penalty added"
-                enableVibration(true)
+                description = "Instant alerts when a blocked distraction app pauses your session"
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+
+            // 5. Morning Wake-Up Alarm Channel (audio/vibration handled by WakeAlarmService)
+            val bedtimeAlarmChannel = NotificationChannel(
+                BEDTIME_ALARM_CHANNEL_ID,
+                "Morning Wake-Up Alarm",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Scheduled wake-up alarm at the end of your sleep window"
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
 
             notificationManager.createNotificationChannels(
-                listOf(focusChannel, reminderChannel, penaltyChannel)
+                listOf(focusChannel, reminderChannel, planningChannel, penaltyChannel, bedtimeAlarmChannel)
             )
         }
     }

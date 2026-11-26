@@ -13,10 +13,19 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -26,12 +35,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.theadditya.hanky.ui.components.neoBrutalShadow
 import androidx.core.content.ContextCompat
 import com.theadditya.hanky.util.PermissionUtils
 import androidx.lifecycle.Lifecycle
@@ -223,10 +236,16 @@ fun DedicatedFocusScreen(
             }
         }
 
-        // Center Clock & Status
+        // Center Clock & Status (scrollable so banners + large font never clip bottom controls)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 12.dp)
+                .animateContentSize()
         ) {
             // Data Mode Banner (before session starts)
             if (!isStarted) {
@@ -407,41 +426,82 @@ fun DedicatedFocusScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Big Live Countdown Clock
-            Text(
-                text = timeFormatted,
-                fontSize = 54.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                color = if (isFinishedEligible) AccentGreen else TextPrimary,
-                letterSpacing = 2.sp
+            // Circular Neo-Brutalist Countdown Ring + Tabular Clock
+            val animatedSweep by animateFloatAsState(
+                targetValue = progressFraction,
+                animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
+                label = "focusRingProgress"
             )
+            val ringTrackColor = NeoInset
+            val ringBorderColor = NeoBorder
+            val ringActiveColor = if (isFinishedEligible) AccentGreen else AccentOrange
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(236.dp)
+                    .neoBrutalShadow(shadowColor = NeoShadow, offsetX = 4.dp, offsetY = 4.dp, cornerRadius = 118.dp)
+                    .clip(CircleShape)
+                    .background(SurfaceDark)
+                    .border(BorderStroke(2.dp, ringBorderColor), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp)
+                ) {
+                    val strokeW = 10.dp.toPx()
+                    drawArc(
+                        color = ringTrackColor,
+                        startAngle = -90f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                    )
+                    if (animatedSweep > 0f) {
+                        drawArc(
+                            color = ringActiveColor,
+                            startAngle = -90f,
+                            sweepAngle = 360f * animatedSweep,
+                            useCenter = false,
+                            style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                        )
+                    }
+                }
+
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = timeFormatted,
+                        fontSize = 36.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Black,
+                        color = if (isFinishedEligible) AccentGreen else TextPrimary,
+                        letterSpacing = 1.sp,
+                        style = TextStyle(fontFeatureSettings = "tnum")
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "${(progressFraction * 100).toInt()}% Complete",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isFinishedEligible) AccentGreen else TextSecondary
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = when {
                     isFinishedEligible -> "Goal Duration Fulfilled! You may finish."
                     isPaused -> "Paused (Timer Halted)"
-                    isStarted -> "Focusing... (Distractions will add +${activity.penaltyMinutesPerInfraction} min)"
+                    isStarted -> "Focusing... (Distractions add +${activity.penaltyMinutesPerInfraction} min)"
                     isOfflineGated -> "Strict offline required: Turn off internet to begin"
                     else -> "Ready to begin"
                 },
                 color = if (isFinishedEligible) AccentGreen else TextSecondary,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            LinearProgressIndicator(
-                progress = { progressFraction },
-                modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                color = if (isFinishedEligible) AccentGreen else AccentOrange,
-                trackColor = CardBackground
             )
         }
 

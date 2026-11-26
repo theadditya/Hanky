@@ -23,6 +23,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.MainActivity
+import com.theadditya.hanky.R
 import com.theadditya.hanky.data.model.ActivityEntity
 import com.theadditya.hanky.util.ActiveHoursCalculator
 import kotlinx.coroutines.CoroutineScope
@@ -126,7 +127,11 @@ class FocusForegroundService : Service() {
             ACTION_START -> {
                 val activityId = intent.getLongExtra(EXTRA_ACTIVITY_ID, -1L)
                 if (activityId != -1L) {
+                    // Satisfy Android 12+ foreground service requirement synchronously before async DB lookup
+                    startForeground(NOTIFICATION_ID, buildOngoingNotification())
                     startTracking(activityId)
+                } else {
+                    stopSelf()
                 }
             }
             ACTION_PAUSE -> pauseTracking()
@@ -156,7 +161,12 @@ class FocusForegroundService : Service() {
             }
 
             val repo = HankyApplication.instance.repository
-            val activity = repo.getActivityByIdSync(activityId) ?: return@launch
+            val activity = repo.getActivityByIdSync(activityId)
+            if (activity == null) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+                return@launch
+            }
             currentActivity = activity
             isPaused = activity.requiresOffline && isNetworkConnected()
             sessionBaseElapsedSeconds = activity.elapsedSeconds
@@ -429,16 +439,42 @@ class FocusForegroundService : Service() {
                     val updatedPenalty = act.penaltySeconds + (penaltyMins.toLong() * 60L)
                     currentActivity = act.copy(penaltySeconds = updatedPenalty)
 
-                    sendPenaltyNotification(act.title, currentForegroundPackage, penaltyMins)
+                    sendPenaltyNotification(act.id, act.title, currentForegroundPackage, penaltyMins, act.requiresOffline)
                     updateUiState()
                 }
             }
         }
     }
 
-    private fun sendPenaltyNotification(activityTitle: String, packageName: String, penaltyMinutes: Int = 30) {
+    private fun resolveAppLabel(pkgName: String): String {
+        return try {
+            val appInfo = packageManager.getApplicationInfo(pkgName, 0)
+            packageManager.getApplicationLabel(appInfo).toString().ifBlank { pkgName }
+        } catch (_: Exception) {
+            pkgName
+        }
+    }
+
+    private fun sendPenaltyNotification(
+        activityId: Long,
+        activityTitle: String,
+        packageName: String,
+        penaltyMinutes: Int = 30,
+        requiresOffline: Boolean = false
+    ) {
+        val prefs = HankyApplication.instance.preferencesManager
+        val persona = prefs.getCurrentNotificationPersona()
+        val appLabel = resolveAppLabel(packageName)
+        val copy = NotificationCopyRegistry.getPenaltyCopy(
+            persona = persona,
+            appName = appLabel,
+            activityTitle = activityTitle,
+            penaltyMinutes = penaltyMinutes
+        )
+
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_NAVIGATE_ACTIVITY_ID, activityId)
         }
         val pendingIntent = PendingIntent.getActivity(
             this,
@@ -447,18 +483,44 @@ class FocusForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(this, HankyApplication.PENALTY_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("Distraction Detected! (+${penaltyMinutes}m Penalty)")
-            .setContentText("You opened $packageName during '$activityTitle'. Task paused and $penaltyMinutes minutes added.")
+        val builder = NotificationCompat.Builder(this, HankyApplication.PENALTY_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_hanky)
+            .setContentTitle(copy.title)
+            .setContentText(copy.body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(copy.body))
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setGroup("hanky_penalties")
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            .build()
+            .addAction(R.drawable.ic_stat_hanky, "Back to Focus", pendingIntent)
 
+        if (!requiresOffline || !isNetworkConnected()) {
+            val resumeIntent = Intent(this, FocusForegroundService::class.java).apply {
+                action = ACTION_RESUME
+            }
+            val resumePendingIntent = PendingIntent.getService(
+                this,
+                2004,
+                resumeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(R.drawable.ic_stat_hanky, "Resume Now", resumePendingIntent)
+        }
+
+        val notifId = 2000 + ((System.currentTimeMillis() / 100L) % 900L).toInt()
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        notificationManager.notify(2002, notification)
+        notificationManager.notify(notifId, builder.build())
+
+        AlarmSoundController.playTimed(
+            context = this,
+            kind = AlarmSoundController.ToneKind.NOTIFICATION,
+            mode = AlarmSoundController.PlaybackMode.ACTIVE_NOTIFICATION,
+            customUriStr = prefs.getCustomNotificationUriNow(),
+            durationMs = 5_000L,
+            vibrationPattern = longArrayOf(0, 400, 200, 400)
+        )
     }
 
     private fun updateUiState() {
@@ -483,46 +545,106 @@ class FocusForegroundService : Service() {
         com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(this)
     }
 
+    private fun formatCountdown(totalSeconds: Long): String {
+        val safe = totalSeconds.coerceAtLeast(0L)
+        val hours = safe / 3600L
+        val mins = (safe % 3600L) / 60L
+        val secs = safe % 60L
+        return if (hours > 0L) {
+            "%d:%02d:%02d".format(hours, mins, secs)
+        } else {
+            "%02d:%02d".format(mins, secs)
+        }
+    }
+
     private fun buildOngoingNotification(): Notification {
         val act = currentActivity
+        val prefs = HankyApplication.instance.preferencesManager
+        val persona = prefs.getCurrentNotificationPersona()
+        val offlineBlocked = act != null && isPaused && act.requiresOffline && isNetworkConnected()
+        val eligibleToFinish = act != null && act.remainingSeconds <= 0L
+
         val titleText = if (act != null) {
-            if (isPaused) "PAUSED: ${act.title}" else "FOCUSING: ${act.title}"
+            NotificationCopyRegistry.getFocusTitle(
+                persona = persona,
+                activityTitle = act.title,
+                isPaused = isPaused,
+                isEligibleToFinish = eligibleToFinish,
+                isOfflineBlocked = offlineBlocked
+            )
         } else {
-            "Hanky Accountability"
+            "Preparing Focus Session…"
         }
 
-        // Calculate accurate remaining active waking hours
-        val prefs = HankyApplication.instance.preferencesManager
-        val wakeHour = runCatching { kotlinx.coroutines.runBlocking { prefs.wakeHour.first() } }.getOrDefault(7)
-        val bedtimeHour = runCatching { kotlinx.coroutines.runBlocking { prefs.bedtimeHour.first() } }.getOrDefault(23)
-        val activeHoursResult = ActiveHoursCalculator.calculate(wakeHour, bedtimeHour)
+        val activeHoursResult = ActiveHoursCalculator.calculate(
+            wakeHour = prefs.cachedWakeHour,
+            wakeMinute = prefs.cachedWakeMinute,
+            bedtimeHour = prefs.cachedBedtimeHour,
+            bedtimeMinute = prefs.cachedBedtimeMinute
+        )
 
-        val timerText = if (act != null) {
-            val remMin = act.remainingSeconds / 60
-            val remSec = act.remainingSeconds % 60
-            "Session Left: %02d:%02d | %s".format(remMin, remSec, activeHoursResult.displayText)
-        } else {
-            activeHoursResult.displayText
+        val timerText = when {
+            act == null -> activeHoursResult.displayText
+            eligibleToFinish -> "Ready to finish! Tap to complete · ${activeHoursResult.shortDisplayText}"
+            offlineBlocked -> "Turn off Wi-Fi/Data to resume · ${formatCountdown(act.remainingSeconds)} left"
+            else -> "Remaining: ${formatCountdown(act.remainingSeconds)} · ${activeHoursResult.shortDisplayText}"
         }
 
         val launchIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (act != null) {
+                putExtra(MainActivity.EXTRA_NAVIGATE_ACTIVITY_ID, act.id)
+            }
         }
         val pendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            NOTIFICATION_ID,
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(this, HankyApplication.FOCUS_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        val builder = NotificationCompat.Builder(this, HankyApplication.FOCUS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_hanky)
             .setContentTitle(titleText)
             .setContentText(timerText)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+
+        if (act != null) {
+            val pct = (act.progressFraction * 100f).toInt().coerceIn(0, 100)
+            builder.setProgress(100, pct, false)
+
+            if (isPaused) {
+                val resumeIntent = Intent(this, FocusForegroundService::class.java).apply {
+                    action = ACTION_RESUME
+                }
+                val resumePi = PendingIntent.getService(
+                    this,
+                    1002,
+                    resumeIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                builder.addAction(R.drawable.ic_stat_hanky, "Resume", resumePi)
+            } else {
+                val pauseIntent = Intent(this, FocusForegroundService::class.java).apply {
+                    action = ACTION_PAUSE
+                }
+                val pausePi = PendingIntent.getService(
+                    this,
+                    1003,
+                    pauseIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                builder.addAction(R.drawable.ic_stat_hanky, "Pause", pausePi)
+            }
+            builder.addAction(R.drawable.ic_stat_hanky, "Open Timer", pendingIntent)
+        }
+
+        return builder.build()
     }
 
     override fun onDestroy() {

@@ -66,9 +66,12 @@ class HankyWidgetProvider : AppWidgetProvider() {
 
                     // 2. Active Waking Hours Remaining
                     val prefs = repo.preferences
-                    val wakeHour = runCatching { prefs.wakeHour.first() }.getOrDefault(7)
-                    val bedtimeHour = runCatching { prefs.bedtimeHour.first() }.getOrDefault(23)
-                    val activeHours = ActiveHoursCalculator.calculate(wakeHour, bedtimeHour)
+                    val activeHours = ActiveHoursCalculator.calculate(
+                        wakeHour = prefs.cachedWakeHour,
+                        wakeMinute = prefs.cachedWakeMinute,
+                        bedtimeHour = prefs.cachedBedtimeHour,
+                        bedtimeMinute = prefs.cachedBedtimeMinute
+                    )
                     views.setTextViewText(R.id.tv_widget_waking_hours, activeHours.shortDisplayText)
 
                     // 3. Current Focus Session Card

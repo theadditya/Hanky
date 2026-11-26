@@ -1,6 +1,7 @@
 package com.theadditya.hanky
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -9,18 +10,27 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.History
@@ -56,9 +66,42 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        const val EXTRA_NAVIGATE_ACTIVITY_ID = "EXTRA_NAVIGATE_ACTIVITY_ID"
+        const val EXTRA_OPEN_ADD_TASK = "EXTRA_OPEN_ADD_TASK"
+        const val EXTRA_DISMISS_ALARMS = "EXTRA_DISMISS_ALARMS"
+    }
+
+    private val pendingActivityIdState = mutableStateOf<Long?>(null)
+    private val openAddTaskSignalState = mutableIntStateOf(0)
+
     private val permissionsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { /* Permissions result handled */ }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.getBooleanExtra(EXTRA_DISMISS_ALARMS, false)) {
+            com.theadditya.hanky.service.WakeAlarmService.stop(this)
+            com.theadditya.hanky.service.InactivityReceiver.stopActiveRingtone(this)
+            intent.removeExtra(EXTRA_DISMISS_ALARMS)
+        }
+        val targetActivityId = intent.getLongExtra(EXTRA_NAVIGATE_ACTIVITY_ID, -1L)
+        if (targetActivityId > 0L) {
+            pendingActivityIdState.value = targetActivityId
+            intent.removeExtra(EXTRA_NAVIGATE_ACTIVITY_ID)
+        }
+        if (intent.getBooleanExtra(EXTRA_OPEN_ADD_TASK, false)) {
+            openAddTaskSignalState.intValue += 1
+            intent.removeExtra(EXTRA_OPEN_ADD_TASK)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,7 +129,10 @@ class MainActivity : ComponentActivity() {
         }
 
         scheduleMidnightStreakWorker()
-        com.theadditya.hanky.service.InactivityReminderManager.scheduleInactivityAlarm(this)
+        com.theadditya.hanky.service.InactivityReminderManager.ensureInactivityAlarmScheduled(this)
+        com.theadditya.hanky.service.DailyPlanningReminderManager.scheduleNextPlanningReminder(this)
+        com.theadditya.hanky.service.BedtimeAlarmManager.scheduleWakeAlarm(this)
+        handleNotificationIntent(intent)
 
         setContent {
             HankyTheme {
@@ -106,26 +152,40 @@ class MainActivity : ComponentActivity() {
                             onSplashFinished = { isSplashShowing = false }
                         )
                     } else {
-                        when (isLoggedIn) {
-                            null -> {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(DarkBackground),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(color = AccentOrange)
-                                }
-                            }
-                            false -> {
-                                AuthScreen(
-                                    onAuthSuccess = {
-                                        // Reactive state isLoggedIn will emit true from DataStore and trigger MainAppScaffold
+                        AnimatedContent(
+                            targetState = isLoggedIn,
+                            transitionSpec = {
+                                fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) togetherWith
+                                fadeOut(animationSpec = tween(240, easing = FastOutSlowInEasing))
+                            },
+                            label = "AuthStateTransition"
+                        ) { loggedIn ->
+                            when (loggedIn) {
+                                null -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(DarkBackground),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(color = AccentOrange)
                                     }
-                                )
-                            }
-                            true -> {
-                                MainAppScaffold()
+                                }
+                                false -> {
+                                    AuthScreen(
+                                        onAuthSuccess = {
+                                            // Reactive state isLoggedIn will emit true from DataStore and trigger MainAppScaffold
+                                        }
+                                    )
+                                }
+                                true -> {
+                                    MainAppScaffold(
+                                        pendingActivityId = pendingActivityIdState.value,
+                                        onConsumedActivityDeepLink = { pendingActivityIdState.value = null },
+                                        openAddTaskSignal = openAddTaskSignalState.intValue,
+                                        onConsumedAddTaskSignal = { openAddTaskSignalState.intValue = 0 }
+                                    )
+                                }
                             }
                         }
                     }
@@ -168,15 +228,59 @@ data class BottomNavItem(
 )
 
 @Composable
-fun MainAppScaffold() {
+fun MainAppScaffold(
+    pendingActivityId: Long? = null,
+    onConsumedActivityDeepLink: () -> Unit = {},
+    openAddTaskSignal: Int = 0,
+    onConsumedAddTaskSignal: () -> Unit = {}
+) {
     val navController = rememberNavController()
+
+    LaunchedEffect(pendingActivityId) {
+        val targetId = pendingActivityId ?: return@LaunchedEffect
+        val currentEntry = navController.currentBackStackEntry
+        val currentRoute = currentEntry?.destination?.route
+        val currentActId = currentEntry?.arguments?.getLong("activityId")
+        if (currentRoute != Screen.Focus.route || currentActId != targetId) {
+            navController.navigate(Screen.Focus.createRoute(targetId)) {
+                launchSingleTop = true
+            }
+        }
+        onConsumedActivityDeepLink()
+    }
 
     NavHost(
         navController = navController,
-        startDestination = "main_tabs"
+        startDestination = "main_tabs",
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { fullWidth -> fullWidth },
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(280))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { fullWidth -> -fullWidth / 4 },
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(240))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { fullWidth -> -fullWidth / 4 },
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(280))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { fullWidth -> fullWidth },
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(240))
+        }
     ) {
         composable("main_tabs") {
             MainTabsPagerScreen(
+                openAddTaskSignal = openAddTaskSignal,
+                onConsumedAddTaskSignal = onConsumedAddTaskSignal,
                 onNavigateToFocus = { taskId ->
                     navController.navigate(Screen.Focus.createRoute(taskId))
                 }
@@ -202,64 +306,111 @@ fun MainAppScaffold() {
  */
 @Composable
 fun MainTabsPagerScreen(
+    openAddTaskSignal: Int = 0,
+    onConsumedAddTaskSignal: () -> Unit = {},
     onNavigateToFocus: (Long) -> Unit
 ) {
     val pagerState = rememberPagerState(initialPage = 0) { 4 }
-    val scope = rememberCoroutineScope()
 
-    val bottomNavItems = listOf(
-        BottomNavItem(Screen.Tasks, Icons.Default.Checklist, "Tasks"),
-        BottomNavItem(Screen.History, Icons.Default.History, "History"),
-        BottomNavItem(Screen.General, Icons.Default.Settings, "General"),
-        BottomNavItem(Screen.Profile, Icons.Default.Person, "Profile")
-    )
+    LaunchedEffect(openAddTaskSignal) {
+        if (openAddTaskSignal > 0 && pagerState.currentPage != 0) {
+            pagerState.animateScrollToPage(0)
+        }
+    }
+
+    val bottomNavItems = remember {
+        listOf(
+            BottomNavItem(Screen.Tasks, Icons.Default.Checklist, "Tasks"),
+            BottomNavItem(Screen.History, Icons.Default.History, "History"),
+            BottomNavItem(Screen.General, Icons.Default.Settings, "General"),
+            BottomNavItem(Screen.Profile, Icons.Default.Person, "Profile")
+        )
+    }
 
     Scaffold(
         containerColor = DarkBackground,
         bottomBar = {
-            NavigationBar(
-                containerColor = SurfaceDark,
-                contentColor = TextPrimary
-            ) {
-                bottomNavItems.forEachIndexed { index, item ->
-                    val isSelected = pagerState.currentPage == index
-                    NavigationBarItem(
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) },
-                        selected = isSelected,
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = AccentOrange,
-                            selectedTextColor = AccentOrange,
-                            unselectedIconColor = TextSecondary,
-                            unselectedTextColor = TextSecondary,
-                            indicatorColor = CardBackground
-                        ),
-                        onClick = {
-                            if (pagerState.currentPage != index) {
-                                scope.launch {
-                                    pagerState.animateScrollToPage(index)
-                                }
-                            }
-                        }
-                    )
-                }
-            }
+            HankyBottomNavigationBar(
+                pagerState = pagerState,
+                items = bottomNavItems
+            )
         }
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
-            beyondViewportPageCount = 3,
+            beyondViewportPageCount = 1,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) { page ->
-            when (page) {
-                0 -> com.theadditya.hanky.ui.screens.activities.TasksScreen(
-                    onNavigateToFocus = onNavigateToFocus
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        // Read pager offset solely in the draw/transform phase -> 0 recompositions during swipe
+                        val pageOffset = kotlin.math.abs(pagerState.getOffsetDistanceInPages(page))
+                        alpha = (1f - (pageOffset * 0.25f)).coerceIn(0.75f, 1f)
+                        val scale = (1f - (pageOffset * 0.025f)).coerceIn(0.975f, 1f)
+                        scaleX = scale
+                        scaleY = scale
+                    }
+            ) {
+                when (page) {
+                    0 -> com.theadditya.hanky.ui.screens.activities.TasksScreen(
+                        onNavigateToFocus = onNavigateToFocus,
+                        openAddTaskSignal = openAddTaskSignal,
+                        onConsumedAddTaskSignal = onConsumedAddTaskSignal
+                    )
+                    1 -> HistoryScreen()
+                    2 -> GeneralScreen()
+                    3 -> ProfileScreen()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HankyBottomNavigationBar(
+    pagerState: PagerState,
+    items: List<BottomNavItem>
+) {
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    val selectedPage by remember { derivedStateOf { pagerState.currentPage } }
+
+    Column {
+        HorizontalDivider(thickness = 1.5.dp, color = NeoBorder.copy(alpha = 0.7f))
+        NavigationBar(
+            containerColor = SurfaceDark,
+            contentColor = TextPrimary,
+            tonalElevation = 0.dp
+        ) {
+            items.forEachIndexed { index, item ->
+                val isSelected = selectedPage == index
+                NavigationBarItem(
+                    icon = { Icon(item.icon, contentDescription = item.label) },
+                    label = { Text(item.label) },
+                    selected = isSelected,
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = AccentOrange,
+                        selectedTextColor = AccentOrange,
+                        unselectedIconColor = TextSecondary,
+                        unselectedTextColor = TextSecondary,
+                        indicatorColor = AccentOrange.copy(alpha = 0.14f)
+                    ),
+                    onClick = {
+                        if (selectedPage != index) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            scope.launch {
+                                pagerState.animateScrollToPage(
+                                    page = index,
+                                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+                                )
+                            }
+                        }
+                    }
                 )
-                1 -> HistoryScreen()
-                2 -> GeneralScreen()
-                3 -> ProfileScreen()
             }
         }
     }

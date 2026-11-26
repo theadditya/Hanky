@@ -20,6 +20,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,25 +38,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theadditya.hanky.HankyApplication
-import com.theadditya.hanky.R
 import com.theadditya.hanky.data.model.ActivityEntity
 import com.theadditya.hanky.data.model.DailyRecordEntity
 import com.theadditya.hanky.data.model.UserEntity
 import com.theadditya.hanky.ui.components.AccountSettingsDialog
 import com.theadditya.hanky.ui.components.ChangePasswordDialog
+import com.theadditya.hanky.ui.components.HankyThemedLogo
 import com.theadditya.hanky.ui.components.TermsAndPolicyDialog
 import com.theadditya.hanky.ui.components.neoBrutalShadow
 import com.theadditya.hanky.ui.theme.*
@@ -83,9 +83,12 @@ fun ProfileScreen() {
     val scope = rememberCoroutineScope()
 
     val activeUser by repo.activeUserFlow.collectAsState(initial = repo.cachedUser)
+    val cachedAvatarUri by repo.preferences.profilePictureUriState.collectAsState()
+    val effectiveAvatarUri = activeUser?.profilePictureUri ?: cachedAvatarUri
+
     val currentStreak by repo.preferences.currentStreak.collectAsState(initial = 0)
-    val userNamePreference by repo.preferences.userName.collectAsState(initial = "Focus Master")
-    val userBioPreference by repo.preferences.userBio.collectAsState(initial = "Relentless execution. No distractions.")
+    val userNamePreference by repo.preferences.userName.collectAsState(initial = repo.preferences.cachedUserName)
+    val userBioPreference by repo.preferences.userBio.collectAsState(initial = repo.preferences.cachedUserBio)
     val dailyRecords by repo.getAllDailyRecords().collectAsState(initial = emptyList())
     val todayTasks by repo.getTodayActivities().collectAsState(initial = emptyList())
 
@@ -102,80 +105,56 @@ fun ProfileScreen() {
     val displayName = activeUser?.username ?: userNamePreference
     val displayBio = activeUser?.bio ?: userBioPreference
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .background(DarkBackground),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Top Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Profile & Identity",
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                color = TextPrimary
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showEditProfileDialog = true }) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = AccentOrange)
-                }
-                // Settings option right in the place of sign out
-                IconButton(onClick = { showSettingsDialog = true }) {
-                    Icon(
-                        Icons.Default.Settings,
-                        contentDescription = "Settings & Account",
-                        tint = AccentOrange
-                    )
+        item(key = "profile_header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Profile & Identity",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp,
+                    color = TextPrimary
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { showEditProfileDialog = true }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = AccentOrange)
+                    }
+                    IconButton(onClick = { showSettingsDialog = true }) {
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = "Settings & Account",
+                            tint = AccentOrange
+                        )
+                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
-
-        // Ambient breathing 3D float animation for Profile Identity Hero Card
-        val profilePulseTransition = rememberInfiniteTransition(label = "profilePulse")
-        val profileShadowOffset by profilePulseTransition.animateFloat(
-            initialValue = 2.5f,
-            targetValue = 4.5f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 2400, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "profileShadowOffset"
-        )
-
-        // Subtle twinkling star pulse animation for Total History
-        val starPulseTransition = rememberInfiniteTransition(label = "starPulse")
-        val starScale by starPulseTransition.animateFloat(
-            initialValue = 0.90f,
-            targetValue = 1.15f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "starScale"
-        )
-
-        // Profile Identity Card (Neo-Brutalist with dynamic breathing shadow)
-        Card(
-            colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.5.dp, NeoBorder),
-            modifier = Modifier
-                .fillMaxWidth()
-                .neoBrutalShadow(
-                    shadowColor = NeoShadow,
-                    offsetX = profileShadowOffset.dp,
-                    offsetY = profileShadowOffset.dp,
-                    cornerRadius = 20.dp
-                )
-        ) {
+        // Profile Identity Card
+        item(key = "profile_identity") {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.5.dp, NeoBorder),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .neoBrutalShadow(
+                        shadowColor = NeoShadow,
+                        offsetX = 3.dp,
+                        offsetY = 3.dp,
+                        cornerRadius = 20.dp
+                    )
+            ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -184,7 +163,7 @@ fun ProfileScreen() {
                     // Profile Avatar with edit shortcut
                     Box(contentAlignment = Alignment.BottomEnd) {
                         UserAvatarView(
-                            pictureUri = activeUser?.profilePictureUri,
+                            pictureUri = effectiveAvatarUri,
                             size = 68.dp
                         )
                         Box(
@@ -265,12 +244,12 @@ fun ProfileScreen() {
                     }
                 }
             }
+            }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
-
         // Accountability & Purpose Details Card
-        Card(
+        item(key = "profile_credentials") {
+            Card(
             colors = CardDefaults.cardColors(containerColor = SurfaceDark),
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.5.dp, NeoBorder),
@@ -380,10 +359,10 @@ fun ProfileScreen() {
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
+        }
 
         // Stats Row (Current Streak & History)
+        item(key = "profile_stats") {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -413,54 +392,33 @@ fun ProfileScreen() {
                 }
             }
 
-            // Total Logged Days
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.5.dp, NeoBorder),
-                modifier = Modifier
-                    .weight(1f)
-                    .neoBrutalShadow(
-                        shadowColor = NeoShadow,
-                        offsetX = 3.dp,
-                        offsetY = 3.dp,
-                        cornerRadius = 16.dp
-                    )
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        Icons.Default.Star,
-                        contentDescription = null,
-                        tint = AccentGreen,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .scale(starScale)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text("${dailyRecords.size} Days", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 18.sp)
-                    Text("Total History", color = TextSecondary, fontSize = 12.sp)
-                }
-            }
+            // Total Logged Days (isolated pulse animation)
+            TotalLoggedDaysStatCard(
+                totalDays = dailyRecords.size,
+                modifier = Modifier.weight(1f)
+            )
+        }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
         // Focus & Improvement Graph
-        FocusImprovementChart(
-            dailyRecords = dailyRecords,
-            todayTasks = todayTasks
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
+        item(key = "profile_chart") {
+            FocusImprovementChart(
+                dailyRecords = dailyRecords,
+                todayTasks = todayTasks
+            )
+        }
 
         // Monthly Consistency Heatmap (1 Month Calendar with Dates)
-        MonthlyConsistencyCalendar(
-            dailyRecords = dailyRecords,
-            todayTasks = todayTasks
-        )
+        item(key = "profile_calendar") {
+            MonthlyConsistencyCalendar(
+                dailyRecords = dailyRecords,
+                todayTasks = todayTasks
+            )
+        }
+
+        item(key = "profile_spacer") {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 
     // Edit Profile Customization Dialog
@@ -558,8 +516,56 @@ fun ProfileScreen() {
     }
 }
 
+@Composable
+private fun TotalLoggedDaysStatCard(
+    totalDays: Int,
+    modifier: Modifier = Modifier
+) {
+    val starPulseTransition = rememberInfiniteTransition(label = "starPulse")
+    val starScale by starPulseTransition.animateFloat(
+        initialValue = 0.92f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "starScale"
+    )
+    Card(
+        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.5.dp, NeoBorder),
+        modifier = modifier.neoBrutalShadow(
+            shadowColor = NeoShadow,
+            offsetX = 3.dp,
+            offsetY = 3.dp,
+            cornerRadius = 16.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                Icons.Default.Star,
+                contentDescription = null,
+                tint = AccentGreen,
+                modifier = Modifier
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = starScale
+                        scaleY = starScale
+                    }
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text("$totalDays Days", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 18.sp)
+            Text("Total History", color = TextSecondary, fontSize = 12.sp)
+        }
+    }
+}
+
 /**
- * Avatar View supporting custom gallery photo (URI) or themed preset avatars.
+ * Avatar View supporting custom gallery photo (URI) decoded asynchronously on IO with downsampling.
  */
 @Composable
 fun UserAvatarView(
@@ -568,20 +574,32 @@ fun UserAvatarView(
     size: Dp = 64.dp
 ) {
     val context = LocalContext.current
-    val bitmap = remember(pictureUri) {
-        if (!pictureUri.isNullOrBlank() && (pictureUri.startsWith("content://") || pictureUri.startsWith("file://"))) {
-            try {
-                val uri = Uri.parse(pictureUri)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val source = ImageDecoder.createSource(context.contentResolver, uri)
-                    ImageDecoder.decodeBitmap(source)
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, pictureUri) {
+        value = if (!pictureUri.isNullOrBlank() && (pictureUri.startsWith("content://") || pictureUri.startsWith("file://"))) {
+            withContext(Dispatchers.IO) {
+                try {
+                    val uri = Uri.parse(pictureUri)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val source = ImageDecoder.createSource(context.contentResolver, uri)
+                        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                            val maxDim = maxOf(info.size.width, info.size.height).coerceAtLeast(1)
+                            if (maxDim > 256) {
+                                val scale = 256f / maxDim.toFloat()
+                                decoder.setTargetSize(
+                                    (info.size.width * scale).toInt().coerceAtLeast(1),
+                                    (info.size.height * scale).toInt().coerceAtLeast(1)
+                                )
+                            }
+                        }
+                    } else {
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            android.graphics.BitmapFactory.decodeStream(stream)
+                        }
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    null
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                null
             }
         } else null
     }
@@ -594,27 +612,25 @@ fun UserAvatarView(
             .border(BorderStroke(2.dp, NeoBorder), CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        if (bitmap != null) {
+        val decodedBitmap = bitmap
+        if (decodedBitmap != null) {
             Image(
-                bitmap = bitmap.asImageBitmap(),
+                bitmap = decodedBitmap.asImageBitmap(),
                 contentDescription = "Profile Picture",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
         } else if (pictureUri == "avatar_hanky" || pictureUri == null) {
-            // Default 3D Hanky Logo (small & centered, no oversize)
+            // Default Theme-Reactive Hanky Logo (balanced & centered inside avatar ring)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(CardBackground)
-                    .padding(size * 0.04f),
+                    .background(CardBackground),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_hanky_logo_small),
+                HankyThemedLogo(
                     contentDescription = "Hanky Avatar",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(0.56f)
                 )
             }
         } else {
@@ -657,7 +673,8 @@ fun EditProfileDialog(
 ) {
     val context = LocalContext.current
 
-    var selectedPictureUri by remember { mutableStateOf(activeUser?.profilePictureUri) }
+    val cachedAvatar = HankyApplication.instance.preferencesManager.cachedProfilePictureUri
+    var selectedPictureUri by remember { mutableStateOf(activeUser?.profilePictureUri ?: cachedAvatar) }
     var username by remember { mutableStateOf(activeUser?.username ?: defaultName) }
     var pronouns by remember { mutableStateOf(activeUser?.pronouns ?: "They/Them") }
     var ageText by remember { mutableStateOf((activeUser?.age ?: 21).toString()) }

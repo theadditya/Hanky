@@ -205,7 +205,8 @@ fun HalfCircularGoalGauge(
                         fontSize = 34.sp,
                         fontWeight = FontWeight.Black,
                         color = TextPrimary,
-                        letterSpacing = (-1).sp
+                        letterSpacing = (-1).sp,
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
                     )
                     Text(
                         text = if (isGoalAchieved) "Target Reached" else "${80 - clampedPercentage}% to safety",

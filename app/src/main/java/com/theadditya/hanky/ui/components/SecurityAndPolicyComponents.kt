@@ -950,7 +950,7 @@ fun AccountSettingsDialog(
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Column {
-                            // Test Inactivity Alarm
+                            // Test Inactivity Notification Tone
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -958,6 +958,9 @@ fun AccountSettingsDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
+                                val playbackMode by com.theadditya.hanky.service.AlarmSoundController.playbackMode.collectAsState()
+                                val isTestingNotif = playbackMode == com.theadditya.hanky.service.AlarmSoundController.PlaybackMode.TESTING_NOTIFICATION
+
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.weight(1f)
@@ -965,22 +968,31 @@ fun AccountSettingsDialog(
                                     Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(20.dp))
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
-                                        Text("Hourly Inactivity Alarm", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                        Text("High-priority wake-up chime", color = TextSecondary, fontSize = 11.sp)
+                                        Text("Focus Nudge Notification", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Preview notification tone & alert", color = TextSecondary, fontSize = 11.sp)
                                     }
                                 }
                                 Button(
                                     onClick = {
-                                        com.theadditya.hanky.service.InactivityReminderManager.triggerTestChime(context)
-                                        Toast.makeText(context, "Testing loud inactivity alarm...", Toast.LENGTH_SHORT).show()
+                                        if (isTestingNotif) {
+                                            com.theadditya.hanky.service.InactivityReceiver.stopActiveRingtone(context)
+                                        } else {
+                                            com.theadditya.hanky.service.InactivityReminderManager.triggerTestChime(context)
+                                        }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = AccentOrange),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isTestingNotif) AccentRed else AccentOrange
+                                    ),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Icon(
+                                        if (isTestingNotif) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Test", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(if (isTestingNotif) "Stop" else "Test", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
 

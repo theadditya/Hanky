@@ -1,21 +1,14 @@
 package com.theadditya.hanky.ui.screens.activities
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,8 +19,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
@@ -35,21 +26,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
-import com.theadditya.hanky.ui.components.HalfCircularGoalGauge
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.data.model.ActivityEntity
+import com.theadditya.hanky.ui.components.HalfCircularGoalGauge
+import com.theadditya.hanky.ui.components.neoBrutalInteractive
 import com.theadditya.hanky.ui.components.neoBrutalShadow
 import com.theadditya.hanky.ui.theme.*
 import kotlinx.coroutines.launch
 
 @Composable
 fun TasksScreen(
-    onNavigateToFocus: (Long) -> Unit
+    onNavigateToFocus: (Long) -> Unit,
+    openAddTaskSignal: Int = 0,
+    onConsumedAddTaskSignal: () -> Unit = {}
 ) {
     val repo = HankyApplication.instance.repository
     val todayTasks by repo.getTodayActivities().collectAsState(initial = emptyList())
@@ -57,6 +51,13 @@ fun TasksScreen(
 
     var showAddDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(openAddTaskSignal) {
+        if (openAddTaskSignal > 0) {
+            showAddDialog = true
+            onConsumedAddTaskSignal()
+        }
+    }
 
     val totalTargetSec = todayTasks.sumOf { it.totalRequiredSeconds }
     val totalElapsedSec = todayTasks.sumOf { it.elapsedSeconds }
@@ -105,63 +106,10 @@ fun TasksScreen(
                     )
                 }
 
-                // Theme-adaptive streak badge with animated flame micro-interaction
-                val infiniteTransition = rememberInfiniteTransition(label = "streakPulse")
-                val flameScale by infiniteTransition.animateFloat(
-                    initialValue = 0.94f,
-                    targetValue = 1.08f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(1200, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "flameScale"
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .neoBrutalShadow(
-                            shadowColor = NeoShadow,
-                            offsetX = 2.dp,
-                            offsetY = 2.dp,
-                            cornerRadius = 16.dp
-                        )
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(CardBackground)
-                        .border(BorderStroke(1.5.dp, NeoBorder), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.LocalFireDepartment,
-                        contentDescription = "Streak Flame",
-                        tint = AccentOrange,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .scale(flameScale)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "$currentStreak ${if (currentStreak == 1) "Day" else "Days"}",
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
-                        fontSize = 13.sp
-                    )
-                }
+                StreakPillBadge(currentStreak = currentStreak)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-
-            // Dynamic ambient breathing 3D float animation for the Hero Daily 80% Goal Card
-            val goalPulseTransition = rememberInfiniteTransition(label = "heroGoalPulse")
-            val goalShadowOffset by goalPulseTransition.animateFloat(
-                initialValue = 2.5f,
-                targetValue = 4.5f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 2400, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "goalShadowOffset"
-            )
 
             // Daily 80% Goal Half-Circular Speedometer Gauge
             HalfCircularGoalGauge(
@@ -169,8 +117,7 @@ fun TasksScreen(
                 completedTasksCount = todayTasks.count { it.isCompleted },
                 totalTasksCount = todayTasks.size,
                 totalElapsedSeconds = totalElapsedSec,
-                totalTargetSeconds = totalTargetSec,
-                shadowOffset = goalShadowOffset
+                totalTargetSeconds = totalTargetSec
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -215,9 +162,10 @@ fun TasksScreen(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(todayTasks) { task ->
+                    items(todayTasks, key = { it.id }) { task ->
                         TaskItemCard(
                             task = task,
+                            modifier = Modifier.animateItem(),
                             onClick = { onNavigateToFocus(task.id) }
                         )
                     }
@@ -244,45 +192,75 @@ fun TasksScreen(
 fun ActivitiesScreen(onNavigateToFocus: (Long) -> Unit) = TasksScreen(onNavigateToFocus)
 
 @Composable
+private fun StreakPillBadge(currentStreak: Int) {
+    val infiniteTransition = rememberInfiniteTransition(label = "streakPulse")
+    val flameScale by infiniteTransition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "flameScale"
+    )
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .neoBrutalShadow(
+                shadowColor = NeoShadow,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                cornerRadius = 16.dp
+            )
+            .clip(RoundedCornerShape(16.dp))
+            .background(CardBackground)
+            .border(BorderStroke(1.5.dp, NeoBorder), RoundedCornerShape(16.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.LocalFireDepartment,
+            contentDescription = "Streak Flame",
+            tint = AccentOrange,
+            modifier = Modifier
+                .size(18.dp)
+                .graphicsLayer {
+                    scaleX = flameScale
+                    scaleY = flameScale
+                }
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = "$currentStreak ${if (currentStreak == 1) "Day" else "Days"}",
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary,
+            fontSize = 13.sp
+        )
+    }
+}
+
+@Composable
 fun TaskItemCard(
     task: ActivityEntity,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     val targetMin = task.targetSeconds / 60
     val elapsedMin = task.elapsedSeconds / 60
     val penaltyMin = task.penaltySeconds / 60
 
-    // Tactile mechanical press-down spring animation
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressOffset by animateDpAsState(
-        targetValue = if (isPressed) 2.dp else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "pressOffset"
-    )
-    val shadowOffset by animateDpAsState(
-        targetValue = if (isPressed) 1.dp else 3.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "shadowOffset"
-    )
-
     Card(
         colors = CardDefaults.cardColors(containerColor = SurfaceDark),
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.5.dp, NeoBorder),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .offset(x = pressOffset, y = pressOffset)
-            .neoBrutalShadow(
+            .neoBrutalInteractive(
                 shadowColor = NeoShadow,
-                offsetX = shadowOffset,
-                offsetY = shadowOffset,
-                cornerRadius = 18.dp
+                cornerRadius = 18.dp,
+                restingOffset = 3.dp,
+                onClick = onClick
             )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null
-            ) { onClick() }
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Badges Row: Category + Offline Policy

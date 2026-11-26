@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Hanky</string>
-    <string name="widget_description">Live focus task status and daily 80% streak progress</string>
+    <string name="widget_description" formatted="false">Live focus task status and daily 80% streak progress</string>
 </resources>

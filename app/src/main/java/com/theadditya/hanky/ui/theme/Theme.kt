@@ -1,7 +1,5 @@
 package com.theadditya.hanky.ui.theme
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -10,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -29,40 +28,39 @@ fun buildNeoThemeColors(isDark: Boolean, palette: ColorThemePalette): NeoThemeCo
     return if (isDark) {
         NeoThemeColors(
             isDark = true,
-            background = Color(0xFF13111E),       // Comfortable Midnight Obsidian / Slate canvas (eye-friendly, zero glare, high contrast for boxes)
-            surface = Color(0xFF1C192C),          // Elevated dark slate surface
-            cardBackground = Color(0xFF221E36),   // Distinct Neo card surface (strong contrast step from background)
+            background = Color(0xFF13111E),
+            surface = Color(0xFF1C192C),
+            cardBackground = Color(0xFF221E36),
             cardSelected = Color(0xFF312B4C),
-            neoBorder = Color(0xFF7665A2),        // Punchy, crisp high-contrast Neo-Brutalist border (pops sharply)
-            neoShadow = shadow,                   // Punchy theme-harmonized solid block shadow (pops visibly in dark mode!)
-            neoInset = Color(0xFF100E1A),         // Recessed input container
+            neoBorder = Color(0xFF7665A2),
+            neoShadow = shadow,
+            neoInset = Color(0xFF100E1A),
             primary = primary,
             secondary = secondary,
             tertiary = tertiary,
-            textPrimary = Color(0xFFF9F8FD),      // Cloud pearl white (glare-free)
-            textSecondary = Color(0xFFB4ACCE),    // Muted lavender slate
+            textPrimary = Color(0xFFF9F8FD),
+            textSecondary = Color(0xFFB4ACCE),
             textMuted = Color(0xFF7F769C),
             divider = Color(0xFF312B47),
-            penaltyRed = Color(0xFFF87171),       // Soft coral rose
+            penaltyRed = Color(0xFFF87171),
             successTone = successTone,
             brandGradient = Brush.horizontalGradient(listOf(secondary, primary, tertiary))
         )
     } else {
-        // Neo-Brutalist Light Mode (Warm Ecru/Stone inspired by hanky_light-Theme_UI_idea.png)
         NeoThemeColors(
             isDark = false,
-            background = Color(0xFFF5F0E8),       // Warm paper/stone ecru (0 glare)
-            surface = Color(0xFFFFFFFF),          // Crisp white
-            cardBackground = Color(0xFFFFFFFF),   // Crisp white with 2dp border & block shadow
+            background = Color(0xFFF5F0E8),
+            surface = Color(0xFFFFFFFF),
+            cardBackground = Color(0xFFFFFFFF),
             cardSelected = Color(0xFFECE5DA),
-            neoBorder = Color(0xFF1A1824),        // Bold, crisp 2dp neo-brutalist border
-            neoShadow = shadow,                   // Solid block shadow (no blur)
-            neoInset = Color(0xFFEBE5DB),         // Recessed / debossed container
+            neoBorder = Color(0xFF1A1824),
+            neoShadow = shadow,
+            neoInset = Color(0xFFEBE5DB),
             primary = primary,
             secondary = secondary,
             tertiary = tertiary,
-            textPrimary = Color(0xFF14121C),      // Deep charcoal black
-            textSecondary = Color(0xFF5E576B),    // Stone slate
+            textPrimary = Color(0xFF14121C),
+            textSecondary = Color(0xFF5E576B),
             textMuted = Color(0xFF8C849B),
             divider = Color(0xFFE2DCD2),
             penaltyRed = Color(0xFFEF4444),
@@ -72,57 +70,12 @@ fun buildNeoThemeColors(isDark: Boolean, palette: ColorThemePalette): NeoThemeCo
     }
 }
 
-/**
- * Smoothly animates color changes across theme switches (Light/Dark and Palette changes).
- */
-@Composable
-fun animatedNeoColors(target: NeoThemeColors): NeoThemeColors {
-    val animSpec = tween<Color>(durationMillis = 350)
-    val background by animateColorAsState(target.background, animSpec, label = "bg")
-    val surface by animateColorAsState(target.surface, animSpec, label = "surface")
-    val cardBackground by animateColorAsState(target.cardBackground, animSpec, label = "cardBg")
-    val cardSelected by animateColorAsState(target.cardSelected, animSpec, label = "cardSel")
-    val neoBorder by animateColorAsState(target.neoBorder, animSpec, label = "border")
-    val neoShadow by animateColorAsState(target.neoShadow, animSpec, label = "shadow")
-    val neoInset by animateColorAsState(target.neoInset, animSpec, label = "inset")
-    val primary by animateColorAsState(target.primary, animSpec, label = "primary")
-    val secondary by animateColorAsState(target.secondary, animSpec, label = "secondary")
-    val tertiary by animateColorAsState(target.tertiary, animSpec, label = "tertiary")
-    val textPrimary by animateColorAsState(target.textPrimary, animSpec, label = "textP")
-    val textSecondary by animateColorAsState(target.textSecondary, animSpec, label = "textS")
-    val textMuted by animateColorAsState(target.textMuted, animSpec, label = "textM")
-    val divider by animateColorAsState(target.divider, animSpec, label = "div")
-    val penaltyRed by animateColorAsState(target.penaltyRed, animSpec, label = "red")
-    val successTone by animateColorAsState(target.successTone, animSpec, label = "success")
-
-    return NeoThemeColors(
-        isDark = target.isDark,
-        background = background,
-        surface = surface,
-        cardBackground = cardBackground,
-        cardSelected = cardSelected,
-        neoBorder = neoBorder,
-        neoShadow = neoShadow,
-        neoInset = neoInset,
-        primary = primary,
-        secondary = secondary,
-        tertiary = tertiary,
-        textPrimary = textPrimary,
-        textSecondary = textSecondary,
-        textMuted = textMuted,
-        divider = divider,
-        penaltyRed = penaltyRed,
-        successTone = successTone,
-        brandGradient = Brush.horizontalGradient(listOf(secondary, primary, tertiary))
-    )
-}
-
 @Composable
 fun HankyTheme(content: @Composable () -> Unit) {
     val prefs = HankyApplication.instance.preferencesManager
-    val themeModePreference by prefs.themeMode.collectAsState(initial = "LIGHT")
-    val colorThemePreference by prefs.colorTheme.collectAsState(initial = "HANKY_ORCHID")
-    val fontScalePreference by prefs.fontScale.collectAsState(initial = "DEFAULT")
+    val themeModePreference by prefs.themeModeState.collectAsState()
+    val colorThemePreference by prefs.colorThemeState.collectAsState()
+    val fontScalePreference by prefs.fontScaleState.collectAsState()
 
     val systemDark = isSystemInDarkTheme()
     val isDark = when (themeModePreference.uppercase()) {
@@ -131,49 +84,56 @@ fun HankyTheme(content: @Composable () -> Unit) {
         else -> systemDark
     }
 
-    val palette = ColorThemePalette.fromId(colorThemePreference)
-    val targetNeoColors = buildNeoThemeColors(isDark, palette)
-    val neoColors = animatedNeoColors(targetNeoColors)
+    val palette = remember(colorThemePreference) {
+        ColorThemePalette.fromId(colorThemePreference)
+    }
+    val neoColors = remember(isDark, palette) {
+        buildNeoThemeColors(isDark, palette)
+    }
 
     val currentDensity = LocalDensity.current
-    val fontMultiplier = when (fontScalePreference.uppercase()) {
-        "SMALL" -> 0.88f
-        "LARGE" -> 1.15f
-        else -> 1.0f
+    val customDensity = remember(currentDensity.density, currentDensity.fontScale, fontScalePreference) {
+        val fontMultiplier = when (fontScalePreference.uppercase()) {
+            "SMALL" -> 0.88f
+            "LARGE" -> 1.15f
+            else -> 1.0f
+        }
+        Density(
+            density = currentDensity.density,
+            fontScale = currentDensity.fontScale * fontMultiplier
+        )
     }
-    val customDensity = Density(
-        density = currentDensity.density,
-        fontScale = currentDensity.fontScale * fontMultiplier
-    )
 
-    val materialColorScheme = if (isDark) {
-        darkColorScheme(
-            primary = neoColors.primary,
-            secondary = neoColors.secondary,
-            tertiary = neoColors.tertiary,
-            background = neoColors.background,
-            surface = neoColors.surface,
-            surfaceVariant = neoColors.cardBackground,
-            error = neoColors.penaltyRed,
-            onPrimary = neoColors.textPrimary,
-            onBackground = neoColors.textPrimary,
-            onSurface = neoColors.textPrimary,
-            outline = neoColors.neoBorder
-        )
-    } else {
-        lightColorScheme(
-            primary = neoColors.primary,
-            secondary = neoColors.secondary,
-            tertiary = neoColors.tertiary,
-            background = neoColors.background,
-            surface = neoColors.surface,
-            surfaceVariant = neoColors.cardBackground,
-            error = neoColors.penaltyRed,
-            onPrimary = Color.White,
-            onBackground = neoColors.textPrimary,
-            onSurface = neoColors.textPrimary,
-            outline = neoColors.neoBorder
-        )
+    val materialColorScheme = remember(isDark, neoColors) {
+        if (isDark) {
+            darkColorScheme(
+                primary = neoColors.primary,
+                secondary = neoColors.secondary,
+                tertiary = neoColors.tertiary,
+                background = neoColors.background,
+                surface = neoColors.surface,
+                surfaceVariant = neoColors.cardBackground,
+                error = neoColors.penaltyRed,
+                onPrimary = neoColors.textPrimary,
+                onBackground = neoColors.textPrimary,
+                onSurface = neoColors.textPrimary,
+                outline = neoColors.neoBorder
+            )
+        } else {
+            lightColorScheme(
+                primary = neoColors.primary,
+                secondary = neoColors.secondary,
+                tertiary = neoColors.tertiary,
+                background = neoColors.background,
+                surface = neoColors.surface,
+                surfaceVariant = neoColors.cardBackground,
+                error = neoColors.penaltyRed,
+                onPrimary = Color.White,
+                onBackground = neoColors.textPrimary,
+                onSurface = neoColors.textPrimary,
+                outline = neoColors.neoBorder
+            )
+        }
     }
 
     CompositionLocalProvider(

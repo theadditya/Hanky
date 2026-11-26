@@ -10,7 +10,7 @@
     <color name="widget_text_primary">#F3F1F8</color>
     <color name="widget_text_secondary">#A59EB5</color>
     <string name="app_name">Hanky</string>
-    <string name="widget_description">Live focus task status and daily 80% streak progress</string>
+    <string formatted="false" name="widget_description">Live focus task status and daily 80% streak progress</string>
     <style name="Theme.Hanky" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#0C0B12</item>
         <item name="android:windowBackground">#0C0B12</item>

@@ -1,19 +1,8 @@
 package com.theadditya.hanky.ui.screens.history
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,23 +31,10 @@ import com.theadditya.hanky.ui.theme.*
 fun HistoryScreen() {
     val repo = HankyApplication.instance.repository
     val completedTasks by repo.getAllCompletedActivities().collectAsState(initial = emptyList())
-    val infractions by repo.getAllInfractions().collectAsState(initial = emptyList())
 
     val totalCompleted = completedTasks.size
-    val totalFocusMinutes = completedTasks.sumOf { it.elapsedSeconds } / 60
-    val totalPenaltyMinutes = completedTasks.sumOf { it.penaltySeconds } / 60
-
-    // Dynamic ambient breathing 3D float animation for History Hero Card
-    val historyHeroTransition = rememberInfiniteTransition(label = "historyHeroPulse")
-    val heroShadowOffset by historyHeroTransition.animateFloat(
-        initialValue = 2.5f,
-        targetValue = 4.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "historyHeroShadowOffset"
-    )
+    val totalFocusMinutes = remember(completedTasks) { completedTasks.sumOf { it.elapsedSeconds } / 60 }
+    val totalPenaltyMinutes = remember(completedTasks) { completedTasks.sumOf { it.penaltySeconds } / 60 }
 
     LazyColumn(
         modifier = Modifier
@@ -68,7 +44,7 @@ fun HistoryScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Header
-        item {
+        item(key = "history_header") {
             Column {
                 Text(
                     text = "Task History",
@@ -85,8 +61,8 @@ fun HistoryScreen() {
             }
         }
 
-        // Summary Hero Card with dynamic breathing shadow
-        item {
+        // Summary Hero Card
+        item(key = "history_summary") {
             Card(
                 colors = CardDefaults.cardColors(containerColor = SurfaceDark),
                 shape = RoundedCornerShape(20.dp),
@@ -95,8 +71,8 @@ fun HistoryScreen() {
                     .fillMaxWidth()
                     .neoBrutalShadow(
                         shadowColor = NeoShadow,
-                        offsetX = heroShadowOffset.dp,
-                        offsetY = heroShadowOffset.dp,
+                        offsetX = 3.dp,
+                        offsetY = 3.dp,
                         cornerRadius = 20.dp
                     )
             ) {
@@ -222,44 +198,36 @@ fun HistoryScreen() {
                 }
             }
         } else {
-            items(completedTasks) { task ->
-                CompletedTaskItemCard(task = task)
+            items(completedTasks, key = { it.id }) { task ->
+                CompletedTaskItemCard(
+                    task = task,
+                    modifier = Modifier.animateItem()
+                )
             }
         }
 
         // Bottom clearance for navigation bar
-        item {
+        item(key = "history_spacer") {
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
 
 @Composable
-fun CompletedTaskItemCard(task: ActivityEntity) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressOffset by animateDpAsState(
-        targetValue = if (isPressed) 2.dp else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "completedCardPress"
-    )
-    val shadowOffset by animateDpAsState(
-        targetValue = if (isPressed) 1.dp else 3.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "completedCardShadow"
-    )
-
+fun CompletedTaskItemCard(
+    task: ActivityEntity,
+    modifier: Modifier = Modifier
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = SurfaceDark),
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.5.dp, NeoBorder),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .offset(x = pressOffset, y = pressOffset)
             .neoBrutalShadow(
                 shadowColor = NeoShadow,
-                offsetX = shadowOffset,
-                offsetY = shadowOffset,
+                offsetX = 3.dp,
+                offsetY = 3.dp,
                 cornerRadius = 18.dp
             )
     ) {
