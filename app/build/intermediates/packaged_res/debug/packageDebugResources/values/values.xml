@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_accent_green">#38D69A</color>
-    <color name="widget_accent_orange">#B84CB3</color>
-    <color name="widget_accent_purple">#8E75E8</color>
-    <color name="widget_accent_red">#F87171</color>
-    <color name="widget_background">#13121A</color>
-    <color name="widget_card">#232032</color>
-    <color name="widget_divider">#2C273E</color>
-    <color name="widget_text_primary">#F3F1F8</color>
-    <color name="widget_text_secondary">#A59EB5</color>
+    <color name="widget_accent_green">#5EC293</color>
+    <color name="widget_accent_orange">#E58255</color>
+    <color name="widget_accent_purple">#A08FC4</color>
+    <color name="widget_accent_red">#E56B6B</color>
+    <color name="widget_background">#1A1A18</color>
+    <color name="widget_card">#242421</color>
+    <color name="widget_divider">#2E2E2A</color>
+    <color name="widget_text_primary">#F3F2EE</color>
+    <color name="widget_text_secondary">#A3A19A</color>
     <string name="app_name">Hanky</string>
     <string formatted="false" name="widget_description">Live focus task status and daily 80% streak progress</string>
     <style name="Theme.Hanky" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0C0B12</item>
-        <item name="android:windowBackground">#0C0B12</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F7F5F0</item>
     </style>
 </resources>

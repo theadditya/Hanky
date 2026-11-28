@@ -17,6 +17,7 @@ class HankyApplication : Application() {
         const val PLANNING_CHANNEL_ID = "hanky_planning_channel_v2"
         const val PENALTY_CHANNEL_ID = "hanky_penalty_channel_v3"
         const val BEDTIME_ALARM_CHANNEL_ID = "hanky_bedtime_alarm_channel_v2"
+        const val SUMMARY_CHANNEL_ID = "hanky_summary_channel_v1"
 
         lateinit var instance: HankyApplication
             private set
@@ -38,6 +39,7 @@ class HankyApplication : Application() {
         database = HankyDatabase.getDatabase(this)
         preferencesManager = PreferencesManager(this)
         repository = HankyRepository(database, preferencesManager)
+        com.theadditya.hanky.service.NotificationCopyRegistry.init(this)
 
         createNotificationChannels()
     }
@@ -116,8 +118,20 @@ class HankyApplication : Application() {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
 
+            // 6. Milestones & Daily Rollover Summary Channel
+            val summaryChannel = NotificationChannel(
+                SUMMARY_CHANNEL_ID,
+                "Milestones & Daily Summary",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "80% target milestones, streak alerts, and day-end summaries"
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+
             notificationManager.createNotificationChannels(
-                listOf(focusChannel, reminderChannel, planningChannel, penaltyChannel, bedtimeAlarmChannel)
+                listOf(focusChannel, reminderChannel, planningChannel, penaltyChannel, bedtimeAlarmChannel, summaryChannel)
             )
         }
     }

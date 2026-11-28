@@ -62,7 +62,7 @@ class HankyWidgetProvider : AppWidgetProvider() {
                     val views = RemoteViews(context.packageName, R.layout.widget_hanky)
 
                     // 1. Streak & App Title
-                    views.setTextViewText(R.id.tv_widget_streak, "Hanky • $streak Days Streak")
+                    views.setTextViewText(R.id.tv_widget_streak, "Hanky · ${streak}d")
 
                     // 2. Active Waking Hours Remaining
                     val prefs = repo.preferences
@@ -135,13 +135,13 @@ class HankyWidgetProvider : AppWidgetProvider() {
                     views.setProgressBar(R.id.pb_widget_daily, 100, completionPct.coerceIn(0, 100), false)
 
                     if (completionPct >= 80) {
-                        views.setTextViewText(R.id.tv_widget_streak_status, "$completionPct% (Streak Maintained!)")
+                        views.setTextViewText(R.id.tv_widget_streak_status, "$completionPct% · Goal met")
                         views.setTextColor(
                             R.id.tv_widget_streak_status,
                             ContextCompat.getColor(context, R.color.widget_accent_green)
                         )
                     } else {
-                        views.setTextViewText(R.id.tv_widget_streak_status, "$completionPct% (80% goal)")
+                        views.setTextViewText(R.id.tv_widget_streak_status, "$completionPct% · 80% goal")
                         views.setTextColor(
                             R.id.tv_widget_streak_status,
                             ContextCompat.getColor(context, R.color.widget_accent_orange)

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.theadditya.hanky.util.ToneStorageHelperTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-25T11:37:28.549Z" hostname="Wings" time="0.015">
+<testsuite name="com.theadditya.hanky.util.ToneStorageHelperTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:31:05.830Z" hostname="Wings" time="0.02">
   <properties/>
   <testcase name="toneKindsAndPlaybackModesAreDistinct" classname="com.theadditya.hanky.util.ToneStorageHelperTest" time="0.001"/>
-  <testcase name="sanitizeExtensionUsesKnownAudioExtensionFromDisplayName" classname="com.theadditya.hanky.util.ToneStorageHelperTest" time="0.014"/>
+  <testcase name="sanitizeExtensionUsesKnownAudioExtensionFromDisplayName" classname="com.theadditya.hanky.util.ToneStorageHelperTest" time="0.018"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -24,7 +24,8 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -75,6 +76,9 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Baseline Profile Installer for AOT Compose/Navigation startup & scroll performance
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

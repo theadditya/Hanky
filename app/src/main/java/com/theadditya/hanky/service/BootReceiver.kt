@@ -19,8 +19,9 @@ class BootReceiver : BroadcastReceiver() {
             InactivityReminderManager.scheduleInactivityAlarm(context)
             DailyPlanningReminderManager.scheduleNextPlanningReminder(context)
 
-            // 2. Reschedule morning wake-up alarm
+            // 2. Reschedule morning wake-up alarm & midnight rollover checks
             BedtimeAlarmManager.scheduleWakeAlarm(context)
+            MidnightRolloverReceiver.scheduleAll(context)
 
             // 3. Reschedule midnight streak evaluation
             scheduleMidnightStreakWorker(context)

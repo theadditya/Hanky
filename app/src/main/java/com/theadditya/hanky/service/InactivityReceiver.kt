@@ -210,6 +210,14 @@ class InactivityReceiver : BroadcastReceiver() {
         )
 
         val title = if (isTest) "Preview · ${copy.title}" else copy.title
+        if (!isTest) {
+            NotificationDispatcher.saveNotificationToDb(
+                category = NotificationCategory.INACTIVITY,
+                title = title,
+                body = copy.body,
+                relatedActivityId = if (topTaskId > 0L) topTaskId else null
+            )
+        }
         val startActionLabel = if (topTaskId > 0L) {
             val shortName = if (topTaskTitle.length > 14) topTaskTitle.take(13) + "…" else topTaskTitle
             "Start $shortName"

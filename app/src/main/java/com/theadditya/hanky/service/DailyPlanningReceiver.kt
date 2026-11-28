@@ -145,6 +145,13 @@ class DailyPlanningReceiver : BroadcastReceiver() {
         )
 
         val title = if (isTest) "Preview · ${copy.title}" else copy.title
+        if (!isTest) {
+            NotificationDispatcher.saveNotificationToDb(
+                category = NotificationCategory.ZERO_TASK_PLANNING,
+                title = title,
+                body = copy.body
+            )
+        }
 
         val notification = NotificationCompat.Builder(context, HankyApplication.PLANNING_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_hanky)
@@ -157,8 +164,8 @@ class DailyPlanningReceiver : BroadcastReceiver() {
             .setContentIntent(planPendingIntent)
             .setDeleteIntent(dismissPendingIntent)
             .setAutoCancel(true)
-            .addAction(R.drawable.ic_stat_hanky, "Plan Today's Tasks", planPendingIntent)
-            .addAction(R.drawable.ic_stat_hanky, "Got It", dismissPendingIntent)
+            .addAction(R.drawable.ic_stat_hanky, "Add Task", planPendingIntent)
+            .addAction(R.drawable.ic_stat_hanky, "Dismiss", dismissPendingIntent)
             .build()
 
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager

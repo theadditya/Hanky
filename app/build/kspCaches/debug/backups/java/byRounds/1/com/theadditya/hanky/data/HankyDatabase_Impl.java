@@ -19,6 +19,8 @@ import com.theadditya.hanky.data.dao.DistractionAppDao;
 import com.theadditya.hanky.data.dao.DistractionAppDao_Impl;
 import com.theadditya.hanky.data.dao.InfractionDao;
 import com.theadditya.hanky.data.dao.InfractionDao_Impl;
+import com.theadditya.hanky.data.dao.NotificationDao;
+import com.theadditya.hanky.data.dao.NotificationDao_Impl;
 import com.theadditya.hanky.data.dao.UserDao;
 import com.theadditya.hanky.data.dao.UserDao_Impl;
 import java.lang.Class;
@@ -47,21 +49,28 @@ public final class HankyDatabase_Impl extends HankyDatabase {
 
   private volatile UserDao _userDao;
 
+  private volatile NotificationDao _notificationDao;
+
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(4) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(6) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS `activities` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `title` TEXT NOT NULL, `targetSeconds` INTEGER NOT NULL, `elapsedSeconds` INTEGER NOT NULL, `penaltySeconds` INTEGER NOT NULL, `isCompleted` INTEGER NOT NULL, `date` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `requiresOffline` INTEGER NOT NULL, `category` TEXT NOT NULL, `penaltyMinutesPerInfraction` INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `activities` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `title` TEXT NOT NULL, `targetSeconds` INTEGER NOT NULL, `elapsedSeconds` INTEGER NOT NULL, `penaltySeconds` INTEGER NOT NULL, `isCompleted` INTEGER NOT NULL, `date` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `requiresOffline` INTEGER NOT NULL, `category` TEXT NOT NULL, `penaltyMinutesPerInfraction` INTEGER NOT NULL, `status` TEXT NOT NULL, `closedAt` INTEGER)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_activities_userId_date` ON `activities` (`userId`, `date`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_activities_userId_status_date` ON `activities` (`userId`, `status`, `date`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `daily_records` (`date` TEXT NOT NULL, `userId` INTEGER NOT NULL, `totalTargetSeconds` INTEGER NOT NULL, `totalElapsedSeconds` INTEGER NOT NULL, `isStreakMaintained` INTEGER NOT NULL, `activityCount` INTEGER NOT NULL, PRIMARY KEY(`date`, `userId`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `distraction_apps` (`packageName` TEXT NOT NULL, `appName` TEXT NOT NULL, `isBlocked` INTEGER NOT NULL, PRIMARY KEY(`packageName`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `infractions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `activityId` INTEGER NOT NULL, `activityTitle` TEXT NOT NULL, `packageName` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `penaltyMinutesAdded` INTEGER NOT NULL)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_infractions_userId_activityId` ON `infractions` (`userId`, `activityId`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `users` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `email` TEXT NOT NULL, `username` TEXT NOT NULL, `passwordHash` TEXT NOT NULL, `profilePictureUri` TEXT, `pronouns` TEXT NOT NULL, `age` INTEGER NOT NULL, `bio` TEXT NOT NULL, `primaryGoal` TEXT NOT NULL, `dailyTargetHours` REAL NOT NULL, `accountabilityPartnerEmail` TEXT NOT NULL, `currentStreak` INTEGER NOT NULL, `longestStreak` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_email` ON `users` (`email`)");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_username` ON `users` (`username`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `notifications` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `category` TEXT NOT NULL, `title` TEXT NOT NULL, `body` TEXT NOT NULL, `relatedActivityId` INTEGER, `createdAt` INTEGER NOT NULL, `isRead` INTEGER NOT NULL)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_notifications_userId_createdAt` ON `notifications` (`userId`, `createdAt`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd8190053109e365ccbac24eb37e878da')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '95a02b4f5d6b249489c1bd468956bc69')");
       }
 
       @Override
@@ -71,6 +80,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
         db.execSQL("DROP TABLE IF EXISTS `distraction_apps`");
         db.execSQL("DROP TABLE IF EXISTS `infractions`");
         db.execSQL("DROP TABLE IF EXISTS `users`");
+        db.execSQL("DROP TABLE IF EXISTS `notifications`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -114,7 +124,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
       @NonNull
       public RoomOpenHelper.ValidationResult onValidateSchema(
           @NonNull final SupportSQLiteDatabase db) {
-        final HashMap<String, TableInfo.Column> _columnsActivities = new HashMap<String, TableInfo.Column>(12);
+        final HashMap<String, TableInfo.Column> _columnsActivities = new HashMap<String, TableInfo.Column>(14);
         _columnsActivities.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsActivities.put("userId", new TableInfo.Column("userId", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsActivities.put("title", new TableInfo.Column("title", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
@@ -127,8 +137,12 @@ public final class HankyDatabase_Impl extends HankyDatabase {
         _columnsActivities.put("requiresOffline", new TableInfo.Column("requiresOffline", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsActivities.put("category", new TableInfo.Column("category", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsActivities.put("penaltyMinutesPerInfraction", new TableInfo.Column("penaltyMinutesPerInfraction", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsActivities.put("status", new TableInfo.Column("status", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsActivities.put("closedAt", new TableInfo.Column("closedAt", "INTEGER", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysActivities = new HashSet<TableInfo.ForeignKey>(0);
-        final HashSet<TableInfo.Index> _indicesActivities = new HashSet<TableInfo.Index>(0);
+        final HashSet<TableInfo.Index> _indicesActivities = new HashSet<TableInfo.Index>(2);
+        _indicesActivities.add(new TableInfo.Index("index_activities_userId_date", false, Arrays.asList("userId", "date"), Arrays.asList("ASC", "ASC")));
+        _indicesActivities.add(new TableInfo.Index("index_activities_userId_status_date", false, Arrays.asList("userId", "status", "date"), Arrays.asList("ASC", "ASC", "ASC")));
         final TableInfo _infoActivities = new TableInfo("activities", _columnsActivities, _foreignKeysActivities, _indicesActivities);
         final TableInfo _existingActivities = TableInfo.read(db, "activities");
         if (!_infoActivities.equals(_existingActivities)) {
@@ -174,7 +188,8 @@ public final class HankyDatabase_Impl extends HankyDatabase {
         _columnsInfractions.put("timestamp", new TableInfo.Column("timestamp", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsInfractions.put("penaltyMinutesAdded", new TableInfo.Column("penaltyMinutesAdded", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysInfractions = new HashSet<TableInfo.ForeignKey>(0);
-        final HashSet<TableInfo.Index> _indicesInfractions = new HashSet<TableInfo.Index>(0);
+        final HashSet<TableInfo.Index> _indicesInfractions = new HashSet<TableInfo.Index>(1);
+        _indicesInfractions.add(new TableInfo.Index("index_infractions_userId_activityId", false, Arrays.asList("userId", "activityId"), Arrays.asList("ASC", "ASC")));
         final TableInfo _infoInfractions = new TableInfo("infractions", _columnsInfractions, _foreignKeysInfractions, _indicesInfractions);
         final TableInfo _existingInfractions = TableInfo.read(db, "infractions");
         if (!_infoInfractions.equals(_existingInfractions)) {
@@ -208,9 +223,28 @@ public final class HankyDatabase_Impl extends HankyDatabase {
                   + " Expected:\n" + _infoUsers + "\n"
                   + " Found:\n" + _existingUsers);
         }
+        final HashMap<String, TableInfo.Column> _columnsNotifications = new HashMap<String, TableInfo.Column>(8);
+        _columnsNotifications.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("userId", new TableInfo.Column("userId", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("category", new TableInfo.Column("category", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("title", new TableInfo.Column("title", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("body", new TableInfo.Column("body", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("relatedActivityId", new TableInfo.Column("relatedActivityId", "INTEGER", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("createdAt", new TableInfo.Column("createdAt", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNotifications.put("isRead", new TableInfo.Column("isRead", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysNotifications = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesNotifications = new HashSet<TableInfo.Index>(1);
+        _indicesNotifications.add(new TableInfo.Index("index_notifications_userId_createdAt", false, Arrays.asList("userId", "createdAt"), Arrays.asList("ASC", "ASC")));
+        final TableInfo _infoNotifications = new TableInfo("notifications", _columnsNotifications, _foreignKeysNotifications, _indicesNotifications);
+        final TableInfo _existingNotifications = TableInfo.read(db, "notifications");
+        if (!_infoNotifications.equals(_existingNotifications)) {
+          return new RoomOpenHelper.ValidationResult(false, "notifications(com.theadditya.hanky.data.model.NotificationEntity).\n"
+                  + " Expected:\n" + _infoNotifications + "\n"
+                  + " Found:\n" + _existingNotifications);
+        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "d8190053109e365ccbac24eb37e878da", "a7bfb41f42d995eb99f49f5ee6ba8741");
+    }, "95a02b4f5d6b249489c1bd468956bc69", "9f3f17d404d3ea37289e1a56522f2398");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -221,7 +255,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "activities","daily_records","distraction_apps","infractions","users");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "activities","daily_records","distraction_apps","infractions","users","notifications");
   }
 
   @Override
@@ -235,6 +269,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
       _db.execSQL("DELETE FROM `distraction_apps`");
       _db.execSQL("DELETE FROM `infractions`");
       _db.execSQL("DELETE FROM `users`");
+      _db.execSQL("DELETE FROM `notifications`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();
@@ -254,6 +289,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
     _typeConvertersMap.put(DistractionAppDao.class, DistractionAppDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(InfractionDao.class, InfractionDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(UserDao.class, UserDao_Impl.getRequiredConverters());
+    _typeConvertersMap.put(NotificationDao.class, NotificationDao_Impl.getRequiredConverters());
     return _typeConvertersMap;
   }
 
@@ -338,6 +374,20 @@ public final class HankyDatabase_Impl extends HankyDatabase {
           _userDao = new UserDao_Impl(this);
         }
         return _userDao;
+      }
+    }
+  }
+
+  @Override
+  public NotificationDao notificationDao() {
+    if (_notificationDao != null) {
+      return _notificationDao;
+    } else {
+      synchronized(this) {
+        if(_notificationDao == null) {
+          _notificationDao = new NotificationDao_Impl(this);
+        }
+        return _notificationDao;
       }
     }
   }

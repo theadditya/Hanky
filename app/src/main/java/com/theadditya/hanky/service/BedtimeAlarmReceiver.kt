@@ -76,6 +76,13 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
 
         val wakeFormatted = ActiveHoursCalculator.formatTime(prefs.cachedWakeHour, prefs.cachedWakeMinute)
         val copy = NotificationCopyRegistry.getWakeUpCopy(prefs.getCurrentNotificationPersona(), wakeFormatted)
+        if (!isTest) {
+            NotificationDispatcher.saveNotificationToDb(
+                category = NotificationCategory.WAKE_UP,
+                title = copy.title,
+                body = copy.body
+            )
+        }
 
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

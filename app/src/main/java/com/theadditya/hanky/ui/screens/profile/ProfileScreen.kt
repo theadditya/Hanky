@@ -3,17 +3,10 @@ package com.theadditya.hanky.ui.screens.profile
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
-import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,25 +31,37 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theadditya.hanky.HankyApplication
-import com.theadditya.hanky.data.model.ActivityEntity
 import com.theadditya.hanky.data.model.DailyRecordEntity
 import com.theadditya.hanky.data.model.UserEntity
 import com.theadditya.hanky.ui.components.AccountSettingsDialog
 import com.theadditya.hanky.ui.components.ChangePasswordDialog
+import com.theadditya.hanky.ui.components.HankyCard
+import com.theadditya.hanky.ui.components.HankyPillChip
+import com.theadditya.hanky.ui.components.HankySectionHeader
+import com.theadditya.hanky.ui.components.HankySettingRow
+import com.theadditya.hanky.ui.components.HankySheetHeader
 import com.theadditya.hanky.ui.components.HankyThemedLogo
 import com.theadditya.hanky.ui.components.TermsAndPolicyDialog
+import com.theadditya.hanky.ui.components.hankyAmbientBackground
+import com.theadditya.hanky.ui.components.hankyInteractive
+import com.theadditya.hanky.ui.components.hankyTextFieldColors
 import com.theadditya.hanky.ui.components.neoBrutalShadow
 import com.theadditya.hanky.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +70,10 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+
+private val ISO_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
+private val MONTH_YEAR_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy")
+private val avatarBitmapCache = android.util.LruCache<String, android.graphics.Bitmap>(4)
 
 data class DayFocusStat(
     val date: LocalDate,
@@ -86,15 +95,18 @@ fun ProfileScreen() {
     val cachedAvatarUri by repo.preferences.profilePictureUriState.collectAsState()
     val effectiveAvatarUri = activeUser?.profilePictureUri ?: cachedAvatarUri
 
-    val currentStreak by repo.preferences.currentStreak.collectAsState(initial = 0)
+    val currentStreak by repo.preferences.currentStreakState.collectAsState()
     val userNamePreference by repo.preferences.userName.collectAsState(initial = repo.preferences.cachedUserName)
     val userBioPreference by repo.preferences.userBio.collectAsState(initial = repo.preferences.cachedUserBio)
-    val dailyRecords by repo.getAllDailyRecords().collectAsState(initial = emptyList())
-    val todayTasks by repo.getTodayActivities().collectAsState(initial = emptyList())
+    val dailyRecords by repo.dailyRecordsState.collectAsState()
+    val todayTasks by repo.todayActivitiesState.collectAsState()
 
     val recordMap = remember(dailyRecords) {
         dailyRecords.associateBy { it.date }
     }
+    val todayElapsedSec = remember(todayTasks) { todayTasks.sumOf { it.elapsedSeconds } }
+    val todayTargetSec = remember(todayTasks) { todayTasks.sumOf { it.totalRequiredSeconds } }
+    val todayHasTasks = remember(todayTasks) { todayTasks.isNotEmpty() }
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
@@ -105,14 +117,16 @@ fun ProfileScreen() {
     val displayName = activeUser?.username ?: userNamePreference
     val displayBio = activeUser?.bio ?: userBioPreference
 
+    val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            .hankyAmbientBackground(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = navBottomInset + 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Top Header
+        // Header
         item(key = "profile_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,67 +134,82 @@ fun ProfileScreen() {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Profile & Identity",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
+                    text = "Profile",
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 26.sp,
+                    letterSpacing = (-0.5).sp,
                     color = TextPrimary
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { showEditProfileDialog = true }) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = AccentOrange)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(
+                        onClick = { showEditProfileDialog = true },
+                        modifier = Modifier
+                            .padding(end = 2.dp, bottom = 2.dp)
+                            .size(40.dp)
+                            .neoBrutalShadow(
+                                shadowColor = NeoShadow,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                                cornerRadius = 11.dp
+                            )
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(SurfaceDark)
+                            .border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(11.dp))
+                    ) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = TextPrimary, modifier = Modifier.size(18.dp))
                     }
-                    IconButton(onClick = { showSettingsDialog = true }) {
-                        Icon(
-                            Icons.Default.Settings,
-                            contentDescription = "Settings & Account",
-                            tint = AccentOrange
-                        )
+                    IconButton(
+                        onClick = { showSettingsDialog = true },
+                        modifier = Modifier
+                            .padding(end = 2.dp, bottom = 2.dp)
+                            .size(40.dp)
+                            .neoBrutalShadow(
+                                shadowColor = AccentOrange,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                                cornerRadius = 11.dp
+                            )
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(SurfaceDark)
+                            .border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(11.dp))
+                    ) {
+                        Icon(Icons.Default.Settings, contentDescription = "Account Settings", tint = AccentOrange, modifier = Modifier.size(18.dp))
                     }
                 }
             }
         }
 
-        // Profile Identity Card
+        // Identity Card
         item(key = "profile_identity") {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.5.dp, NeoBorder),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .neoBrutalShadow(
-                        shadowColor = NeoShadow,
-                        offsetX = 3.dp,
-                        offsetY = 3.dp,
-                        cornerRadius = 20.dp
-                    )
-            ) {
-            Column(modifier = Modifier.padding(18.dp)) {
+            HankyCard(cornerRadius = 18.dp, modifier = Modifier.fillMaxWidth()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Profile Avatar with edit shortcut
                     Box(contentAlignment = Alignment.BottomEnd) {
                         UserAvatarView(
                             pictureUri = effectiveAvatarUri,
-                            size = 68.dp
+                            size = 64.dp
                         )
                         Box(
                             modifier = Modifier
                                 .size(24.dp)
                                 .clip(CircleShape)
                                 .background(AccentOrange)
-                                .border(BorderStroke(1.5.dp, NeoBorder), CircleShape)
-                                .clickable { showEditProfileDialog = true }
-                                .padding(3.dp),
+                                .border(1.5.dp, SurfaceDark, CircleShape)
+                                .clickable { showEditProfileDialog = true },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Default.CameraAlt,
                                 contentDescription = "Change Picture",
-                                tint = Color.White,
-                                modifier = Modifier.size(13.dp)
+                                tint = OnNeoPrimary,
+                                modifier = Modifier.size(12.dp)
                             )
                         }
                     }
@@ -194,234 +223,139 @@ fun ProfileScreen() {
                             color = TextPrimary,
                             fontSize = 18.sp
                         )
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        // Pronouns & Age Row
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(CardBackground)
-                                    .border(BorderStroke(1.dp, NeoBorder), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 7.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = activeUser?.pronouns ?: "They/Them",
-                                    color = TextSecondary,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(CardBackground)
-                                    .border(BorderStroke(1.dp, NeoBorder), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 7.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = "${activeUser?.age ?: 21} yrs",
-                                    color = TextSecondary,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${activeUser?.pronouns ?: "They/Them"} · ${activeUser?.age ?: 21} yrs",
+                            color = TextSecondary,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                         Spacer(modifier = Modifier.height(6.dp))
-
                         Text(
                             text = displayBio,
                             color = TextSecondary,
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
                         )
                     }
                 }
             }
-            }
         }
 
-        // Accountability & Purpose Details Card
-        item(key = "profile_credentials") {
-            Card(
-            colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.5.dp, NeoBorder),
-            modifier = Modifier
-                .fillMaxWidth()
-                .neoBrutalShadow(
-                    shadowColor = NeoShadow,
-                    offsetX = 3.dp,
-                    offsetY = 3.dp,
-                    cornerRadius = 18.dp
-                )
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Accountability Credentials & Focus Purpose",
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    fontSize = 13.sp
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Email Row
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Email, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Email: ", color = TextSecondary, fontSize = 12.sp)
-                    Text(
-                        text = activeUser?.email ?: "focusmaster@hanky.app",
-                        color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Primary Goal Row
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.TrackChanges, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Focus Domain: ", color = TextSecondary, fontSize = 12.sp)
-                    Text(
-                        text = activeUser?.primaryGoal ?: "Deep Work & Coding",
-                        color = AccentGreen,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Daily Target Hours
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Timer, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Daily Target Commitment: ", color = TextSecondary, fontSize = 12.sp)
-                    Text(
-                        text = "%.1f hrs / day".format(activeUser?.dailyTargetHours ?: 6.0f),
-                        color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Accountability Partner
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Security, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Accountability Partner: ", color = TextSecondary, fontSize = 12.sp)
-                    val partner = activeUser?.accountabilityPartnerEmail
-                    Text(
-                        text = if (!partner.isNullOrBlank()) partner else "None (Self-Accountable)",
-                        color = if (!partner.isNullOrBlank()) TextPrimary else TextSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                HorizontalDivider(color = DividerColor, modifier = Modifier.padding(vertical = 10.dp))
-
-                // Settings & Security Shortcut Row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(NeoInset)
-                        .border(BorderStroke(1.dp, NeoBorder), RoundedCornerShape(10.dp))
-                        .clickable { showSettingsDialog = true }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Settings, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Security, Policies & App Settings",
-                            color = TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
-                }
-            }
-        }
-        }
-
-        // Stats Row (Current Streak & History)
+        // Quick Stats Row
         item(key = "profile_stats") {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Current Streak
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.5.dp, NeoBorder),
-                modifier = Modifier
-                    .weight(1f)
-                    .neoBrutalShadow(
-                        shadowColor = NeoShadow,
-                        offsetX = 3.dp,
-                        offsetY = 3.dp,
-                        cornerRadius = 16.dp
-                    )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                HankyCard(
+                    cornerRadius = 16.dp,
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = AccentOrange)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text("$currentStreak Days", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 18.sp)
-                    Text("Current Streak", color = TextSecondary, fontSize = 12.sp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Default.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = AccentOrange,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "$currentStreak Days",
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary,
+                            fontSize = 18.sp,
+                            style = TextStyle(fontFeatureSettings = "tnum")
+                        )
+                        Text("Current Streak", color = TextSecondary, fontSize = 12.sp)
+                    }
                 }
+
+                TotalLoggedDaysStatCard(
+                    totalDays = dailyRecords.size,
+                    modifier = Modifier.weight(1f)
+                )
             }
-
-            // Total Logged Days (isolated pulse animation)
-            TotalLoggedDaysStatCard(
-                totalDays = dailyRecords.size,
-                modifier = Modifier.weight(1f)
-            )
-        }
         }
 
-        // Focus & Improvement Graph
+        // Focus Trend Chart
         item(key = "profile_chart") {
             FocusImprovementChart(
-                dailyRecords = dailyRecords,
-                todayTasks = todayTasks
+                recordMap = recordMap,
+                todayElapsedSec = todayElapsedSec,
+                todayTargetSec = todayTargetSec
             )
         }
 
-        // Monthly Consistency Heatmap (1 Month Calendar with Dates)
+        // Monthly Consistency Calendar
         item(key = "profile_calendar") {
             MonthlyConsistencyCalendar(
-                dailyRecords = dailyRecords,
-                todayTasks = todayTasks
+                recordMap = recordMap,
+                todayElapsedSec = todayElapsedSec,
+                todayTargetSec = todayTargetSec,
+                todayHasTasks = todayHasTasks
             )
+        }
+
+        // Account & Security Card
+        item(key = "profile_credentials") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HankySectionHeader(title = "Account")
+                HankyCard(cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        AccountDetailLine(
+                            icon = Icons.Default.Email,
+                            tint = AccentOrange,
+                            label = "Email",
+                            value = activeUser?.email ?: "focusmaster@hanky.app"
+                        )
+                        AccountDetailLine(
+                            icon = Icons.Default.TrackChanges,
+                            tint = AccentGreen,
+                            label = "Focus",
+                            value = activeUser?.primaryGoal ?: "Deep Work & Coding"
+                        )
+                        AccountDetailLine(
+                            icon = Icons.Default.Timer,
+                            tint = AccentBlue,
+                            label = "Daily Goal",
+                            value = "%.1f hrs / day".format(activeUser?.dailyTargetHours ?: 6.0f)
+                        )
+                        val partner = activeUser?.accountabilityPartnerEmail
+                        AccountDetailLine(
+                            icon = Icons.Default.Security,
+                            tint = AccentOrange,
+                            label = "Partner",
+                            value = if (!partner.isNullOrBlank()) partner else "Not configured"
+                        )
+                    }
+
+                    HorizontalDivider(color = DividerColor)
+
+                    HankySettingRow(
+                        icon = Icons.Default.Settings,
+                        iconTint = AccentOrange,
+                        title = "Account & Security",
+                        subtitle = "Password, policies, and sign out",
+                        onClick = { showSettingsDialog = true }
+                    )
+                }
+            }
         }
 
         item(key = "profile_spacer") {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 
-    // Edit Profile Customization Dialog
     if (showEditProfileDialog) {
         EditProfileDialog(
             activeUser = activeUser,
@@ -437,7 +371,6 @@ fun ProfileScreen() {
         )
     }
 
-    // Comprehensive Settings & Preferences Dialog
     if (showSettingsDialog) {
         AccountSettingsDialog(
             activeUser = activeUser,
@@ -456,7 +389,6 @@ fun ProfileScreen() {
         )
     }
 
-    // Change Password Dialog
     if (showChangePasswordDialog && activeUser != null) {
         ChangePasswordDialog(
             userId = activeUser!!.id,
@@ -468,30 +400,30 @@ fun ProfileScreen() {
         )
     }
 
-    // Terms & Accountability Policy Dialog
     if (showTermsDialog) {
         TermsAndPolicyDialog(
             onDismiss = { showTermsDialog = false }
         )
     }
 
-    // Sign Out Confirmation Dialog
     if (showSignOutDialog) {
         AlertDialog(
             onDismissRequest = { showSignOutDialog = false },
             containerColor = SurfaceDark,
+            shape = RoundedCornerShape(18.dp),
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = AccentRed)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Sign Out of Hanky?", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Sign out of Hanky?", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             },
             text = {
                 Text(
-                    text = "Your tasks, streak history, and preferences are safely preserved on your device.",
+                    text = "Your tasks, streak history, and preferences stay safely preserved on this device.",
                     color = TextSecondary,
-                    fontSize = 13.sp
+                    fontSize = 13.5.sp,
+                    lineHeight = 19.sp
                 )
             },
             confirmButton = {
@@ -502,9 +434,10 @@ fun ProfileScreen() {
                             showSignOutDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentRed)
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = OnAccentRed)
                 ) {
-                    Text("Sign Out", fontWeight = FontWeight.Bold)
+                    Text("Sign Out", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -517,56 +450,64 @@ fun ProfileScreen() {
 }
 
 @Composable
+private fun AccountDetailLine(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    label: String,
+    value: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = label,
+            color = TextSecondary,
+            fontSize = 13.sp,
+            modifier = Modifier.width(74.dp)
+        )
+        Text(
+            text = value,
+            color = TextPrimary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
 private fun TotalLoggedDaysStatCard(
     totalDays: Int,
     modifier: Modifier = Modifier
 ) {
-    val starPulseTransition = rememberInfiniteTransition(label = "starPulse")
-    val starScale by starPulseTransition.animateFloat(
-        initialValue = 0.92f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "starScale"
-    )
-    Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.5.dp, NeoBorder),
-        modifier = modifier.neoBrutalShadow(
-            shadowColor = NeoShadow,
-            offsetX = 3.dp,
-            offsetY = 3.dp,
-            cornerRadius = 16.dp
-        )
-    ) {
+    HankyCard(cornerRadius = 16.dp, modifier = modifier) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
-                Icons.Default.Star,
+                Icons.Default.CalendarToday,
                 contentDescription = null,
                 tint = AccentGreen,
-                modifier = Modifier
-                    .size(24.dp)
-                    .graphicsLayer {
-                        scaleX = starScale
-                        scaleY = starScale
-                    }
+                modifier = Modifier.size(21.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Text("$totalDays Days", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 18.sp)
-            Text("Total History", color = TextSecondary, fontSize = 12.sp)
+            Text(
+                text = "$totalDays Days",
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                fontSize = 18.sp,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+            Text("Logged Days", color = TextSecondary, fontSize = 12.sp)
         }
     }
 }
 
-/**
- * Avatar View supporting custom gallery photo (URI) decoded asynchronously on IO with downsampling.
- */
 @Composable
 fun UserAvatarView(
     pictureUri: String?,
@@ -574,9 +515,17 @@ fun UserAvatarView(
     size: Dp = 64.dp
 ) {
     val context = LocalContext.current
-    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, pictureUri) {
-        value = if (!pictureUri.isNullOrBlank() && (pictureUri.startsWith("content://") || pictureUri.startsWith("file://"))) {
-            withContext(Dispatchers.IO) {
+    val bitmap by produceState<android.graphics.Bitmap?>(
+        initialValue = pictureUri?.let { avatarBitmapCache.get(it) },
+        pictureUri
+    ) {
+        if (!pictureUri.isNullOrBlank() && (pictureUri.startsWith("content://") || pictureUri.startsWith("file://"))) {
+            val cached = avatarBitmapCache.get(pictureUri)
+            if (cached != null) {
+                value = cached
+                return@produceState
+            }
+            val decoded = withContext(Dispatchers.IO) {
                 try {
                     val uri = Uri.parse(pictureUri)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -592,8 +541,18 @@ fun UserAvatarView(
                             }
                         }
                     } else {
+                        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                         context.contentResolver.openInputStream(uri)?.use { stream ->
-                            android.graphics.BitmapFactory.decodeStream(stream)
+                            android.graphics.BitmapFactory.decodeStream(stream, null, bounds)
+                        }
+                        val maxDim = maxOf(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
+                        var sampleSize = 1
+                        while (maxDim / sampleSize > 512) {
+                            sampleSize *= 2
+                        }
+                        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            android.graphics.BitmapFactory.decodeStream(stream, null, opts)
                         }
                     }
                 } catch (e: Exception) {
@@ -601,15 +560,21 @@ fun UserAvatarView(
                     null
                 }
             }
-        } else null
+            if (decoded != null) {
+                avatarBitmapCache.put(pictureUri, decoded)
+            }
+            value = decoded
+        } else {
+            value = null
+        }
     }
 
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(CardBackground)
-            .border(BorderStroke(2.dp, NeoBorder), CircleShape),
+            .background(NeoInset)
+            .border(BorderStroke(1.5.dp, NeoBorder), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         val decodedBitmap = bitmap
@@ -621,27 +586,26 @@ fun UserAvatarView(
                 modifier = Modifier.fillMaxSize()
             )
         } else if (pictureUri == "avatar_hanky" || pictureUri == null) {
-            // Default Theme-Reactive Hanky Logo (balanced & centered inside avatar ring)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(CardBackground),
+                    .background(NeoInset),
                 contentAlignment = Alignment.Center
             ) {
                 HankyThemedLogo(
                     contentDescription = "Hanky Avatar",
-                    modifier = Modifier.fillMaxSize(0.56f)
+                    modifier = Modifier.fillMaxSize(0.54f)
                 )
             }
         } else {
             val (icon, tint, bg) = when (pictureUri) {
-                "avatar_fire" -> Triple(Icons.Default.LocalFireDepartment, Color.White, AccentOrange)
-                "avatar_bolt" -> Triple(Icons.Default.Bolt, Color.White, AccentBlue)
-                "avatar_shield" -> Triple(Icons.Default.Shield, Color.White, Color(0xFF8854D0))
-                "avatar_brain" -> Triple(Icons.Default.Psychology, Color.White, AccentGreen)
-                "avatar_star" -> Triple(Icons.Default.Star, Color.White, Color(0xFFE67E22))
-                "avatar_target" -> Triple(Icons.Default.GpsFixed, Color.White, AccentRed)
-                else -> Triple(Icons.Default.Person, Color.White, AccentOrange)
+                "avatar_fire" -> Triple(Icons.Default.LocalFireDepartment, OnNeoPrimary, AccentOrange)
+                "avatar_bolt" -> Triple(Icons.Default.Bolt, OnNeoPrimary, AccentBlue)
+                "avatar_shield" -> Triple(Icons.Default.Shield, Color.White, Color(0xFF6B5B8C))
+                "avatar_brain" -> Triple(Icons.Default.Psychology, OnAccentGreen, AccentGreen)
+                "avatar_star" -> Triple(Icons.Default.Star, Color.White, Color(0xFFB37424))
+                "avatar_target" -> Triple(Icons.Default.GpsFixed, OnAccentRed, AccentRed)
+                else -> Triple(Icons.Default.Person, OnNeoPrimary, AccentOrange)
             }
             Box(
                 modifier = Modifier
@@ -653,16 +617,14 @@ fun UserAvatarView(
                     icon,
                     contentDescription = null,
                     tint = tint,
-                    modifier = Modifier.size(size * 0.55f)
+                    modifier = Modifier.size(size * 0.54f)
                 )
             }
         }
     }
 }
 
-/**
- * Full Edit Profile Dialog with Avatar Selector, Username, Pronouns, Age, Bio, Goal, and Partner.
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditProfileDialog(
     activeUser: UserEntity?,
@@ -682,273 +644,221 @@ fun EditProfileDialog(
     var primaryGoal by remember { mutableStateOf(activeUser?.primaryGoal ?: "Deep Work & Coding") }
     var dailyTargetHours by remember { mutableFloatStateOf(activeUser?.dailyTargetHours ?: 6.0f) }
     var accountabilityPartnerEmail by remember { mutableStateOf(activeUser?.accountabilityPartnerEmail ?: "") }
-
     var validationError by remember { mutableStateOf<String?>(null) }
 
-    // Modern photo picker launcher
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
             selectedPictureUri = uri.toString()
-            try {
+            runCatching {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            } catch (ignored: Exception) {}
+            }
         }
     }
 
-    val presetAvatars = listOf(
-        Pair("avatar_hanky", "Hanky 3D"),
-        Pair("avatar_fire", "Fire"),
-        Pair("avatar_bolt", "Energy"),
-        Pair("avatar_shield", "Shield"),
-        Pair("avatar_brain", "Focus"),
-        Pair("avatar_star", "Legend"),
-        Pair("avatar_target", "Target")
-    )
-    val pronounOptions = listOf("He/Him", "She/Her", "They/Them", "Ze/Zir", "Other")
-    val goalOptions = listOf(
-        "Deep Work & Coding",
-        "Academics & Study",
-        "Fitness & Health",
-        "Startup & Business",
-        "Creative & Writing"
-    )
+    val presetAvatars = remember {
+        listOf(
+            "avatar_hanky", "avatar_fire", "avatar_bolt",
+            "avatar_shield", "avatar_brain", "avatar_star", "avatar_target"
+        )
+    }
+    val pronounOptions = remember { listOf("He/Him", "She/Her", "They/Them", "Ze/Zir", "Other") }
+    val goalOptions = remember {
+        listOf(
+            "Deep Work & Coding",
+            "Academics & Study",
+            "Fitness & Health",
+            "Startup & Business",
+            "Creative & Writing"
+        )
+    }
 
-    AlertDialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(20.dp),
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.AccountCircle, contentDescription = null, tint = AccentOrange)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Customize Profile", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
-        },
-        text = {
+        dragHandle = { BottomSheetDefaults.DragHandle(color = DividerColor) }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.88f)
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp)
+        ) {
+            HankySheetHeader(
+                title = "Edit Profile",
+                onDismiss = onDismiss
+            )
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 if (validationError != null) {
-                    Text(
-                        text = validationError!!,
-                        color = AccentRed,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(validationError!!, color = AccentRed, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
                 }
-
-                // Profile Picture / Avatar Selector
-                Text("Profile Picture / Avatar", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    UserAvatarView(pictureUri = selectedPictureUri, size = 52.dp)
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Button(
+                    UserAvatarView(pictureUri = selectedPictureUri, size = 56.dp)
+                    Spacer(modifier = Modifier.width(14.dp))
+                    OutlinedButton(
                         onClick = { photoPickerLauncher.launch("image/*") },
-                        colors = ButtonDefaults.buttonColors(containerColor = CardBackground),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, NeoBorder)
                     ) {
                         Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(16.dp), tint = AccentOrange)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Pick Photo", color = TextPrimary, fontSize = 12.sp)
+                        Text("Choose Photo", color = TextPrimary, fontSize = 12.5.sp)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Or choose focus avatar preset:", color = TextSecondary, fontSize = 11.sp)
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Preset Avatars Row
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    presetAvatars.forEach { (avatarKey, _) ->
+                    presetAvatars.forEach { avatarKey ->
                         val isSelected = selectedPictureUri == avatarKey
                         Box(
                             modifier = Modifier
-                                .clickable { selectedPictureUri = avatarKey }
+                                .hankyInteractive(cornerRadius = 20.dp, pressScale = 0.92f) {
+                                    selectedPictureUri = avatarKey
+                                }
                                 .then(
                                     if (isSelected) Modifier.border(2.dp, AccentOrange, CircleShape)
                                     else Modifier
                                 )
                                 .padding(2.dp)
                         ) {
-                            UserAvatarView(pictureUri = avatarKey, size = 36.dp)
+                            UserAvatarView(pictureUri = avatarKey, size = 38.dp)
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Username
                 OutlinedTextField(
                     value = username,
                     onValueChange = {
                         username = it
                         validationError = null
                     },
-                    label = { Text("Username (@unique)") },
+                    label = { Text("Username") },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedBorderColor = AccentOrange,
-                        unfocusedBorderColor = CardBackground
-                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = hankyTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Pronouns & Age Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedTextField(
                         value = ageText,
-                        onValueChange = { ageText = it },
+                        onValueChange = { ageText = it.filter { ch -> ch.isDigit() } },
                         label = { Text("Age") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedBorderColor = AccentOrange,
-                            unfocusedBorderColor = CardBackground
-                        ),
-                        modifier = Modifier.weight(0.35f)
+                        shape = RoundedCornerShape(14.dp),
+                        colors = hankyTextFieldColors(),
+                        modifier = Modifier.weight(0.32f)
                     )
-
-                    Column(modifier = Modifier.weight(0.65f)) {
-                        Text("Pronouns", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(modifier = Modifier.height(4.dp))
+                    Column(modifier = Modifier.weight(0.68f)) {
+                        Text("Pronouns", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Spacer(modifier = Modifier.height(6.dp))
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             pronounOptions.forEach { pronoun ->
-                                val isSelected = pronouns == pronoun
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (isSelected) AccentOrange else CardBackground)
-                                        .clickable { pronouns = pronoun }
-                                        .padding(horizontal = 8.dp, vertical = 6.dp)
-                                ) {
-                                    Text(
-                                        text = pronoun,
-                                        fontSize = 11.sp,
-                                        color = if (isSelected) Color.White else TextSecondary,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
+                                HankyPillChip(
+                                    label = pronoun,
+                                    selected = pronouns == pronoun,
+                                    onClick = { pronouns = pronoun }
+                                )
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Motto / Bio
                 OutlinedTextField(
                     value = bio,
                     onValueChange = { bio = it },
-                    label = { Text("Motto / Bio") },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedBorderColor = AccentOrange,
-                        unfocusedBorderColor = CardBackground
-                    ),
+                    label = { Text("Bio / Motto") },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = hankyTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Primary Goal Selection
-                Text("Primary Focus Domain", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    goalOptions.forEach { goal ->
-                        val isSelected = primaryGoal == goal
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) AccentBlue else CardBackground)
-                                .clickable { primaryGoal = goal }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = goal,
-                                fontSize = 11.sp,
-                                color = if (isSelected) Color.White else TextSecondary,
-                                fontWeight = FontWeight.SemiBold
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Primary Focus", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        goalOptions.forEach { goal ->
+                            HankyPillChip(
+                                label = goal,
+                                selected = primaryGoal == goal,
+                                selectedColor = AccentBlue,
+                                onClick = { primaryGoal = goal }
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Column {
+                    Text(
+                        text = "Daily Goal: %.1f hrs".format(dailyTargetHours),
+                        color = TextPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Slider(
+                        value = dailyTargetHours,
+                        onValueChange = { dailyTargetHours = it },
+                        valueRange = 2f..14f,
+                        steps = 11,
+                        colors = SliderDefaults.colors(
+                            thumbColor = AccentOrange,
+                            activeTrackColor = AccentOrange,
+                            inactiveTrackColor = NeoInset
+                        )
+                    )
+                }
 
-                // Daily Target Hours Slider
-                Text(
-                    text = "Daily Target Commitment: %.1f hrs".format(dailyTargetHours),
-                    color = TextPrimary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Slider(
-                    value = dailyTargetHours,
-                    onValueChange = { dailyTargetHours = it },
-                    valueRange = 2f..14f,
-                    steps = 11,
-                    colors = SliderDefaults.colors(thumbColor = AccentOrange, activeTrackColor = AccentOrange)
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Accountability Partner Email
                 OutlinedTextField(
                     value = accountabilityPartnerEmail,
                     onValueChange = { accountabilityPartnerEmail = it },
-                    label = { Text("Accountability Partner Email") },
+                    label = { Text("Accountability Partner Email (Optional)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedBorderColor = AccentOrange,
-                        unfocusedBorderColor = CardBackground
-                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = hankyTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        },
-        confirmButton = {
+
+            Spacer(modifier = Modifier.height(14.dp))
+
             Button(
                 onClick = {
                     val cleanUsername = username.trim()
@@ -957,13 +867,11 @@ fun EditProfileDialog(
                         return@Button
                     }
                     val ageInt = ageText.toIntOrNull() ?: 21
-
                     val base = activeUser ?: UserEntity(
                         email = "focusmaster@hanky.app",
                         username = cleanUsername,
                         passwordHash = ""
                     )
-
                     val updated = base.copy(
                         username = cleanUsername,
                         profilePictureUri = selectedPictureUri,
@@ -974,45 +882,38 @@ fun EditProfileDialog(
                         dailyTargetHours = dailyTargetHours,
                         accountabilityPartnerEmail = accountabilityPartnerEmail.trim()
                     )
-
                     onSave(updated)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = AccentOrange)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = AccentOrange, contentColor = OnNeoPrimary)
             ) {
-                Text("Save Profile", fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text("Save Changes", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
         }
-    )
+    }
 }
 
 @Composable
 fun FocusImprovementChart(
-    dailyRecords: List<DailyRecordEntity>,
-    todayTasks: List<ActivityEntity>
+    recordMap: Map<String, DailyRecordEntity>,
+    todayElapsedSec: Long,
+    todayTargetSec: Long
 ) {
-    var selectedRangeIndex by remember { mutableStateOf(0) } // 0 -> 7 Days, 1 -> 14 Days
+    var selectedRangeIndex by remember { mutableIntStateOf(0) }
     val daysCount = if (selectedRangeIndex == 0) 7 else 14
-    val today = LocalDate.now()
+    val today = remember { LocalDate.now() }
 
-    val recordMap = remember(dailyRecords) {
-        dailyRecords.associateBy { it.date }
-    }
-
-    val dayStats = remember(daysCount, dailyRecords, todayTasks) {
+    val dayStats = remember(daysCount, recordMap, todayElapsedSec, todayTargetSec) {
         (0 until daysCount).reversed().map { daysAgo ->
             val date = today.minusDays(daysAgo.toLong())
-            val dateStr = date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+            val dateStr = date.format(ISO_DATE_FORMATTER)
             val isToday = daysAgo == 0
 
             val (elapsedSec, targetSec) = if (isToday) {
-                val elapsed = todayTasks.sumOf { it.elapsedSeconds }
-                val target = todayTasks.sumOf { it.totalRequiredSeconds }
-                Pair(elapsed, target)
+                Pair(todayElapsedSec, todayTargetSec)
             } else {
                 val record = recordMap[dateStr]
                 Pair(record?.totalElapsedSeconds ?: 0L, record?.totalTargetSeconds ?: 0L)
@@ -1040,7 +941,6 @@ fun FocusImprovementChart(
     val avgMinutesPerDay = totalMinutes / daysCount
     val maxMinutes = (dayStats.maxOfOrNull { it.elapsedMinutes } ?: 60).coerceAtLeast(60)
 
-    // Calculate growth/improvement: compare recent half with earlier half
     val halfPoint = daysCount / 2
     val earlierHalf = dayStats.take(halfPoint)
     val recentHalf = dayStats.takeLast(daysCount - halfPoint)
@@ -1052,93 +952,45 @@ fun FocusImprovementChart(
         recentAvg > 0 -> 100
         else -> 0
     }
-
     val bestDay = dayStats.maxByOrNull { it.elapsedMinutes }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.5.dp, NeoBorder),
-        modifier = Modifier
-            .fillMaxWidth()
-            .neoBrutalShadow(
-                shadowColor = NeoShadow,
-                offsetX = 3.dp,
-                offsetY = 3.dp,
-                cornerRadius = 20.dp
-            )
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            // Header Row: Title & Range Selector
+    HankyCard(cornerRadius = 18.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.TrendingUp,
-                        contentDescription = null,
-                        tint = AccentGreen,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Focus & Improvement",
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
-                        fontSize = 16.sp
-                    )
-                }
+                Text(
+                    text = "Focus Trend",
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    fontSize = 16.sp
+                )
 
-                // Range Toggle Chips (7D vs 14D)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("7D", "14D").forEachIndexed { index, label ->
-                        val isSelected = selectedRangeIndex == index
-                        val chipBg by animateColorAsState(
-                            targetValue = if (isSelected) AccentOrange else NeoInset,
-                            animationSpec = tween(200),
-                            label = "rangeChipBg"
+                        HankyPillChip(
+                            label = label,
+                            selected = selectedRangeIndex == index,
+                            onClick = { selectedRangeIndex = index }
                         )
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(chipBg)
-                                .border(
-                                    BorderStroke(
-                                        1.dp,
-                                        if (isSelected) AccentOrange else NeoBorder
-                                    ),
-                                    RoundedCornerShape(8.dp)
-                                )
-                                .clickable { selectedRangeIndex = index }
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = label,
-                                fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) Color.White else TextSecondary
-                            )
-                        }
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Summary Metrics Grid (Total Hours, Daily Average, Trend)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(CardBackground.copy(alpha = 0.5f))
+                    .background(NeoInset.copy(alpha = 0.6f))
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Metric 1: Total Focus Time
                 Column {
-                    Text("Total Focus", color = TextSecondary, fontSize = 11.sp)
+                    Text("Total Focus", color = TextSecondary, fontSize = 11.5.sp)
                     Spacer(modifier = Modifier.height(2.dp))
                     val hours = totalMinutes / 60
                     val mins = totalMinutes % 60
@@ -1146,13 +998,13 @@ fun FocusImprovementChart(
                         text = if (hours > 0) "${hours}h ${mins}m" else "${mins}m",
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        style = TextStyle(fontFeatureSettings = "tnum")
                     )
                 }
 
-                // Metric 2: Daily Average
                 Column {
-                    Text("Daily Average", color = TextSecondary, fontSize = 11.sp)
+                    Text("Daily Avg", color = TextSecondary, fontSize = 11.5.sp)
                     Spacer(modifier = Modifier.height(2.dp))
                     val avgHrs = avgMinutesPerDay / 60
                     val avgMins = avgMinutesPerDay % 60
@@ -1160,170 +1012,169 @@ fun FocusImprovementChart(
                         text = if (avgHrs > 0) "${avgHrs}h ${avgMins}m" else "${avgMins}m",
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        style = TextStyle(fontFeatureSettings = "tnum")
                     )
                 }
 
-                // Metric 3: Improvement Trend
                 Column {
-                    Text("Improvement", color = TextSecondary, fontSize = 11.sp)
+                    Text("Trend", color = TextSecondary, fontSize = 11.5.sp)
                     Spacer(modifier = Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (growthPercentage > 0) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.TrendingUp,
-                                contentDescription = null,
-                                tint = AccentGreen,
-                                modifier = Modifier.size(15.dp)
-                            )
+                            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(3.dp))
-                            Text(
-                                text = "+$growthPercentage%",
-                                fontWeight = FontWeight.Bold,
-                                color = AccentGreen,
-                                fontSize = 15.sp
-                            )
+                            Text("+$growthPercentage%", fontWeight = FontWeight.Bold, color = AccentGreen, fontSize = 15.sp)
                         } else if (growthPercentage < 0) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.TrendingDown,
-                                contentDescription = null,
-                                tint = AccentRed,
-                                modifier = Modifier.size(15.dp)
-                            )
+                            Icon(Icons.AutoMirrored.Filled.TrendingDown, contentDescription = null, tint = AccentRed, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(3.dp))
-                            Text(
-                                text = "$growthPercentage%",
-                                fontWeight = FontWeight.Bold,
-                                color = AccentRed,
-                                fontSize = 15.sp
-                            )
+                            Text("$growthPercentage%", fontWeight = FontWeight.Bold, color = AccentRed, fontSize = 15.sp)
                         } else {
-                            Text(
-                                text = "Steady",
-                                fontWeight = FontWeight.Bold,
-                                color = AccentBlue,
-                                fontSize = 15.sp
-                            )
+                            Text("Steady", fontWeight = FontWeight.Bold, color = AccentBlue, fontSize = 15.sp)
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // The Visual Bar Graph
-            val chartHeight = 110.dp
-            Row(
+            val chartColors = LocalHankyColors.current
+            val textMeasurer = rememberTextMeasurer(cacheSize = 64)
+            val valStyle = remember(chartColors) {
+                TextStyle(fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
+            }
+            val dayStyle = remember(chartColors) {
+                TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium)
+            }
+            val dateStyle = remember(chartColors) {
+                TextStyle(fontSize = 9.5.sp, fontWeight = FontWeight.Normal)
+            }
+
+            Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(chartHeight + 42.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom
+                    .height(148.dp)
             ) {
-                dayStats.forEach { stat ->
+                val count = dayStats.size.coerceAtLeast(1)
+                val colW = size.width / count.toFloat()
+                val topLabelH = 16.dp.toPx()
+                val bottomAxisH = 32.dp.toPx()
+                val maxBarH = (size.height - topLabelH - bottomAxisH).coerceAtLeast(24.dp.toPx())
+                val barW = if (daysCount == 7) 18.dp.toPx() else 10.dp.toPx()
+                val minBarH = 6.dp.toPx()
+                val barBottom = topLabelH + maxBarH
+                val cornerR = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+
+                dayStats.forEachIndexed { idx, stat ->
+                    val centerX = colW * idx + colW / 2f
                     val fraction = (stat.elapsedMinutes.toFloat() / maxMinutes.toFloat()).coerceIn(0f, 1f)
-                    val barHeight = (fraction * chartHeight.value).dp.coerceAtLeast(6.dp)
+                    val barH = (fraction * maxBarH).coerceAtLeast(minBarH)
+                    val barTop = barBottom - barH
 
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Bottom,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    ) {
-                        // Value label on top
-                        if (stat.elapsedMinutes > 0) {
-                            val labelText = if (stat.elapsedMinutes >= 60) {
-                                "%.1fh".format(stat.elapsedMinutes / 60f)
-                            } else {
-                                "${stat.elapsedMinutes}m"
-                            }
-                            Text(
-                                text = labelText,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (stat.isGoalAchieved) AccentGreen else AccentOrange,
-                                maxLines = 1
-                            )
-                        } else {
-                            Text(text = "·", fontSize = 9.sp, color = TextSecondary)
-                        }
+                    val barColor = when {
+                        stat.elapsedMinutes == 0 -> chartColors.neoInset
+                        stat.isGoalAchieved -> chartColors.successTone
+                        else -> chartColors.primary
+                    }
 
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        // Vertical Bar
-                        val barBrush = when {
-                            stat.elapsedMinutes == 0 -> Brush.linearGradient(listOf(CardBackground, CardBackground))
-                            stat.isGoalAchieved -> Brush.verticalGradient(listOf(AccentGreen, AccentGreen.copy(alpha = 0.5f)))
-                            else -> Brush.verticalGradient(listOf(AccentOrange, AccentOrange.copy(alpha = 0.5f)))
-                        }
-
-                        val barModifier = Modifier
-                            .width(if (daysCount == 7) 20.dp else 11.dp)
-                            .height(barHeight)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(barBrush)
-                            .let { mod ->
-                                if (stat.isToday) mod.border(1.5.dp, AccentOrange, RoundedCornerShape(6.dp))
-                                else mod
-                            }
-
-                        Box(modifier = barModifier)
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        // Day of week label
-                        Text(
-                            text = stat.dayLabel,
-                            fontSize = 10.sp,
-                            fontWeight = if (stat.isToday) FontWeight.Bold else FontWeight.Medium,
-                            color = if (stat.isToday) AccentOrange else TextSecondary,
-                            maxLines = 1
+                    // Top duration label
+                    val topText = if (stat.elapsedMinutes > 0) {
+                        if (stat.elapsedMinutes >= 60) "%.1fh".format(stat.elapsedMinutes / 60f)
+                        else "${stat.elapsedMinutes}m"
+                    } else "·"
+                    val topColor = when {
+                        stat.elapsedMinutes == 0 -> chartColors.textMuted
+                        stat.isGoalAchieved -> chartColors.successTone
+                        else -> chartColors.primary
+                    }
+                    val topMeasured = textMeasurer.measure(
+                        text = topText,
+                        style = valStyle.copy(color = topColor)
+                    )
+                    drawText(
+                        textLayoutResult = topMeasured,
+                        topLeft = Offset(
+                            x = centerX - topMeasured.size.width / 2f,
+                            y = (barTop - topMeasured.size.height - 4.dp.toPx()).coerceAtLeast(0f)
                         )
+                    )
 
-                        // Date day of month
-                        Text(
-                            text = stat.dateLabel,
-                            fontSize = 9.sp,
-                            color = if (stat.isToday) AccentOrange else TextSecondary.copy(alpha = 0.7f),
-                            maxLines = 1
+                    // Bar rect
+                    val barLeft = centerX - barW / 2f
+                    drawRoundRect(
+                        color = barColor,
+                        topLeft = Offset(barLeft, barTop),
+                        size = Size(barW, barH),
+                        cornerRadius = cornerR
+                    )
+                    if (stat.isToday) {
+                        drawRoundRect(
+                            color = chartColors.primary,
+                            topLeft = Offset(barLeft, barTop),
+                            size = Size(barW, barH),
+                            cornerRadius = cornerR,
+                            style = Stroke(width = 1.25.dp.toPx())
                         )
                     }
+
+                    // Day & date axis labels
+                    val dayMeasured = textMeasurer.measure(
+                        text = stat.dayLabel,
+                        style = dayStyle.copy(
+                            fontWeight = if (stat.isToday) FontWeight.Bold else FontWeight.Medium,
+                            color = if (stat.isToday) chartColors.primary else chartColors.textSecondary
+                        )
+                    )
+                    drawText(
+                        textLayoutResult = dayMeasured,
+                        topLeft = Offset(
+                            x = centerX - dayMeasured.size.width / 2f,
+                            y = barBottom + 6.dp.toPx()
+                        )
+                    )
+
+                    val dateMeasured = textMeasurer.measure(
+                        text = stat.dateLabel,
+                        style = dateStyle.copy(
+                            color = if (stat.isToday) chartColors.primary else chartColors.textMuted
+                        )
+                    )
+                    drawText(
+                        textLayoutResult = dateMeasured,
+                        topLeft = Offset(
+                            x = centerX - dateMeasured.size.width / 2f,
+                            y = barBottom + 6.dp.toPx() + dayMeasured.size.height + 1.dp.toPx()
+                        )
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Bottom Highlight / Insight
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(CardBackground.copy(alpha = 0.4f))
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .background(NeoInset.copy(alpha = 0.5f))
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                Icon(
-                    Icons.Default.LocalFireDepartment,
-                    contentDescription = null,
-                    tint = AccentOrange,
-                    modifier = Modifier.size(16.dp)
-                )
+                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 if (bestDay != null && bestDay.elapsedMinutes > 0) {
                     val bestHrs = bestDay.elapsedMinutes / 60
                     val bestMins = bestDay.elapsedMinutes % 60
                     Text(
-                        text = "Peak focus day: ${bestDay.dayLabel} (${bestDay.dateLabel}) with ${if (bestHrs > 0) "${bestHrs}h ${bestMins}m" else "${bestMins}m"} completed!",
+                        text = "Peak day: ${bestDay.dayLabel} ${bestDay.dateLabel} · ${if (bestHrs > 0) "${bestHrs}h ${bestMins}m" else "${bestMins}m"}",
                         color = TextSecondary,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 } else {
                     Text(
-                        text = "Start and finish tasks today to build your improvement trajectory!",
+                        text = "Complete focus sessions today to start building your trend.",
                         color = TextSecondary,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -1333,38 +1184,31 @@ fun FocusImprovementChart(
 
 @Composable
 fun MonthlyConsistencyCalendar(
-    dailyRecords: List<DailyRecordEntity>,
-    todayTasks: List<ActivityEntity>
+    recordMap: Map<String, DailyRecordEntity>,
+    todayElapsedSec: Long,
+    todayTargetSec: Long,
+    todayHasTasks: Boolean
 ) {
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
-    val today = LocalDate.now()
-
-    val recordMap = remember(dailyRecords) {
-        dailyRecords.associateBy { it.date }
-    }
+    val today = remember { LocalDate.now() }
 
     val firstDayOfMonth = currentMonth.atDay(1)
     val daysInMonth = currentMonth.lengthOfMonth()
-    val startDayOffset = firstDayOfMonth.dayOfWeek.value - 1 // 0 for Mon, 6 for Sun
+    val startDayOffset = firstDayOfMonth.dayOfWeek.value - 1
+    val dayNames = remember { listOf("M", "T", "W", "T", "F", "S", "S") }
 
-    val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy")
-    val dayNames = listOf("M", "T", "W", "T", "F", "S", "S")
-
-    // Calculate month stats
-    val (goalDaysCount, activeDaysCount) = remember(currentMonth, dailyRecords, todayTasks) {
+    val (goalDaysCount, activeDaysCount) = remember(currentMonth, recordMap, todayElapsedSec, todayTargetSec, todayHasTasks) {
         var goalCount = 0
         var activeCount = 0
         for (day in 1..daysInMonth) {
             val date = currentMonth.atDay(day)
-            val dateStr = date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+            val dateStr = date.format(ISO_DATE_FORMATTER)
             if (date.isEqual(today)) {
-                val elapsed = todayTasks.sumOf { it.elapsedSeconds }
-                val target = todayTasks.sumOf { it.totalRequiredSeconds }
-                if (todayTasks.isNotEmpty() || elapsed > 0) {
+                if (todayHasTasks || todayElapsedSec > 0) {
                     activeCount++
-                    if (target > 0 && (elapsed.toDouble() / target.toDouble()) >= 0.8) {
+                    if (todayTargetSec > 0 && (todayElapsedSec.toDouble() / todayTargetSec.toDouble()) >= 0.8) {
                         goalCount++
-                    } else if (target == 0L && elapsed > 0) {
+                    } else if (todayTargetSec == 0L && todayElapsedSec > 0) {
                         goalCount++
                     }
                 }
@@ -1381,21 +1225,8 @@ fun MonthlyConsistencyCalendar(
         Pair(goalCount, activeCount)
     }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.5.dp, NeoBorder),
-        modifier = Modifier
-            .fillMaxWidth()
-            .neoBrutalShadow(
-                shadowColor = NeoShadow,
-                offsetX = 3.dp,
-                offsetY = 3.dp,
-                cornerRadius = 20.dp
-            )
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            // Month Header with Prev/Next Navigation
+    HankyCard(cornerRadius = 18.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1403,16 +1234,15 @@ fun MonthlyConsistencyCalendar(
             ) {
                 Column {
                     Text(
-                        text = "Monthly Consistency",
+                        text = "Consistency",
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
                         fontSize = 16.sp
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = currentMonth.format(monthFormatter),
+                        text = currentMonth.format(MONTH_YEAR_FORMATTER),
                         color = AccentOrange,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 13.sp
                     )
                 }
@@ -1422,254 +1252,198 @@ fun MonthlyConsistencyCalendar(
                         onClick = { currentMonth = currentMonth.minusMonths(1) },
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Previous Month",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Previous Month", tint = TextSecondary, modifier = Modifier.size(18.dp))
                     }
                     if (currentMonth != YearMonth.now()) {
                         TextButton(
                             onClick = { currentMonth = YearMonth.now() },
                             contentPadding = PaddingValues(horizontal = 6.dp)
                         ) {
-                            Text("Current", color = AccentOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Today", color = AccentOrange, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     IconButton(
                         onClick = { currentMonth = currentMonth.plusMonths(1) },
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Next Month",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Next Month", tint = TextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Month Progress Stats Banner
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(CardBackground.copy(alpha = 0.5f))
+                    .background(NeoInset.copy(alpha = 0.6f))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = AccentGreen,
-                        modifier = Modifier.size(14.dp)
-                    )
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Goals Hit: $goalDaysCount days",
+                        text = "Goals hit: $goalDaysCount days",
                         color = TextPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
                 Text(
-                    text = if (activeDaysCount > 0) "${((goalDaysCount.toDouble() / activeDaysCount.toDouble()) * 100).toInt()}% Success" else "No tasks logged",
+                    text = if (activeDaysCount > 0) "${((goalDaysCount.toDouble() / activeDaysCount.toDouble()) * 100).toInt()}% success" else "No tasks logged",
                     color = if (goalDaysCount > 0) AccentGreen else TextSecondary,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Day of Week Header Row (M T W T F S S)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            Row(modifier = Modifier.fillMaxWidth()) {
                 dayNames.forEach { dayName ->
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = dayName,
-                            color = TextSecondary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Text(dayName, color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Calendar Grid: calculate weeks (rows of 7)
             val totalSlots = startDayOffset + daysInMonth
             val totalWeeks = (totalSlots + 6) / 7
-
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (weekIndex in 0 until totalWeeks) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        for (dayOfWeek in 0 until 7) {
-                            val slotIndex = weekIndex * 7 + dayOfWeek
-                            val dayNumber = slotIndex - startDayOffset + 1
-
-                            if (dayNumber in 1..daysInMonth) {
-                                val cellDate = currentMonth.atDay(dayNumber)
-                                val dateStr = cellDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-                                val isToday = cellDate.isEqual(today)
-                                val isFuture = cellDate.isAfter(today)
-
-                                val (isGoalAchieved, hasLoggedRecord) = when {
-                                    isToday -> {
-                                        val elapsed = todayTasks.sumOf { it.elapsedSeconds }
-                                        val target = todayTasks.sumOf { it.totalRequiredSeconds }
-                                        val achieved = if (target > 0) (elapsed.toDouble() / target.toDouble()) >= 0.8 else elapsed > 0
-                                        Pair(achieved, todayTasks.isNotEmpty() || elapsed > 0)
-                                    }
-                                    isFuture -> Pair(false, false)
-                                    else -> {
-                                        val record = recordMap[dateStr]
-                                        val achieved = record?.isStreakMaintained == true
-                                        val hasRecord = record != null && (record.activityCount > 0 || record.totalTargetSeconds > 0)
-                                        Pair(achieved, hasRecord)
-                                    }
-                                }
-
-                                val (tileBg, tileBorder, textColor) = when {
-                                    isGoalAchieved -> Triple(
-                                        AccentGreen.copy(alpha = 0.22f),
-                                        AccentGreen,
-                                        AccentGreen
-                                    )
-                                    hasLoggedRecord -> Triple(
-                                        AccentRed.copy(alpha = 0.22f),
-                                        AccentRed,
-                                        AccentRed
-                                    )
-                                    isFuture -> Triple(
-                                        CardBackground.copy(alpha = 0.25f),
-                                        Color.Transparent,
-                                        TextSecondary.copy(alpha = 0.35f)
-                                    )
-                                    else -> Triple(
-                                        CardBackground,
-                                        Color.Transparent,
-                                        TextSecondary
-                                    )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .aspectRatio(1f)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(tileBg)
-                                        .let { mod ->
-                                            when {
-                                                isToday -> mod.border(2.dp, AccentOrange, RoundedCornerShape(8.dp))
-                                                tileBorder != Color.Transparent -> mod.border(1.dp, tileBorder, RoundedCornerShape(8.dp))
-                                                else -> mod
-                                            }
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(
-                                            text = dayNumber.toString(),
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isToday || isGoalAchieved || hasLoggedRecord) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isToday) AccentOrange else textColor
-                                        )
-                                        if (isGoalAchieved || isToday) {
-                                            Spacer(modifier = Modifier.height(2.dp))
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(4.dp)
-                                                    .clip(CircleShape)
-                                                    .background(if (isToday) AccentOrange else AccentGreen)
-                                            )
-                                        }
-                                    }
-                                }
-                            } else {
-                                // Empty spacer for leading/trailing slots
-                                Spacer(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .aspectRatio(1f)
-                                )
-                            }
+            val calColors = LocalHankyColors.current
+            val dayMeasurer = rememberTextMeasurer(cacheSize = 48)
+            val cellStates = remember(currentMonth, recordMap, todayElapsedSec, todayTargetSec, todayHasTasks) {
+                (1..daysInMonth).map { dayNumber ->
+                    val cellDate = currentMonth.atDay(dayNumber)
+                    val dateStr = cellDate.format(ISO_DATE_FORMATTER)
+                    val isToday = cellDate.isEqual(today)
+                    val isFuture = cellDate.isAfter(today)
+                    val (isGoalAchieved, hasLoggedRecord) = when {
+                        isToday -> {
+                            val achieved = if (todayTargetSec > 0) (todayElapsedSec.toDouble() / todayTargetSec.toDouble()) >= 0.8 else todayElapsedSec > 0
+                            Pair(achieved, todayHasTasks || todayElapsedSec > 0)
+                        }
+                        isFuture -> Pair(false, false)
+                        else -> {
+                            val record = recordMap[dateStr]
+                            val achieved = record?.isStreakMaintained == true
+                            val hasRecord = record != null && (record.activityCount > 0 || record.totalTargetSeconds > 0)
+                            Pair(achieved, hasRecord)
                         }
                     }
+                    Triple(dayNumber, isToday, when {
+                        isGoalAchieved -> 1
+                        hasLoggedRecord -> 2
+                        isFuture -> 3
+                        else -> 0
+                    })
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            val rowHeightDp = 40.dp
+            val rowGapDp = 6.dp
+            val canvasHeight = rowHeightDp * totalWeeks + rowGapDp * (totalWeeks - 1).coerceAtLeast(0)
 
-            // Legend
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(canvasHeight)
+            ) {
+                val gapPx = 6.dp.toPx()
+                val cellW = (size.width - gapPx * 6f) / 7f
+                val cellH = rowHeightDp.toPx()
+                val cellR = CornerRadius(10.dp.toPx(), 10.dp.toPx())
+                val todayStroke = 1.5.dp.toPx()
+
+                cellStates.forEach { (dayNumber, isToday, status) ->
+                    val slotIndex = startDayOffset + (dayNumber - 1)
+                    val weekIndex = slotIndex / 7
+                    val dayOfWeek = slotIndex % 7
+                    val left = dayOfWeek * (cellW + gapPx)
+                    val top = weekIndex * (cellH + gapPx)
+
+                    val (tileBg, tileTextColor) = when (status) {
+                        1 -> Pair(calColors.successTone.copy(alpha = 0.16f), calColors.successTone)
+                        2 -> Pair(calColors.penaltyRed.copy(alpha = 0.15f), calColors.penaltyRed)
+                        3 -> Pair(Color.Transparent, calColors.textMuted.copy(alpha = 0.45f))
+                        else -> Pair(calColors.neoInset.copy(alpha = 0.55f), calColors.textSecondary)
+                    }
+
+                    if (tileBg != Color.Transparent) {
+                        drawRoundRect(
+                            color = tileBg,
+                            topLeft = Offset(left, top),
+                            size = Size(cellW, cellH),
+                            cornerRadius = cellR
+                        )
+                    }
+                    if (isToday) {
+                        drawRoundRect(
+                            color = calColors.primary,
+                            topLeft = Offset(left, top),
+                            size = Size(cellW, cellH),
+                            cornerRadius = cellR,
+                            style = Stroke(width = todayStroke)
+                        )
+                    }
+
+                    val textMeasured = dayMeasurer.measure(
+                        text = dayNumber.toString(),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = if (isToday || status == 1 || status == 2) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isToday) calColors.primary else tileTextColor
+                        )
+                    )
+                    drawText(
+                        textLayoutResult = textMeasured,
+                        topLeft = Offset(
+                            x = left + (cellW - textMeasured.size.width) / 2f,
+                            y = top + (cellH - textMeasured.size.height) / 2f
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                CalendarLegendItem(color = AccentGreen, label = "Goal (≥80%)")
+                CalendarLegendItem(color = AccentRed, label = "Missed")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(AccentGreen)
+                            .clip(RoundedCornerShape(3.dp))
+                            .border(1.5.dp, AccentOrange, RoundedCornerShape(3.dp))
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Goal (≥80%)", color = TextSecondary, fontSize = 10.sp)
+                    Text("Today", color = TextSecondary, fontSize = 10.5.sp)
                 }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(AccentRed)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Missed (<80%)", color = TextSecondary, fontSize = 10.sp)
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .border(1.5.dp, AccentOrange, RoundedCornerShape(2.dp))
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Today", color = TextSecondary, fontSize = 10.sp)
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(CardBackground)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("No tasks", color = TextSecondary, fontSize = 10.sp)
-                }
+                CalendarLegendItem(color = NeoInset, label = "None")
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarLegendItem(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(color)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(label, color = TextSecondary, fontSize = 10.5.sp)
     }
 }

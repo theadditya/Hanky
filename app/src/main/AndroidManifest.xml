@@ -128,6 +128,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- Midnight day-end rollover, streak-risk, and wind-down receiver -->
+        <receiver
+            android:name=".service.MidnightRolloverReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.theadditya.hanky.ACTION_MIDNIGHT_ROLLOVER" />
+                <action android:name="com.theadditya.hanky.ACTION_STREAK_RISK_CHECK" />
+                <action android:name="com.theadditya.hanky.ACTION_WIND_DOWN_CHECK" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
         <!-- Home Screen App Widget -->
         <receiver
             android:name=".widget.HankyWidgetProvider"

@@ -1,9 +1,15 @@
 package com.theadditya.hanky.data.model
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "infractions")
+@Entity(
+    tableName = "infractions",
+    indices = [
+        Index(value = ["userId", "activityId"])
+    ]
+)
 data class InfractionEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,

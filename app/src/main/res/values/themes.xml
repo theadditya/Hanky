@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Hanky" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0C0B12</item>
-        <item name="android:windowBackground">#0C0B12</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F7F5F0</item>
     </style>
 </resources>

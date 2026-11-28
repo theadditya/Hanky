@@ -25,6 +25,7 @@ import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.MainActivity
 import com.theadditya.hanky.R
 import com.theadditya.hanky.data.model.ActivityEntity
+import com.theadditya.hanky.data.repository.HankyRepository
 import com.theadditya.hanky.util.ActiveHoursCalculator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +48,10 @@ class FocusForegroundService : Service() {
 
     private var tickerJob: Job? = null
     private var distractionWatcherJob: Job? = null
+    private var blockedPackagesJob: Job? = null
+
+    @Volatile
+    private var cachedBlockedPackages: Set<String> = emptySet()
 
     private var currentActivity: ActivityEntity? = null
     private var isPaused = false
@@ -162,7 +167,15 @@ class FocusForegroundService : Service() {
 
             val repo = HankyApplication.instance.repository
             val activity = repo.getActivityByIdSync(activityId)
-            if (activity == null) {
+            val today = HankyRepository.getTodayDateString()
+            if (activity == null || activity.isCompleted || activity.isExpiredForDate(today)) {
+                if (activity != null && activity.date < today && !activity.isCompleted) {
+                    val rollover = repo.finalizePastDaysIfNeeded()
+                    if (rollover != null && HankyApplication.instance.preferencesManager.cachedIsLoggedIn) {
+                        NotificationDispatcher.postDayRolloverSummary(this@FocusForegroundService, rollover)
+                    }
+                }
+                _serviceState.value = FocusState.Idle
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return@launch
@@ -192,13 +205,22 @@ class FocusForegroundService : Service() {
         }
         persistCurrentProgress()
         updateUiState()
-        updateNotification()
+        updateNotification(updateWidget = true)
         InactivityReminderManager.recordActivity(this)
     }
 
     fun resumeTracking() {
         if (!isPaused) return
-        if (currentActivity?.requiresOffline == true && isNetworkConnected()) {
+        val act = currentActivity
+        val today = HankyRepository.getTodayDateString()
+        if (act == null || act.isCompleted || act.isExpiredForDate(today)) {
+            stopTracking()
+            serviceScope.launch(Dispatchers.IO) {
+                HankyApplication.instance.repository.finalizePastDaysIfNeeded()
+            }
+            return
+        }
+        if (act.requiresOffline && isNetworkConnected()) {
             // Reject resume while online for strict offline activity
             updateUiState()
             updateNotification()
@@ -208,7 +230,7 @@ class FocusForegroundService : Service() {
         sessionStartRealtime = SystemClock.elapsedRealtime()
         sessionBaseElapsedSeconds = currentActivity?.elapsedSeconds ?: 0L
         updateUiState()
-        updateNotification()
+        updateNotification(updateWidget = true)
         InactivityReminderManager.cancelInactivityAlarm(this)
     }
 
@@ -249,6 +271,18 @@ class FocusForegroundService : Service() {
         tickerJob = serviceScope.launch {
             while (isActive) {
                 delay(500)
+                val actSnapshot = currentActivity
+                if (actSnapshot != null && actSnapshot.date != HankyRepository.getTodayDateString()) {
+                    // Midnight passed: close out yesterday cleanly and prevent Day-2 completion.
+                    stopTracking()
+                    serviceScope.launch(Dispatchers.IO) {
+                        val rollover = HankyApplication.instance.repository.finalizePastDaysIfNeeded()
+                        if (rollover != null && HankyApplication.instance.preferencesManager.cachedIsLoggedIn) {
+                            NotificationDispatcher.postDayRolloverSummary(this@FocusForegroundService, rollover)
+                        }
+                    }
+                    break
+                }
                 if (!isPaused && currentActivity != null && sessionStartRealtime > 0L) {
                     // Strictly enforce offline mode: if connection appears, pause immediately
                     if (currentActivity!!.requiresOffline && isNetworkConnected()) {
@@ -264,9 +298,14 @@ class FocusForegroundService : Service() {
                             if (newElapsed % 5L == 0L) {
                                 persistCurrentProgress()
                             }
+                            if (newElapsed % 10L == 0L) {
+                                serviceScope.launch(Dispatchers.IO) {
+                                    HankyApplication.instance.repository.checkAndNotifyGoal80IfCrossed()
+                                }
+                            }
 
                             updateUiState()
-                            updateNotification()
+                            updateNotification(updateWidget = newElapsed % 60L == 0L)
                         }
                     }
                 }
@@ -412,17 +451,24 @@ class FocusForegroundService : Service() {
      * 3. Sends heads-up alert notification.
      */
     private fun startDistractionWatcher() {
+        val repo = HankyApplication.instance.repository
+        if (blockedPackagesJob?.isActive != true) {
+            blockedPackagesJob = serviceScope.launch(Dispatchers.IO) {
+                repo.getBlockedPackageNamesFlow().collect { packages ->
+                    cachedBlockedPackages = packages
+                }
+            }
+        }
         distractionWatcherJob?.cancel()
         distractionWatcherJob = serviceScope.launch {
             val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
                 ?: return@launch
-            val repo = HankyApplication.instance.repository
 
             while (isActive) {
                 delay(1000)
                 if (isPaused || currentActivity == null) continue
 
-                val blockedPackages = repo.getBlockedPackageNames().toSet()
+                val blockedPackages = cachedBlockedPackages
                 if (blockedPackages.isEmpty()) continue
 
                 val currentForegroundPackage = getForegroundApp(usageStatsManager)
@@ -513,6 +559,13 @@ class FocusForegroundService : Service() {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         notificationManager.notify(notifId, builder.build())
 
+        NotificationDispatcher.saveNotificationToDb(
+            category = NotificationCategory.PENALTY,
+            title = copy.title,
+            body = copy.body,
+            relatedActivityId = activityId
+        )
+
         AlarmSoundController.playTimed(
             context = this,
             kind = AlarmSoundController.ToneKind.NOTIFICATION,
@@ -539,10 +592,12 @@ class FocusForegroundService : Service() {
         )
     }
 
-    private fun updateNotification() {
+    private fun updateNotification(updateWidget: Boolean = false) {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         notificationManager.notify(NOTIFICATION_ID, buildOngoingNotification())
-        com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(this)
+        if (updateWidget) {
+            com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(this)
+        }
     }
 
     private fun formatCountdown(totalSeconds: Long): String {

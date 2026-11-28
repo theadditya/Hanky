@@ -102,8 +102,13 @@ class WakeAlarmService : Service() {
 
         val title = if (isTest) "Test · ${copy.title}" else copy.title
         val message = if (isTest) {
-            "Previewing your morning wake-up alarm (${persona.displayName}). Tap Stop Alarm to end."
+            "Previewing your morning wake-up alarm. Tap Stop Alarm to end."
         } else {
+            NotificationDispatcher.saveNotificationToDb(
+                category = NotificationCategory.WAKE_UP,
+                title = title,
+                body = copy.body
+            )
             copy.body
         }
 

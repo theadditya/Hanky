@@ -63,10 +63,11 @@ class PreferencesManager(private val context: Context) {
     val cachedColorTheme: String = fastPrefs.getString(KEY_COLOR_THEME.name, "HANKY_ORCHID") ?: "HANKY_ORCHID"
     val cachedFontScale: String = fastPrefs.getString(KEY_FONT_SCALE.name, "DEFAULT") ?: "DEFAULT"
     val cachedProfilePictureUri: String? = fastPrefs.getString(KEY_PROFILE_PICTURE_URI.name, null)
-    val cachedUserId: Long = fastPrefs.getLong(KEY_LOGGED_IN_USER_ID.name, -1L)
-    val cachedIsLoggedIn: Boolean = fastPrefs.getBoolean(KEY_IS_LOGGED_IN.name, false)
+    private val initialUserId: Long = fastPrefs.getLong(KEY_LOGGED_IN_USER_ID.name, -1L)
+    private val initialIsLoggedIn: Boolean = fastPrefs.getBoolean(KEY_IS_LOGGED_IN.name, false)
     val cachedUserName: String = fastPrefs.getString(KEY_USER_NAME.name, "Focus Master") ?: "Focus Master"
     val cachedUserBio: String = fastPrefs.getString(KEY_USER_BIO.name, "Relentless execution. No distractions.") ?: "Relentless execution. No distractions."
+    val cachedCurrentStreak: Int = fastPrefs.getInt(KEY_CURRENT_STREAK.name, 0)
 
     // Sleep Schedule & Bedtime Tracking (Default: 12:00 AM Bedtime -> 6:00 AM Wake Alarm = 6 hours)
     val cachedWakeHour: Int = fastPrefs.getInt(KEY_WAKE_HOUR.name, 6)
@@ -93,11 +94,26 @@ class PreferencesManager(private val context: Context) {
     private val _fontScaleState = MutableStateFlow(cachedFontScale)
     val fontScaleState: StateFlow<String> = _fontScaleState.asStateFlow()
 
+    @Volatile
+    private var locallyUpdatedPrefKeys: Set<String> = emptySet()
+
     private val _profilePictureUriState = MutableStateFlow(cachedProfilePictureUri)
     val profilePictureUriState: StateFlow<String?> = _profilePictureUriState.asStateFlow()
 
     private val _userNameState = MutableStateFlow(cachedUserName)
     val userNameState: StateFlow<String> = _userNameState.asStateFlow()
+
+    private val _userBioState = MutableStateFlow(cachedUserBio)
+    private val _currentUserIdState = MutableStateFlow(initialUserId)
+    private val _isLoggedInState = MutableStateFlow(initialIsLoggedIn)
+    private val _currentStreakState = MutableStateFlow(cachedCurrentStreak)
+    val currentStreakState: StateFlow<Int> = _currentStreakState.asStateFlow()
+
+    val cachedUserId: Long
+        get() = _currentUserIdState.value
+
+    val cachedIsLoggedIn: Boolean
+        get() = _isLoggedInState.value
 
     private val _wakeHourState = MutableStateFlow(cachedWakeHour)
     val wakeHourState: StateFlow<Int> = _wakeHourState.asStateFlow()
@@ -149,7 +165,7 @@ class PreferencesManager(private val context: Context) {
 
                 fun syncStringIfAbsent(key: Preferences.Key<String>, state: MutableStateFlow<String>) {
                     val v = prefs[key]
-                    if (v != null && !fastPrefs.contains(key.name)) {
+                    if (v != null && !fastPrefs.contains(key.name) && key.name !in locallyUpdatedPrefKeys) {
                         editor.putString(key.name, v)
                         state.value = v
                         changed = true
@@ -180,11 +196,24 @@ class PreferencesManager(private val context: Context) {
                     }
                 }
 
+                fun syncLongIfAbsent(key: Preferences.Key<Long>, state: MutableStateFlow<Long>) {
+                    val v = prefs[key]
+                    if (v != null && !fastPrefs.contains(key.name)) {
+                        editor.putLong(key.name, v)
+                        state.value = v
+                        changed = true
+                    }
+                }
+
                 syncStringIfAbsent(KEY_THEME_MODE, _themeModeState)
                 syncStringIfAbsent(KEY_COLOR_THEME, _colorThemeState)
                 syncStringIfAbsent(KEY_FONT_SCALE, _fontScaleState)
                 syncNullableStringIfAbsent(KEY_PROFILE_PICTURE_URI, _profilePictureUriState)
                 syncStringIfAbsent(KEY_USER_NAME, _userNameState)
+                syncStringIfAbsent(KEY_USER_BIO, _userBioState)
+                syncLongIfAbsent(KEY_LOGGED_IN_USER_ID, _currentUserIdState)
+                syncBoolIfAbsent(KEY_IS_LOGGED_IN, _isLoggedInState)
+                syncIntIfAbsent(KEY_CURRENT_STREAK, _currentStreakState)
                 syncIntIfAbsent(KEY_WAKE_HOUR, _wakeHourState)
                 syncIntIfAbsent(KEY_WAKE_MINUTE, _wakeMinuteState)
                 syncIntIfAbsent(KEY_BEDTIME_HOUR, _bedtimeHourState)
@@ -235,30 +264,32 @@ class PreferencesManager(private val context: Context) {
     val notificationPersona: Flow<String> = _notificationPersonaState
 
     fun getCurrentNotificationPersona(): com.theadditya.hanky.service.NotificationPersona {
-        return com.theadditya.hanky.service.NotificationPersona.fromId(_notificationPersonaState.value)
+        // Always diversify across all internal styles; never lock users to a single persona.
+        return com.theadditya.hanky.service.NotificationPersona.DYNAMIC_SHUFFLE
+    }
+
+    fun tryClaimDailyNotificationSlot(slotKey: String, dateStr: String): Boolean {
+        val prefKey = "notif_guard_$slotKey"
+        synchronized(fastPrefs) {
+            if (fastPrefs.getString(prefKey, null) == dateStr) return false
+            fastPrefs.edit().putString(prefKey, dateStr).apply()
+            return true
+        }
     }
 
     fun isInactivityReminderEnabledNow(): Boolean = _inactivityReminderEnabledState.value
 
     fun getInactivityIntervalMinutesNow(): Int = _inactivityIntervalMinutesState.value
 
-    val currentStreak: Flow<Int> = context.dataStore.data.map { prefs ->
-        prefs[KEY_CURRENT_STREAK] ?: 0
-    }
+    val currentStreak: Flow<Int> = _currentStreakState.asStateFlow()
 
     val userName: Flow<String> = _userNameState
 
-    val userBio: Flow<String> = context.dataStore.data.map { prefs ->
-        prefs[KEY_USER_BIO] ?: cachedUserBio
-    }
+    val userBio: Flow<String> = _userBioState.asStateFlow()
 
-    val currentUserId: Flow<Long> = context.dataStore.data.map { prefs ->
-        prefs[KEY_LOGGED_IN_USER_ID] ?: cachedUserId
-    }
+    val currentUserId: Flow<Long> = _currentUserIdState.asStateFlow()
 
-    val isLoggedIn: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[KEY_IS_LOGGED_IN] ?: cachedIsLoggedIn
-    }
+    val isLoggedIn: Flow<Boolean> = _isLoggedInState.asStateFlow()
 
     val themeMode: Flow<String> = _themeModeState
 
@@ -269,31 +300,37 @@ class PreferencesManager(private val context: Context) {
     val profilePictureUri: Flow<String?> = _profilePictureUriState
 
     fun setThemeMode(mode: String) {
-        _themeModeState.value = mode
-        fastPrefs.edit().putString(KEY_THEME_MODE.name, mode).apply()
+        val normalized = mode.trim().uppercase()
+        locallyUpdatedPrefKeys = locallyUpdatedPrefKeys + KEY_THEME_MODE.name
+        _themeModeState.value = normalized
+        fastPrefs.edit().putString(KEY_THEME_MODE.name, normalized).apply()
         scope.launch {
             context.dataStore.edit { prefs ->
-                prefs[KEY_THEME_MODE] = mode
+                prefs[KEY_THEME_MODE] = normalized
             }
         }
     }
 
     fun setColorTheme(theme: String) {
-        _colorThemeState.value = theme
-        fastPrefs.edit().putString(KEY_COLOR_THEME.name, theme).apply()
+        val normalized = theme.trim().uppercase()
+        locallyUpdatedPrefKeys = locallyUpdatedPrefKeys + KEY_COLOR_THEME.name
+        _colorThemeState.value = normalized
+        fastPrefs.edit().putString(KEY_COLOR_THEME.name, normalized).apply()
         scope.launch {
             context.dataStore.edit { prefs ->
-                prefs[KEY_COLOR_THEME] = theme
+                prefs[KEY_COLOR_THEME] = normalized
             }
         }
     }
 
     fun setFontScale(scale: String) {
-        _fontScaleState.value = scale
-        fastPrefs.edit().putString(KEY_FONT_SCALE.name, scale).apply()
+        val normalized = scale.trim().uppercase()
+        locallyUpdatedPrefKeys = locallyUpdatedPrefKeys + KEY_FONT_SCALE.name
+        _fontScaleState.value = normalized
+        fastPrefs.edit().putString(KEY_FONT_SCALE.name, normalized).apply()
         scope.launch {
             context.dataStore.edit { prefs ->
-                prefs[KEY_FONT_SCALE] = scale
+                prefs[KEY_FONT_SCALE] = normalized
             }
         }
     }
@@ -311,6 +348,8 @@ class PreferencesManager(private val context: Context) {
     }
 
     suspend fun setLoggedInUser(userId: Long) {
+        _currentUserIdState.value = userId
+        _isLoggedInState.value = true
         fastPrefs.edit()
             .putLong(KEY_LOGGED_IN_USER_ID.name, userId)
             .putBoolean(KEY_IS_LOGGED_IN.name, true)
@@ -322,12 +361,14 @@ class PreferencesManager(private val context: Context) {
     }
 
     suspend fun clearSession() {
+        _currentUserIdState.value = -1L
+        _isLoggedInState.value = false
+        _profilePictureUriState.value = null
         fastPrefs.edit()
             .putLong(KEY_LOGGED_IN_USER_ID.name, -1L)
             .putBoolean(KEY_IS_LOGGED_IN.name, false)
             .remove(KEY_PROFILE_PICTURE_URI.name)
             .apply()
-        _profilePictureUriState.value = null
         context.dataStore.edit { prefs ->
             prefs[KEY_LOGGED_IN_USER_ID] = -1L
             prefs[KEY_IS_LOGGED_IN] = false
@@ -407,6 +448,8 @@ class PreferencesManager(private val context: Context) {
     }
 
     suspend fun updateStreak(newStreak: Int) {
+        _currentStreakState.value = newStreak
+        fastPrefs.edit().putInt(KEY_CURRENT_STREAK.name, newStreak).apply()
         context.dataStore.edit { prefs ->
             prefs[KEY_CURRENT_STREAK] = newStreak
             val currentLongest = prefs[KEY_LONGEST_STREAK] ?: 0
@@ -426,6 +469,7 @@ class PreferencesManager(private val context: Context) {
         }
         editor.apply()
         _userNameState.value = name
+        _userBioState.value = bio
 
         context.dataStore.edit { prefs ->
             prefs[KEY_USER_NAME] = name

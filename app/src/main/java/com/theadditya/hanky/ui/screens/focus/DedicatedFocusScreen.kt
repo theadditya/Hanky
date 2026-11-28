@@ -1,23 +1,16 @@
 package com.theadditya.hanky.ui.screens.focus
 
 import android.Manifest
-import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.Build
-import android.os.Process
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -42,19 +36,31 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.theadditya.hanky.ui.components.neoBrutalShadow
-import androidx.core.content.ContextCompat
-import com.theadditya.hanky.util.PermissionUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.theadditya.hanky.HankyApplication
+import com.theadditya.hanky.data.repository.HankyRepository
 import com.theadditya.hanky.service.FocusForegroundService
+import com.theadditya.hanky.ui.components.HankyCard
+import com.theadditya.hanky.ui.components.HankyEaseOut
+import com.theadditya.hanky.ui.components.HankyNeoButton
+import com.theadditya.hanky.ui.components.HankySettingRow
+import com.theadditya.hanky.ui.components.HankySheetHeader
+import com.theadditya.hanky.ui.components.hankyAmbientBackground
+import com.theadditya.hanky.ui.components.hankyInteractive
+import com.theadditya.hanky.ui.components.neoBrutalShadow
 import com.theadditya.hanky.ui.theme.*
+import com.theadditya.hanky.util.PermissionUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DedicatedFocusScreen(
     activityId: Long,
@@ -68,9 +74,10 @@ fun DedicatedFocusScreen(
     val activityState by repo.getActivityById(activityId).collectAsState(initial = null)
     val focusState by FocusForegroundService.serviceState.collectAsState()
     var showSurrenderDialog by remember { mutableStateOf(false) }
+    var showPermissionsSheet by remember { mutableStateOf(false) }
 
-    var hasUsageAccess by remember { mutableStateOf(PermissionUtils.hasUsageAccess(context)) }
-    var hasPhonePermission by remember { mutableStateOf(PermissionUtils.hasPhonePermission(context)) }
+    var hasUsageAccess by remember { mutableStateOf(true) }
+    var hasPhonePermission by remember { mutableStateOf(true) }
 
     val phonePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -78,7 +85,6 @@ fun DedicatedFocusScreen(
         hasPhonePermission = granted
     }
 
-    // Dynamic Network connectivity monitoring
     val connectivityManager = remember {
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     }
@@ -90,6 +96,14 @@ fun DedicatedFocusScreen(
         )
     }
 
+    LaunchedEffect(Unit) {
+        val (usage, phone) = withContext(Dispatchers.IO) {
+            PermissionUtils.hasUsageAccess(context) to PermissionUtils.hasPhonePermission(context)
+        }
+        hasUsageAccess = usage
+        hasPhonePermission = phone
+    }
+
     DisposableEffect(lifecycleOwner) {
         val networkCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: android.net.Network) {
@@ -98,7 +112,7 @@ fun DedicatedFocusScreen(
             override fun onLost(network: android.net.Network) {
                 val active = connectivityManager?.activeNetwork
                 isNetworkConnected = active != null &&
-                        connectivityManager.getNetworkCapabilities(active)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                    connectivityManager.getNetworkCapabilities(active)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
             }
             override fun onCapabilitiesChanged(network: android.net.Network, capabilities: NetworkCapabilities) {
                 isNetworkConnected = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -107,43 +121,67 @@ fun DedicatedFocusScreen(
         val request = android.net.NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
-        try {
-            connectivityManager?.registerNetworkCallback(request, networkCallback)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        runCatching { connectivityManager?.registerNetworkCallback(request, networkCallback) }
 
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                hasUsageAccess = PermissionUtils.hasUsageAccess(context)
-                hasPhonePermission = PermissionUtils.hasPhonePermission(context)
-
+                scope.launch {
+                    val (usage, phone) = withContext(Dispatchers.IO) {
+                        PermissionUtils.hasUsageAccess(context) to PermissionUtils.hasPhonePermission(context)
+                    }
+                    hasUsageAccess = usage
+                    hasPhonePermission = phone
+                }
                 val active = connectivityManager?.activeNetwork
                 isNetworkConnected = active != null &&
-                        connectivityManager.getNetworkCapabilities(active)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                    connectivityManager.getNetworkCapabilities(active)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
-            try {
-                connectivityManager?.unregisterNetworkCallback(networkCallback)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            runCatching { connectivityManager?.unregisterNetworkCallback(networkCallback) }
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
     val activity = activityState
     if (activity == null) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(DarkBackground),
+            contentAlignment = Alignment.Center
+        ) {
             CircularProgressIndicator(color = AccentOrange)
         }
         return
     }
 
+    var currentTodayDate by remember {
+        mutableStateOf(HankyRepository.getTodayDateString())
+    }
+    LaunchedEffect(activity.id) {
+        while (true) {
+            currentTodayDate = HankyRepository.getTodayDateString()
+            delay(5_000L)
+        }
+    }
+
+    val isLockedIncomplete = activity.isExpiredForDate(currentTodayDate)
+
+    LaunchedEffect(isLockedIncomplete, activity.id) {
+        if (isLockedIncomplete) {
+            if (focusState is FocusForegroundService.FocusState.Running &&
+                (focusState as FocusForegroundService.FocusState.Running).activityId == activityId
+            ) {
+                FocusForegroundService.stopFocus(context)
+            }
+            repo.finalizePastDaysIfNeeded()
+        }
+    }
+
     val isRunningThisActivity = focusState is FocusForegroundService.FocusState.Running &&
-            (focusState as FocusForegroundService.FocusState.Running).activityId == activityId
+        (focusState as FocusForegroundService.FocusState.Running).activityId == activityId
 
     val runningState = if (isRunningThisActivity) {
         focusState as FocusForegroundService.FocusState.Running
@@ -168,75 +206,122 @@ fun DedicatedFocusScreen(
     val isFinishedEligible = remainingSec <= 0L
     val isOfflineGated = activity.requiresOffline && isNetworkConnected
 
-    // Strict Offline enforcement: auto-pause if network connects while active
     LaunchedEffect(isNetworkConnected, isPaused, isRunningThisActivity) {
         if (activity.requiresOffline && isNetworkConnected && !isPaused && isRunningThisActivity) {
             FocusForegroundService.pauseFocus(context)
         }
     }
 
+    val missingPermissionsCount = (if (!hasUsageAccess) 1 else 0) + (if (!hasPhonePermission) 1 else 0)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
-            .padding(24.dp),
+            .hankyAmbientBackground()
+            .systemBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Top Bar
+        // Neo-Brutalist Top Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .padding(end = 2.dp, bottom = 2.dp)
+                    .size(42.dp)
+                    .neoBrutalShadow(
+                        shadowColor = NeoShadow,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                        cornerRadius = 12.dp
+                    )
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(SurfaceDark)
+                    .border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(12.dp))
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(19.dp)
+                )
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+            ) {
                 Text(
                     text = activity.title,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 19.sp,
-                    color = TextPrimary
+                    fontSize = 18.sp,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(CardBackground)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(activity.category, fontSize = 10.sp, color = TextSecondary, fontWeight = FontWeight.SemiBold)
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(
-                                if (activity.requiresOffline) AccentOrange.copy(alpha = 0.15f)
-                                else AccentBlue.copy(alpha = 0.15f)
-                            )
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = if (activity.requiresOffline) "Strict Offline" else "Online Allowed",
-                            fontSize = 10.sp,
-                            color = if (activity.requiresOffline) AccentOrange else AccentBlue,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Text(
+                        text = activity.category,
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text("·", fontSize = 12.sp, color = TextMuted)
+                    Icon(
+                        imageVector = if (activity.requiresOffline) Icons.Default.WifiOff else Icons.Default.Wifi,
+                        contentDescription = null,
+                        tint = if (activity.requiresOffline) AccentOrange else AccentBlue,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Text(
+                        text = if (activity.requiresOffline) "Strict Offline" else "Online Allowed",
+                        fontSize = 12.sp,
+                        color = if (activity.requiresOffline) AccentOrange else AccentBlue,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
-            // Emergency Give Up Button
-            IconButton(onClick = { showSurrenderDialog = true }) {
-                Icon(Icons.Default.Flag, contentDescription = "Surrender", tint = AccentRed)
+
+            if (!isLockedIncomplete && !activity.isCompleted) {
+                IconButton(
+                    onClick = { showSurrenderDialog = true },
+                    modifier = Modifier
+                        .padding(end = 2.dp, bottom = 2.dp)
+                        .size(42.dp)
+                        .neoBrutalShadow(
+                            shadowColor = AccentRed,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                            cornerRadius = 12.dp
+                        )
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(SurfaceDark)
+                        .border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(12.dp))
+                ) {
+                    Icon(
+                        Icons.Default.Flag,
+                        contentDescription = "End Session",
+                        tint = AccentRed,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.size(42.dp))
             }
         }
 
-        // Center Clock & Status (scrollable so banners + large font never clip bottom controls)
+        // Center Workspace
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -245,346 +330,197 @@ fun DedicatedFocusScreen(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = 12.dp)
-                .animateContentSize()
         ) {
-            // Data Mode Banner (before session starts)
-            if (!isStarted) {
-                if (activity.requiresOffline) {
-                    if (isNetworkConnected) {
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = AccentRed.copy(alpha = 0.18f)),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.WifiOff, contentDescription = null, tint = AccentRed)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        "Strict Offline Required",
-                                        fontWeight = FontWeight.Bold,
-                                        color = AccentRed,
-                                        fontSize = 14.sp
-                                    )
-                                    Text(
-                                        "You committed to offline mode for this task. Turn off Mobile Data & Wi-Fi to unlock the Start button.",
-                                        color = TextSecondary,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                                TextButton(onClick = {
-                                    context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
-                                }) {
-                                    Text("Settings", color = AccentRed, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    } else {
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = AccentGreen.copy(alpha = 0.15f)),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    "Offline Verified: Internet disconnected. Ready to start!",
-                                    color = AccentGreen,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Wifi, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                "Online Allowed: Internet is enabled for this task.",
-                                color = TextSecondary,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
+            // Single Compact Permissions Pill (only if missing & not started)
+            if (missingPermissionsCount > 0 && !isStarted && !isLockedIncomplete && !activity.isCompleted) {
+                Row(
+                    modifier = Modifier
+                        .padding(bottom = 12.dp)
+                        .hankyInteractive(cornerRadius = 20.dp) { showPermissionsSheet = true }
+                        .background(AccentOrange.copy(alpha = 0.12f))
+                        .border(1.dp, AccentOrange.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Security,
+                        contentDescription = null,
+                        tint = AccentOrange,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "$missingPermissionsCount permission${if (missingPermissionsCount > 1) "s" else ""} needed · Tap to fix",
+                        color = AccentOrange,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 
-            // Usage Access Warning Banner (if not granted & session not started)
-            if (!hasUsageAccess && !isStarted) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = AccentRed.copy(alpha = 0.2f)),
-                    shape = RoundedCornerShape(12.dp),
+            // Strict Offline Gate Banner (when active internet blocks starting/resuming)
+            if (!isLockedIncomplete && !activity.isCompleted && activity.requiresOffline && isNetworkConnected) {
+                HankyCard(
+                    containerColor = AccentRed.copy(alpha = 0.1f),
+                    borderColor = AccentRed.copy(alpha = 0.35f),
+                    cornerRadius = 14.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp)
+                        .padding(bottom = 16.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Security, contentDescription = null, tint = AccentRed)
+                        Icon(Icons.Default.WifiOff, contentDescription = null, tint = AccentRed, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Usage Access Needed",
+                                text = "Turn off Wi-Fi & Data",
+                                fontWeight = FontWeight.SemiBold,
+                                color = AccentRed,
+                                fontSize = 13.5.sp
+                            )
+                            Text(
+                                text = if (isStarted) "Paused until internet is disconnected." else "Required before you can start.",
+                                color = TextSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
+                        TextButton(onClick = {
+                            context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                        }) {
+                            Text("Settings", color = AccentRed, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                        }
+                    }
+                }
+            }
+
+            if (penaltySec > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .padding(bottom = 16.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(AccentRed.copy(alpha = 0.12f))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                ) {
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = AccentRed, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "+${penaltySec / 60}m penalty added",
+                        color = AccentRed,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.5.sp
+                    )
+                }
+            }
+
+            // Isolated Timer Ring & Tabular Numerals
+            FocusTimerDisplay(
+                progressFraction = progressFraction,
+                timeFormatted = timeFormatted,
+                isFinishedEligible = isFinishedEligible
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Text(
+                text = when {
+                    isLockedIncomplete -> "Day ended (${activity.date}) · Marked incomplete"
+                    activity.isCompleted -> "Task completed"
+                    isFinishedEligible -> "Target reached — ready to finish"
+                    isPaused -> "Session paused"
+                    isStarted -> "Focusing · Distractions add +${activity.penaltyMinutesPerInfraction}m"
+                    isOfflineGated -> "Disconnect internet to unlock Start"
+                    else -> "Ready when you are"
+                },
+                color = when {
+                    isLockedIncomplete -> AccentRed
+                    isFinishedEligible || activity.isCompleted -> AccentGreen
+                    else -> TextSecondary
+                },
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        // Bottom Controls
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (isLockedIncomplete) {
+                HankyCard(
+                    containerColor = AccentRed.copy(alpha = 0.1f),
+                    borderColor = AccentRed.copy(alpha = 0.35f),
+                    cornerRadius = 14.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = AccentRed)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Incomplete · Day Closed",
                                 fontWeight = FontWeight.SemiBold,
                                 color = AccentRed,
                                 fontSize = 14.sp
                             )
                             Text(
-                                "Required to detect distraction apps and apply +30m penalties.",
+                                text = "Past-day tasks cannot be resumed or completed after 12:00 AM.",
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
                         }
-                        TextButton(onClick = {
-                            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                        }) {
-                            Text("Grant", color = AccentRed, fontWeight = FontWeight.Bold)
-                        }
                     }
                 }
-            }
-
-            // Phone Call Permission Banner (if not granted & session not started)
-            if (!hasPhonePermission && !isStarted) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = AccentOrange.copy(alpha = 0.15f)),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
+            } else if (activity.isCompleted) {
+                HankyNeoButton(
+                    onClick = onBack,
+                    containerColor = AccentGreen,
+                    contentColor = OnAccentGreen,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Phone, contentDescription = null, tint = AccentOrange)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "Phone Call Auto-Pause",
-                                fontWeight = FontWeight.SemiBold,
-                                color = AccentOrange,
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                "Allow phone state access to pause sessions during incoming calls.",
-                                color = TextSecondary,
-                                fontSize = 12.sp
-                            )
-                        }
-                        TextButton(onClick = {
-                            phonePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
-                        }) {
-                            Text("Allow", color = AccentOrange, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(19.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Completed · Back to Today", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
-            }
-
-            // Penalty Tag if present
-            if (penaltySec > 0) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(AccentRed.copy(alpha = 0.15f))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                ) {
-                    Icon(Icons.Default.Warning, contentDescription = null, tint = AccentRed, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "+${penaltySec / 60}m Distraction Punishment",
-                        color = AccentRed,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // Circular Neo-Brutalist Countdown Ring + Tabular Clock
-            val animatedSweep by animateFloatAsState(
-                targetValue = progressFraction,
-                animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
-                label = "focusRingProgress"
-            )
-            val ringTrackColor = NeoInset
-            val ringBorderColor = NeoBorder
-            val ringActiveColor = if (isFinishedEligible) AccentGreen else AccentOrange
-
-            Box(
-                modifier = Modifier
-                    .size(236.dp)
-                    .neoBrutalShadow(shadowColor = NeoShadow, offsetX = 4.dp, offsetY = 4.dp, cornerRadius = 118.dp)
-                    .clip(CircleShape)
-                    .background(SurfaceDark)
-                    .border(BorderStroke(2.dp, ringBorderColor), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(14.dp)
-                ) {
-                    val strokeW = 10.dp.toPx()
-                    drawArc(
-                        color = ringTrackColor,
-                        startAngle = -90f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                    )
-                    if (animatedSweep > 0f) {
-                        drawArc(
-                            color = ringActiveColor,
-                            startAngle = -90f,
-                            sweepAngle = 360f * animatedSweep,
-                            useCenter = false,
-                            style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                        )
-                    }
-                }
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = timeFormatted,
-                        fontSize = 36.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Black,
-                        color = if (isFinishedEligible) AccentGreen else TextPrimary,
-                        letterSpacing = 1.sp,
-                        style = TextStyle(fontFeatureSettings = "tnum")
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "${(progressFraction * 100).toInt()}% Complete",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isFinishedEligible) AccentGreen else TextSecondary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = when {
-                    isFinishedEligible -> "Goal Duration Fulfilled! You may finish."
-                    isPaused -> "Paused (Timer Halted)"
-                    isStarted -> "Focusing... (Distractions add +${activity.penaltyMinutesPerInfraction} min)"
-                    isOfflineGated -> "Strict offline required: Turn off internet to begin"
-                    else -> "Ready to begin"
-                },
-                color = if (isFinishedEligible) AccentGreen else TextSecondary,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center
-            )
-        }
-
-        // Action Buttons
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            if (!isStarted) {
-                // START BUTTON (Gated if strict offline mode is active and internet is connected)
-                Button(
+            } else if (!isStarted) {
+                HankyNeoButton(
                     onClick = {
                         if (!isOfflineGated) {
                             FocusForegroundService.startFocus(context, activity.id)
                         }
                     },
                     enabled = !isOfflineGated,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentOrange,
-                        disabledContainerColor = CardBackground
-                    )
+                    containerColor = AccentOrange,
+                    contentColor = OnNeoPrimary,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     if (isOfflineGated) {
-                        Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary)
+                        Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Turn Off Internet to Start", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("Turn Off Internet to Start", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     } else {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null)
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Start Task", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("Start Focus", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             } else {
                 val canResume = !activity.requiresOffline || !isNetworkConnected
                 val pauseResumeEnabled = if (isPaused) canResume else true
 
-                // Strict Offline banner if paused and internet is reconnected
-                if (isPaused && activity.requiresOffline && isNetworkConnected) {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = AccentRed.copy(alpha = 0.18f)),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.WifiOff, contentDescription = null, tint = AccentRed)
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "Internet Connected",
-                                    fontWeight = FontWeight.Bold,
-                                    color = AccentRed,
-                                    fontSize = 13.sp
-                                )
-                                Text(
-                                    "Turn off Wi-Fi & Mobile Data to resume this task.",
-                                    color = TextSecondary,
-                                    fontSize = 11.sp
-                                )
-                            }
-                            TextButton(onClick = {
-                                context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
-                            }) {
-                                Text("Settings", color = AccentRed, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // PAUSE / RESUME BUTTON (Gated by offline requirement)
-                    OutlinedButton(
+                    HankyNeoButton(
                         onClick = {
                             if (isPaused) {
                                 if (canResume) {
@@ -595,59 +531,57 @@ fun DedicatedFocusScreen(
                             }
                         },
                         enabled = pauseResumeEnabled,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = if (pauseResumeEnabled) TextPrimary else TextSecondary
-                        )
+                        containerColor = SurfaceDark,
+                        contentColor = if (pauseResumeEnabled) TextPrimary else TextMuted,
+                        modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            if (isPaused && !canResume) Icons.Default.WifiOff
-                            else if (isPaused) Icons.Default.PlayArrow
-                            else Icons.Default.Pause,
-                            contentDescription = null
+                            imageVector = when {
+                                isPaused && !canResume -> Icons.Default.WifiOff
+                                isPaused -> Icons.Default.PlayArrow
+                                else -> Icons.Default.Pause
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            if (isPaused && !canResume) "Offline Req."
-                            else if (isPaused) "Resume"
-                            else "Pause",
-                            fontWeight = FontWeight.SemiBold
+                            text = when {
+                                isPaused && !canResume -> "Offline Req."
+                                isPaused -> "Resume"
+                                else -> "Pause"
+                            },
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.5.sp
                         )
                     }
 
-                    // FINISH BUTTON (DISABLED until completed!)
-                    Button(
+                    HankyNeoButton(
                         onClick = {
-                            if (isFinishedEligible) {
+                            if (isFinishedEligible && !isLockedIncomplete) {
                                 scope.launch {
                                     FocusForegroundService.stopFocus(context)
                                     repo.updateProgress(activity.id, elapsedSec, penaltySec)
-                                    repo.markCompleted(activity.id)
-                                    onBack()
+                                    val ok = repo.markCompleted(activity.id)
+                                    if (ok) {
+                                        onBack()
+                                    }
                                 }
                             }
                         },
-                        enabled = isFinishedEligible,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AccentGreen,
-                            disabledContainerColor = CardBackground
-                        )
+                        enabled = isFinishedEligible && !isLockedIncomplete,
+                        containerColor = AccentGreen,
+                        contentColor = OnAccentGreen,
+                        modifier = Modifier.weight(1f)
                     ) {
                         if (!isFinishedEligible) {
-                            Icon(Icons.Default.Lock, contentDescription = "Locked", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Lock, contentDescription = "Locked", modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Locked", color = TextSecondary, fontWeight = FontWeight.Bold)
+                            Text("Locked", fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                         } else {
-                            Icon(Icons.Default.Check, contentDescription = "Finish")
+                            Icon(Icons.Default.Check, contentDescription = "Finish", modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Finish", fontWeight = FontWeight.Bold)
+                            Text("Finish", fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                         }
                     }
                 }
@@ -655,24 +589,83 @@ fun DedicatedFocusScreen(
         }
     }
 
-    // Emergency Give Up / Surrender Confirmation Modal
+    if (showPermissionsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showPermissionsSheet = false },
+            containerColor = SurfaceDark,
+            dragHandle = { BottomSheetDefaults.DragHandle(color = DividerColor) }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp)
+            ) {
+                HankySheetHeader(
+                    title = "Focus Permissions",
+                    subtitle = "Enable these for distraction tracking and call auto-pause",
+                    onDismiss = { showPermissionsSheet = false }
+                )
+
+                HankyCard(cornerRadius = 16.dp) {
+                    if (!hasUsageAccess) {
+                        HankySettingRow(
+                            icon = Icons.Default.Security,
+                            iconTint = AccentRed,
+                            title = "Usage Access",
+                            subtitle = "Detects distraction apps during focus",
+                            trailingContent = {
+                                TextButton(onClick = {
+                                    context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                                }) {
+                                    Text("Grant", color = AccentOrange, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        )
+                    }
+                    if (!hasUsageAccess && !hasPhonePermission) {
+                        HorizontalDivider(color = DividerColor)
+                    }
+                    if (!hasPhonePermission) {
+                        HankySettingRow(
+                            icon = Icons.Default.Phone,
+                            iconTint = AccentOrange,
+                            title = "Phone Call Auto-Pause",
+                            subtitle = "Pauses timer automatically during calls",
+                            trailingContent = {
+                                TextButton(onClick = {
+                                    phonePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
+                                }) {
+                                    Text("Allow", color = AccentOrange, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     if (showSurrenderDialog) {
         AlertDialog(
             onDismissRequest = { showSurrenderDialog = false },
             containerColor = SurfaceDark,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(18.dp),
             title = {
                 Text(
-                    text = "Surrender Focus Session?",
+                    text = "End session early?",
                     fontWeight = FontWeight.Bold,
-                    color = AccentRed
+                    color = AccentRed,
+                    fontSize = 18.sp
                 )
             },
             text = {
                 Text(
-                    text = "Giving up prematurely will immediately break your day's streak and reset your streak counter to 0.\n\nAre you sure you want to surrender?",
-                    color = TextPrimary,
-                    fontSize = 14.sp
+                    text = "Ending before completion will reset your current streak to 0. Are you sure you want to stop?",
+                    color = TextSecondary,
+                    fontSize = 13.5.sp,
+                    lineHeight = 19.sp
                 )
             },
             confirmButton = {
@@ -686,16 +679,110 @@ fun DedicatedFocusScreen(
                             onBack()
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentRed)
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = OnAccentRed)
                 ) {
-                    Text("Yes, Surrender Streak")
+                    Text("End & Reset Streak", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSurrenderDialog = false }) {
-                    Text("Keep Fighting", color = TextSecondary)
+                    Text("Keep Going", color = TextPrimary)
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun FocusTimerDisplay(
+    progressFraction: Float,
+    timeFormatted: String,
+    isFinishedEligible: Boolean
+) {
+    val hankyColors = LocalHankyColors.current
+    val animatedSweepState = animateFloatAsState(
+        targetValue = progressFraction,
+        animationSpec = tween(durationMillis = 450, easing = HankyEaseOut),
+        label = "focusRingProgress"
+    )
+    val ringTrackColor = NeoInset
+    val ringBorderColor = NeoBorder
+    val activeGradient = remember(isFinishedEligible, hankyColors) {
+        if (isFinishedEligible) {
+            Brush.sweepGradient(listOf(hankyColors.successTone, hankyColors.secondary, hankyColors.successTone))
+        } else {
+            val stops = hankyColors.brandGradientColors
+            Brush.sweepGradient(stops + stops.first())
+        }
+    }
+    val ambientHalo = remember(isFinishedEligible, hankyColors) {
+        val glowTint = if (isFinishedEligible) hankyColors.successTone else hankyColors.primary
+        val alpha = if (hankyColors.isDark) 0.16f else 0.10f
+        Brush.radialGradient(
+            colors = listOf(
+                glowTint.copy(alpha = alpha),
+                hankyColors.secondary.copy(alpha = alpha * 0.45f),
+                Color.Transparent
+            )
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .size(258.dp)
+            .clip(CircleShape)
+            .background(ambientHalo),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(10.dp)
+        ) {
+            val strokeW = 12.dp.toPx()
+            val outerBorderW = 2.dp.toPx()
+            drawCircle(
+                color = ringBorderColor,
+                radius = (size.minDimension - strokeW) / 2f + strokeW / 2f,
+                style = Stroke(width = outerBorderW)
+            )
+            drawArc(
+                color = ringTrackColor,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                style = Stroke(width = strokeW, cap = StrokeCap.Round)
+            )
+            val sweep = animatedSweepState.value
+            if (sweep > 0f) {
+                drawArc(
+                    brush = activeGradient,
+                    startAngle = -90f,
+                    sweepAngle = 360f * sweep,
+                    useCenter = false,
+                    style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                )
+            }
+        }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = timeFormatted,
+                fontSize = 38.sp,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (isFinishedEligible) AccentGreen else TextPrimary,
+                letterSpacing = (-0.6).sp,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "${(progressFraction * 100).toInt()}% complete",
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isFinishedEligible) AccentGreen else TextSecondary
+            )
+        }
     }
 }

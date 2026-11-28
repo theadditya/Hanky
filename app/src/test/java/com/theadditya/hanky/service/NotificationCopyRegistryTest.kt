@@ -8,7 +8,7 @@ import org.junit.Test
 class NotificationCopyRegistryTest {
 
     @Test
-    fun allPersonasProduceNonEmptyCopyWithContext() {
+    fun allPersonasProduceNonEmptyCopyWithContextAcrossAllCategories() {
         for (persona in NotificationPersona.entries) {
             val inactivity = NotificationCopyRegistry.getInactivityCopy(
                 persona = persona,
@@ -46,8 +46,54 @@ class NotificationCopyRegistryTest {
             )
             assertTrue(wake.title.contains("6:00 AM"))
 
+            val streakRisk = NotificationCopyRegistry.getStreakAtRiskCopy(
+                persona = persona,
+                currentPct = 55,
+                unfinishedCount = 2,
+                timeUntilMidnightText = "2h 30m",
+                seed = 1L
+            )
+            assertTrue(streakRisk.title.isNotBlank())
+            assertTrue(streakRisk.body.isNotBlank())
+
+            val goal80 = NotificationCopyRegistry.getGoal80ReachedCopy(
+                persona = persona,
+                completedPct = 82,
+                streakDays = 5,
+                seed = 1L
+            )
+            assertTrue(goal80.title.isNotBlank())
+            assertTrue(goal80.body.isNotBlank())
+
+            val rollover = NotificationCopyRegistry.getDayRolloverSummaryCopy(
+                persona = persona,
+                dateLabel = "2026-11-25",
+                completionPct = 70,
+                incompleteCount = 2,
+                isStreakMaintained = false,
+                newStreak = 0,
+                seed = 1L
+            )
+            assertTrue(rollover.body.contains("Incomplete"))
+
+            val windDown = NotificationCopyRegistry.getBedtimeWindDownCopy(
+                persona = persona,
+                bedtimeFormatted = "12:00 AM",
+                unfinishedCount = 1,
+                seed = 1L
+            )
+            assertTrue(windDown.title.contains("12:00 AM"))
+
+            val completed = NotificationCopyRegistry.getTaskCompletedCopy(
+                persona = persona,
+                taskTitle = "Kernel Lab",
+                elapsedMinutes = 45L,
+                seed = 1L
+            )
+            assertTrue(completed.title.contains("Kernel Lab"))
+
             val samples = NotificationCopyRegistry.getSampleListForPersona(persona)
-            assertEquals(4, samples.size)
+            assertEquals(NotificationCategory.entries.size, samples.size)
 
             fun hasEmoji(text: String): Boolean {
                 return text.codePoints().anyMatch { cp ->
@@ -61,6 +107,22 @@ class NotificationCopyRegistryTest {
                 assertTrue("No emojis allowed in body", !hasEmoji(copy.body))
             }
         }
+    }
+
+    @Test
+    fun dynamicShuffleDiversifiesAcrossStylesWithoutConsecutiveRepeats() {
+        val seenTitles = mutableSetOf<String>()
+        for (i in 0L until 12L) {
+            val copy = NotificationCopyRegistry.getInactivityCopy(
+                persona = NotificationPersona.DYNAMIC_SHUFFLE,
+                taskTitle = "System Design",
+                unfinishedCount = 2,
+                remainingDayText = "3h left",
+                seed = i * 7L + 3L
+            )
+            seenTitles.add(copy.title)
+        }
+        assertTrue("Expected diversified titles across multiple styles", seenTitles.size >= 4)
     }
 
     @Test

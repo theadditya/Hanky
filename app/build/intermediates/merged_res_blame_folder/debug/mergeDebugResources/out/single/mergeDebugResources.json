@@ -1,87 +1,59 @@
 [
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-xxhdpi_ic_launcher.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-xxhdpi/ic_launcher.png"
-    },
-    {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-xhdpi_ic_launcher_round.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_widget_bg.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/widget_bg.xml"
+    },
+    {
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_ic_stat_hanky.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/ic_stat_hanky.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/drawable_ic_hanky_logo_small.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/drawable/ic_hanky_logo_small.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_hanky_logo_small.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_hanky_logo_small.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-mdpi_ic_launcher.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-mdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_stat_hanky.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_stat_hanky.xml"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-hdpi_ic_launcher_round.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-hdpi/ic_launcher_round.png"
-    },
-    {
         "merged": "com.theadditya.hanky.app-debug-63:/drawable_ic_launcher_foreground.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/drawable/ic_launcher_foreground.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_widget_bg.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/widget_bg.xml"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_widget_button_bg.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/widget_button_bg.xml"
+        "merged": "com.theadditya.hanky.app-debug-63:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-hdpi_ic_launcher_round.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-hdpi/ic_launcher_round.png"
     },
     {
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_ic_hanky_word_logo.png.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/ic_hanky_word_logo.png"
+    },
+    {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-mdpi_ic_launcher.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-mdpi/ic_launcher.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-xxhdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_launcher_monochrome.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_launcher_monochrome.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_widget_progress_bar.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/widget_progress_bar.xml"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_launcher_foreground.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_launcher_foreground.png"
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_widget_button_bg.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/widget_button_bg.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-mdpi_ic_launcher_round.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-mdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_widget_card_bg.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/widget_card_bg.xml"
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/ic_launcher_background.xml"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-xxxhdpi/ic_launcher_round.png"
+        "merged": "com.theadditya.hanky.app-debug-63:/layout_widget_hanky.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/layout/widget_hanky.xml"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/xml_hanky_widget_info.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/xml/hanky_widget_info.xml"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-mdpi/ic_launcher_round.png"
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_widget_card_bg.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/widget_card_bg.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-hdpi_ic_launcher.png.flat",
@@ -92,14 +64,6 @@
         "source": "com.theadditya.hanky.app-main-65:/mipmap-xxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-xhdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-hdpi_ic_launcher.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-hdpi/ic_launcher.png"
-    },
-    {
         "merged": "com.theadditya.hanky.app-debug-63:/drawable_ic_launcher_monochrome.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/drawable/ic_launcher_monochrome.png"
     },
@@ -108,48 +72,28 @@
         "source": "com.theadditya.hanky.app-main-65:/drawable/ic_hanky_logo.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_launcher_background.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_launcher_background.xml"
-    },
-    {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-xhdpi_ic_launcher.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.theadditya.hanky.app-debug-63:/xml_hanky_widget_info.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/xml/hanky_widget_info.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-xxxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_hanky_word_logo.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_hanky_word_logo.png"
+        "merged": "com.theadditya.hanky.app-debug-63:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/layout_widget_hanky.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/layout/widget_hanky.xml"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-xxxhdpi_ic_launcher.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-xxxhdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/drawable_ic_hanky_logo.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/drawable/ic_hanky_logo.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-xhdpi_ic_launcher.png.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-xhdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-anydpi-v26/ic_launcher_round.xml"
+        "merged": "com.theadditya.hanky.app-debug-63:/drawable_widget_progress_bar.xml.flat",
+        "source": "com.theadditya.hanky.app-main-65:/drawable/widget_progress_bar.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-xxhdpi_ic_launcher.png.flat",
         "source": "com.theadditya.hanky.app-main-65:/mipmap-xxhdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-debug-63:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "/home/theadditya/.gradle/daemon/8.13/com.theadditya.hanky.app-main-65:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
         "merged": "com.theadditya.hanky.app-debug-63:/mipmap-xxxhdpi_ic_launcher.png.flat",

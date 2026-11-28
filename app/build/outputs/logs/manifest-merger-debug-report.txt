@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-146:12
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-159:12
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-159:12
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-159:12
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:2:1-159:12
 MERGED from [androidx.work:work-runtime-ktx:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/76be40d845b46c350e3c91711fd5d26b/transformed/work-runtime-ktx-2.10.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:17:1-145:12
 MERGED from [androidx.navigation:navigation-common:2.8.4] /home/theadditya/.gradle/caches/8.13/transforms/4b7ade9c80fac027c1570c262527c94d/transformed/navigation-common-2.8.4/AndroidManifest.xml:17:1-22:12
@@ -58,10 +58,10 @@ MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.5] /home/thea
 MERGED from [androidx.compose.runtime:runtime-android:1.7.5] /home/theadditya/.gradle/caches/8.13/transforms/f3c4dfb9cafd2503b1ac06d415614ba7/transformed/runtime-release/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/theadditya/.gradle/caches/8.13/transforms/d90cc67b70dfd7f815b1ec2a2ce1c069/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.sqlite:sqlite:2.4.0] /home/theadditya/.gradle/caches/8.13/transforms/20967aecb84ae7bdf25c4a1f25785d71/transformed/sqlite-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:17:1-55:12
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/theadditya/.gradle/caches/8.13/transforms/602b4926391e0c8ba161c0852327dc50/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.interpolator:interpolator:1.0.0] /home/theadditya/.gradle/caches/8.13/transforms/4808ea9a86631d7b38e67a2250077afa/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:17:1-55:12
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/theadditya/.gradle/caches/8.13/transforms/4808ea9a86631d7b38e67a2250077afa/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/theadditya/.gradle/caches/8.13/transforms/df3f72e1fc52d4569ac603377f37450e/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.tracing:tracing:1.2.0] /home/theadditya/.gradle/caches/8.13/transforms/9e99ba66cc31d5db672790035c1f6c48/transformed/tracing-1.2.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/86b3aeded70e8a086dc7bd405c5ee9d8/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
@@ -145,8 +145,8 @@ MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/
 	android:name
 		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:35:22-78
 application
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-144:19
-INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-144:19
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-157:19
+INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-157:19
 MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:28:5-143:19
 MERGED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:28:5-143:19
 MERGED from [androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
@@ -157,8 +157,8 @@ MERGED from [androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/tra
 MERGED from [androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:28:5-89
 MERGED from [androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
 MERGED from [androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:23:5-53:19
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/86b3aeded70e8a086dc7bd405c5ee9d8/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
@@ -309,28 +309,56 @@ action#android.intent.action.QUICKBOOT_POWERON
 ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:127:17-82
 	android:name
 		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:127:25-79
-receiver#com.theadditya.hanky.widget.HankyWidgetProvider
+receiver#com.theadditya.hanky.service.MidnightRolloverReceiver
 ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:132:9-142:20
 	android:exported
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:134:13-36
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:134:13-37
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:133:13-55
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:133:13-61
+intent-filter#action:name:android.intent.action.DATE_CHANGED+action:name:android.intent.action.TIME_SET+action:name:com.theadditya.hanky.ACTION_MIDNIGHT_ROLLOVER+action:name:com.theadditya.hanky.ACTION_STREAK_RISK_CHECK+action:name:com.theadditya.hanky.ACTION_WIND_DOWN_CHECK
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:135:13-141:29
+action#com.theadditya.hanky.ACTION_MIDNIGHT_ROLLOVER
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:17-88
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:25-85
+action#com.theadditya.hanky.ACTION_STREAK_RISK_CHECK
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:17-88
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:25-85
+action#com.theadditya.hanky.ACTION_WIND_DOWN_CHECK
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:138:17-86
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:138:25-83
+action#android.intent.action.DATE_CHANGED
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:17-77
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:25-74
+action#android.intent.action.TIME_SET
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:17-73
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:25-70
+receiver#com.theadditya.hanky.widget.HankyWidgetProvider
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:145:9-155:20
+	android:exported
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:147:13-36
+	android:name
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:146:13-55
 intent-filter#action:name:android.appwidget.action.APPWIDGET_UPDATE+action:name:com.theadditya.hanky.ACTION_UPDATE_WIDGET
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:135:13-138:29
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:148:13-151:29
 action#android.appwidget.action.APPWIDGET_UPDATE
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:17-84
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:149:17-84
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:25-81
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:149:25-81
 action#com.theadditya.hanky.ACTION_UPDATE_WIDGET
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:17-84
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:150:17-84
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:25-81
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:150:25-81
 meta-data#android.appwidget.provider
-ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:13-141:61
+ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:152:13-154:61
 	android:resource
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:141:17-58
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:154:17-58
 	android:name
-		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:17-58
+		ADDED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml:153:17-58
 uses-sdk
 INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/theadditya/Hanky/app/src/main/AndroidManifest.xml
@@ -443,14 +471,14 @@ MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/theadditya/.gradle/ca
 MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/theadditya/.gradle/caches/8.13/transforms/d90cc67b70dfd7f815b1ec2a2ce1c069/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.sqlite:sqlite:2.4.0] /home/theadditya/.gradle/caches/8.13/transforms/20967aecb84ae7bdf25c4a1f25785d71/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.sqlite:sqlite:2.4.0] /home/theadditya/.gradle/caches/8.13/transforms/20967aecb84ae7bdf25c4a1f25785d71/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:21:5-44
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/theadditya/.gradle/caches/8.13/transforms/602b4926391e0c8ba161c0852327dc50/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/theadditya/.gradle/caches/8.13/transforms/602b4926391e0c8ba161c0852327dc50/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.interpolator:interpolator:1.0.0] /home/theadditya/.gradle/caches/8.13/transforms/4808ea9a86631d7b38e67a2250077afa/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.interpolator:interpolator:1.0.0] /home/theadditya/.gradle/caches/8.13/transforms/4808ea9a86631d7b38e67a2250077afa/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/theadditya/.gradle/caches/8.13/transforms/4808ea9a86631d7b38e67a2250077afa/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/theadditya/.gradle/caches/8.13/transforms/4808ea9a86631d7b38e67a2250077afa/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/theadditya/.gradle/caches/8.13/transforms/df3f72e1fc52d4569ac603377f37450e/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/theadditya/.gradle/caches/8.13/transforms/df3f72e1fc52d4569ac603377f37450e/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.tracing:tracing:1.2.0] /home/theadditya/.gradle/caches/8.13/transforms/9e99ba66cc31d5db672790035c1f6c48/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
@@ -469,8 +497,8 @@ MERGED from [androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/
 MERGED from [androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
 MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:24:9-32:20
 MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:24:9-32:20
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
-MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:24:9-32:20
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/theadditya/.gradle/caches/8.13/transforms/548f549910e6bb906657a884215a314d/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
 	tools:node
@@ -639,10 +667,6 @@ ADDED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8
 		ADDED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:111:13-88
 intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
 ADDED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:116:13-120:29
-action#android.intent.action.TIME_SET
-ADDED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:118:17-73
-	android:name
-		ADDED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:118:25-70
 action#android.intent.action.TIMEZONE_CHANGED
 ADDED from [androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:119:17-81
 	android:name
@@ -728,44 +752,44 @@ ADDED from [androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.
 	android:name
 		ADDED from [androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
 meta-data#androidx.profileinstaller.ProfileInstallerInitializer
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:29:13-31:52
 	android:value
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:31:17-49
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:30:17-85
 receiver#androidx.profileinstaller.ProfileInstallReceiver
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:34:9-52:20
 	android:enabled
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:37:13-35
 	android:exported
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:38:13-36
 	android:permission
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:39:13-57
 	android:directBootAware
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:36:13-44
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:35:13-76
 intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:40:13-42:29
 action#androidx.profileinstaller.action.INSTALL_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:17-91
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:25-88
 intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:43:13-45:29
 action#androidx.profileinstaller.action.SKIP_FILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:17-85
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:25-82
 intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:46:13-48:29
 action#androidx.profileinstaller.action.SAVE_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:17-88
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:25-85
 intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:49:13-51:29
 action#androidx.profileinstaller.action.BENCHMARK_OPERATION
-ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:17-95
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/theadditya/.gradle/caches/8.13/transforms/768704e0493216741c72c1bf19a824f6/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:25-92

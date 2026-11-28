@@ -24,6 +24,12 @@ interface DistractionAppDao {
     @Query("SELECT packageName FROM distraction_apps WHERE isBlocked = 1")
     suspend fun getBlockedPackageNames(): List<String>
 
+    @Query("SELECT packageName FROM distraction_apps WHERE isBlocked = 1")
+    fun getBlockedPackageNamesFlow(): Flow<List<String>>
+
+    @Query("SELECT COUNT(*) FROM distraction_apps")
+    suspend fun getAppCount(): Int
+
     @Query("DELETE FROM distraction_apps WHERE packageName = :packageName")
     suspend fun deleteApp(packageName: String)
 }

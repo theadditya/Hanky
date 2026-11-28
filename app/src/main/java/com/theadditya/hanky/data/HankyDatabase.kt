@@ -10,11 +10,13 @@ import com.theadditya.hanky.data.dao.ActivityDao
 import com.theadditya.hanky.data.dao.DailyRecordDao
 import com.theadditya.hanky.data.dao.DistractionAppDao
 import com.theadditya.hanky.data.dao.InfractionDao
+import com.theadditya.hanky.data.dao.NotificationDao
 import com.theadditya.hanky.data.dao.UserDao
 import com.theadditya.hanky.data.model.ActivityEntity
 import com.theadditya.hanky.data.model.DailyRecordEntity
 import com.theadditya.hanky.data.model.DistractionAppEntity
 import com.theadditya.hanky.data.model.InfractionEntity
+import com.theadditya.hanky.data.model.NotificationEntity
 import com.theadditya.hanky.data.model.UserEntity
 
 @Database(
@@ -23,9 +25,10 @@ import com.theadditya.hanky.data.model.UserEntity
         DailyRecordEntity::class,
         DistractionAppEntity::class,
         InfractionEntity::class,
-        UserEntity::class
+        UserEntity::class,
+        NotificationEntity::class
     ],
-    version = 4,
+    version = 6,
     exportSchema = false
 )
 abstract class HankyDatabase : RoomDatabase() {
@@ -34,6 +37,7 @@ abstract class HankyDatabase : RoomDatabase() {
     abstract fun distractionAppDao(): DistractionAppDao
     abstract fun infractionDao(): InfractionDao
     abstract fun userDao(): UserDao
+    abstract fun notificationDao(): NotificationDao
 
     companion object {
         @Volatile
@@ -72,6 +76,37 @@ abstract class HankyDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE activities ADD COLUMN status TEXT NOT NULL DEFAULT 'PENDING'")
+                db.execSQL("ALTER TABLE activities ADD COLUMN closedAt INTEGER")
+                db.execSQL("UPDATE activities SET status = 'COMPLETED' WHERE isCompleted = 1")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `notifications` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `userId` INTEGER NOT NULL DEFAULT 0,
+                        `category` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `body` TEXT NOT NULL,
+                        `relatedActivityId` INTEGER,
+                        `createdAt` INTEGER NOT NULL DEFAULT 0,
+                        `isRead` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_notifications_userId_createdAt` ON `notifications` (`userId`, `createdAt`)")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_activities_userId_date` ON `activities` (`userId`, `date`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_activities_userId_status_date` ON `activities` (`userId`, `status`, `date`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_infractions_userId_activityId` ON `infractions` (`userId`, `activityId`)")
+            }
+        }
+
         fun getDatabase(context: Context): HankyDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -79,7 +114,7 @@ abstract class HankyDatabase : RoomDatabase() {
                     HankyDatabase::class.java,
                     "hanky_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_4_5, MIGRATION_5_6)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

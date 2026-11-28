@@ -6,8 +6,10 @@ import com.theadditya.hanky.data.model.ActivityEntity
 import com.theadditya.hanky.data.model.DailyRecordEntity
 import com.theadditya.hanky.data.model.DistractionAppEntity
 import com.theadditya.hanky.data.model.InfractionEntity
+import com.theadditya.hanky.data.model.NotificationEntity
 import com.theadditya.hanky.data.model.UserEntity
 import com.theadditya.hanky.data.security.SecurityUtils
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,15 +18,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HankyRepository(
@@ -36,10 +43,46 @@ class HankyRepository(
     private val distractionAppDao = database.distractionAppDao()
     private val infractionDao = database.infractionDao()
     private val userDao = database.userDao()
+    private val notificationDao = database.notificationDao()
+    private val rolloverMutex = Mutex()
+
+    @Volatile
+    private var lastRolloverCheckedDate: String? = null
+
+    @Volatile
+    private var lastRolloverCheckedUserId: Long = -1L
+
+    data class RolloverResult(
+        val finalizedDate: String,
+        val incompleteCount: Int,
+        val completionPct: Int,
+        val isStreakMaintained: Boolean,
+        val newStreak: Int
+    )
 
     private val repoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _activeUserFlow = MutableStateFlow<UserEntity?>(null)
     val activeUserFlow: StateFlow<UserEntity?> = _activeUserFlow.asStateFlow()
+
+    private val _currentTodayDate = MutableStateFlow(getTodayDateString())
+    val currentTodayDate: StateFlow<String> = _currentTodayDate.asStateFlow()
+
+    private val _todayActivitiesState = MutableStateFlow<List<ActivityEntity>>(emptyList())
+    val todayActivitiesState: StateFlow<List<ActivityEntity>> = _todayActivitiesState.asStateFlow()
+
+    private val _historyActivitiesState = MutableStateFlow<List<ActivityEntity>>(emptyList())
+    val historyActivitiesState: StateFlow<List<ActivityEntity>> = _historyActivitiesState.asStateFlow()
+
+    private val _distractionAppsState = MutableStateFlow<List<DistractionAppEntity>>(emptyList())
+    val distractionAppsState: StateFlow<List<DistractionAppEntity>> = _distractionAppsState.asStateFlow()
+
+    private val _dailyRecordsState = MutableStateFlow<List<DailyRecordEntity>>(emptyList())
+    val dailyRecordsState: StateFlow<List<DailyRecordEntity>> = _dailyRecordsState.asStateFlow()
+
+    private val _unreadNotificationCountState = MutableStateFlow(0)
+    val unreadNotificationCountState: StateFlow<Int> = _unreadNotificationCountState.asStateFlow()
+
+    private val initialHydrationDeferred = CompletableDeferred<Unit>()
 
     @Volatile
     var cachedUser: UserEntity? = null
@@ -47,19 +90,33 @@ class HankyRepository(
 
     init {
         repoScope.launch {
-            // Immediate synchronous pre-fill if user ID is known
-            val initialUserId = preferences.cachedUserId
-            if (initialUserId > 0) {
-                val preloadedUser = userDao.getUserByIdSync(initialUserId)
-                if (preloadedUser != null) {
-                    cachedUser = preloadedUser
-                    _activeUserFlow.value = preloadedUser
-                    if (preloadedUser.profilePictureUri != null) {
-                        preferences.setProfilePictureUri(preloadedUser.profilePictureUri)
+            try {
+                // Immediate synchronous pre-fill before splash finishes so tabs never flash empty/zero states
+                val initialUserId = preferences.cachedUserId
+                val initialDate = _currentTodayDate.value
+                if (initialUserId > 0) {
+                    val preloadedUser = userDao.getUserByIdSync(initialUserId)
+                    if (preloadedUser != null) {
+                        cachedUser = preloadedUser
+                        _activeUserFlow.value = preloadedUser
+                        if (preloadedUser.profilePictureUri != null) {
+                            preferences.setProfilePictureUri(preloadedUser.profilePictureUri)
+                        }
                     }
+                    _todayActivitiesState.value = activityDao.getActivitiesForDate(initialDate, initialUserId).first()
+                    _historyActivitiesState.value = activityDao.getHistoryActivities(initialDate, initialUserId).first()
+                    _dailyRecordsState.value = dailyRecordDao.getAllRecords(initialUserId).first()
+                    _unreadNotificationCountState.value = notificationDao.getUnreadCount(initialUserId).first()
                 }
+                _distractionAppsState.value = distractionAppDao.getAllApps().first()
+            } catch (_: Throwable) {
+                // Ensure startup hydration failure cannot block splash completion
+            } finally {
+                initialHydrationDeferred.complete(Unit)
             }
+        }
 
+        repoScope.launch {
             preferences.currentUserId.flatMapLatest { userId ->
                 if (userId > 0) {
                     userDao.getUserById(userId)
@@ -73,6 +130,52 @@ class HankyRepository(
                     preferences.setProfilePictureUri(user.profilePictureUri)
                 }
             }
+        }
+
+        repoScope.launch {
+            combine(preferences.currentUserId, _currentTodayDate) { userId, date ->
+                userId to date
+            }.flatMapLatest { (userId, date) ->
+                if (userId > 0) activityDao.getActivitiesForDate(date, userId)
+                else flowOf(emptyList())
+            }.collect { _todayActivitiesState.value = it }
+        }
+
+        repoScope.launch {
+            combine(preferences.currentUserId, _currentTodayDate) { userId, date ->
+                userId to date
+            }.flatMapLatest { (userId, date) ->
+                if (userId > 0) activityDao.getHistoryActivities(date, userId)
+                else flowOf(emptyList())
+            }.collect { _historyActivitiesState.value = it }
+        }
+
+        repoScope.launch {
+            preferences.currentUserId.flatMapLatest { userId ->
+                if (userId > 0) dailyRecordDao.getAllRecords(userId)
+                else flowOf(emptyList())
+            }.collect { _dailyRecordsState.value = it }
+        }
+
+        repoScope.launch {
+            preferences.currentUserId.flatMapLatest { userId ->
+                if (userId > 0) notificationDao.getUnreadCount(userId)
+                else flowOf(0)
+            }.collect { _unreadNotificationCountState.value = it }
+        }
+
+        repoScope.launch {
+            distractionAppDao.getAllApps().collect { _distractionAppsState.value = it }
+        }
+    }
+
+    suspend fun awaitInitialHydration() {
+        initialHydrationDeferred.await()
+    }
+
+    fun refreshTodayDate(date: String = getTodayDateString()) {
+        if (_currentTodayDate.value != date) {
+            _currentTodayDate.value = date
         }
     }
 
@@ -125,7 +228,7 @@ class HankyRepository(
             return Result.failure(IllegalStateException("Username '@$cleanUsername' is already taken"))
         }
 
-        val passwordHash = SecurityUtils.hashPassword(password)
+        val passwordHash = withContext(Dispatchers.Default) { SecurityUtils.hashPassword(password) }
         val newUser = UserEntity(
             email = cleanEmail,
             username = cleanUsername,
@@ -141,6 +244,8 @@ class HankyRepository(
         val createdUser = newUser.copy(id = userId)
         cachedUser = createdUser
         _activeUserFlow.value = createdUser
+        lastRolloverCheckedDate = null
+        lastRolloverCheckedUserId = -1L
         preferences.setLoggedInUser(userId)
         preferences.updateProfile(cleanUsername, createdUser.bio)
         preferences.updateStreak(0)
@@ -160,13 +265,17 @@ class HankyRepository(
         val user = userDao.getUserByIdentifier(identifier)
             ?: return Result.failure(IllegalArgumentException("No account found matching '$identifier'"))
 
-        val isPasswordCorrect = SecurityUtils.verifyPassword(password, user.passwordHash)
+        val isPasswordCorrect = withContext(Dispatchers.Default) {
+            SecurityUtils.verifyPassword(password, user.passwordHash)
+        }
         if (!isPasswordCorrect) {
             return Result.failure(IllegalArgumentException("Incorrect password. Access denied."))
         }
 
         cachedUser = user
         _activeUserFlow.value = user
+        lastRolloverCheckedDate = null
+        lastRolloverCheckedUserId = -1L
         preferences.setLoggedInUser(user.id)
         preferences.updateProfile(user.username, user.bio)
         preferences.updateStreak(user.currentStreak)
@@ -257,6 +366,8 @@ class HankyRepository(
     suspend fun logout() {
         cachedUser = null
         _activeUserFlow.value = null
+        lastRolloverCheckedDate = null
+        lastRolloverCheckedUserId = -1L
         preferences.clearSession()
         preferences.updateStreak(0)
         val app = HankyApplication.instance
@@ -289,10 +400,10 @@ class HankyRepository(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun getTodayActivities(): Flow<List<ActivityEntity>> {
+    fun getTodayActivities(date: String = getTodayDateString()): Flow<List<ActivityEntity>> {
         return preferences.currentUserId.flatMapLatest { userId ->
             if (userId > 0) {
-                activityDao.getActivitiesForDate(getTodayDateString(), userId)
+                activityDao.getActivitiesForDate(date, userId)
             } else {
                 flowOf(emptyList())
             }
@@ -352,10 +463,49 @@ class HankyRepository(
         activityDao.addPenalty(activityId, penaltySeconds)
     }
 
-    suspend fun markCompleted(activityId: Long) {
-        activityDao.markCompleted(activityId)
+    suspend fun markCompleted(activityId: Long): Boolean {
+        val activity = activityDao.getActivityByIdSync(activityId) ?: return false
+        val today = getTodayDateString()
+        if (activity.date != today || activity.status == ActivityEntity.STATUS_INCOMPLETE) {
+            if (activity.date < today && !activity.isCompleted) {
+                finalizePastDaysIfNeeded()
+            }
+            return false
+        }
+        if (activity.isCompleted) return true
+
+        val updated = activityDao.markCompleted(activityId, today, System.currentTimeMillis())
+        if (updated <= 0) return false
+
         com.theadditya.hanky.service.InactivityReminderManager.recordActivity(HankyApplication.instance)
         com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(HankyApplication.instance)
+
+        val elapsedMins = activity.elapsedSeconds / 60L
+        com.theadditya.hanky.service.NotificationDispatcher.recordTaskCompleted(
+            title = activity.title,
+            elapsedMinutes = elapsedMins,
+            activityId = activity.id
+        )
+        checkAndNotifyGoal80IfCrossed()
+        return true
+    }
+
+    suspend fun checkAndNotifyGoal80IfCrossed() {
+        val today = getTodayDateString()
+        val tasks = getActivitiesForDateSync(today)
+        if (tasks.isEmpty()) return
+        val totalTarget = tasks.sumOf { it.totalRequiredSeconds }
+        val totalElapsed = tasks.sumOf { it.elapsedSeconds }
+        if (totalTarget <= 0L) return
+        val pct = ((totalElapsed.toDouble() / totalTarget.toDouble()) * 100.0).toInt()
+        if (pct >= 80) {
+            val streak = preferences.currentStreak.first()
+            com.theadditya.hanky.service.NotificationDispatcher.postGoal80Reached(
+                context = HankyApplication.instance,
+                completedPct = pct.coerceAtMost(100),
+                streakDays = streak
+            )
+        }
     }
 
     suspend fun recordInfraction(
@@ -385,6 +535,74 @@ class HankyRepository(
             } else {
                 flowOf(emptyList())
             }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getAllHistoryActivities(todayDate: String = getTodayDateString()): Flow<List<ActivityEntity>> {
+        return preferences.currentUserId.flatMapLatest { userId ->
+            if (userId > 0) {
+                activityDao.getHistoryActivities(todayDate, userId)
+            } else {
+                flowOf(emptyList())
+            }
+        }
+    }
+
+    suspend fun saveNotification(
+        category: String,
+        title: String,
+        body: String,
+        relatedActivityId: Long? = null
+    ) {
+        val userId = preferences.currentUserId.first()
+        if (userId <= 0L) return
+        notificationDao.insert(
+            NotificationEntity(
+                userId = userId,
+                category = category,
+                title = title,
+                body = body,
+                relatedActivityId = relatedActivityId,
+                createdAt = System.currentTimeMillis(),
+                isRead = false
+            )
+        )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getAllNotifications(): Flow<List<NotificationEntity>> {
+        return preferences.currentUserId.flatMapLatest { userId ->
+            if (userId > 0) {
+                notificationDao.getAllForUser(userId)
+            } else {
+                flowOf(emptyList())
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getUnreadNotificationCount(): Flow<Int> {
+        return preferences.currentUserId.flatMapLatest { userId ->
+            if (userId > 0) {
+                notificationDao.getUnreadCount(userId)
+            } else {
+                flowOf(0)
+            }
+        }
+    }
+
+    suspend fun markAllNotificationsRead() {
+        val userId = preferences.currentUserId.first()
+        if (userId > 0L) {
+            notificationDao.markAllRead(userId)
+        }
+    }
+
+    suspend fun clearAllNotifications() {
+        val userId = preferences.currentUserId.first()
+        if (userId > 0L) {
+            notificationDao.clearAll(userId)
         }
     }
 
@@ -429,6 +647,14 @@ class HankyRepository(
     suspend fun getBlockedPackageNames(): List<String> =
         distractionAppDao.getBlockedPackageNames()
 
+    fun getBlockedPackageNamesFlow(): Flow<Set<String>> =
+        distractionAppDao.getBlockedPackageNamesFlow()
+            .map { it.toSet() }
+            .distinctUntilChanged()
+
+    suspend fun getAppCount(): Int =
+        distractionAppDao.getAppCount()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getAllInfractions(): Flow<List<InfractionEntity>> {
         return preferences.currentUserId.flatMapLatest { userId ->
@@ -441,7 +667,9 @@ class HankyRepository(
     }
 
     suspend fun evaluateStreakForDay(date: String): Boolean {
-        val userId = preferences.currentUserId.first().coerceAtLeast(1L)
+        val userId = preferences.currentUserId.first()
+        if (userId <= 0L) return false
+        val existingRecord = dailyRecordDao.getRecordForDate(date, userId)
         val activities = activityDao.getActivitiesForDateSync(date, userId)
         if (activities.isEmpty()) {
             dailyRecordDao.insertOrUpdate(
@@ -454,7 +682,9 @@ class HankyRepository(
                     activityCount = 0
                 )
             )
-            updateStreak(0)
+            if (existingRecord == null) {
+                updateStreak(0)
+            }
             return false
         }
 
@@ -474,14 +704,94 @@ class HankyRepository(
             )
         )
 
-        val currentStreak = preferences.currentStreak.first()
-        if (isMaintained) {
-            updateStreak(currentStreak + 1)
-        } else {
-            updateStreak(0)
+        if (existingRecord == null) {
+            val currentStreak = preferences.currentStreak.first()
+            if (isMaintained) {
+                updateStreak(currentStreak + 1)
+            } else {
+                updateStreak(0)
+            }
         }
 
         return isMaintained
+    }
+
+    /**
+     * Atomically closes all unfinished tasks from dates prior to today as INCOMPLETE,
+     * evaluates any unrecorded past days, cancels stale yesterday notifications,
+     * and returns a summary for the most recent rolled-over date if tasks were finalized.
+     */
+    suspend fun finalizePastDaysIfNeeded(force: Boolean = false): RolloverResult? = withContext(Dispatchers.IO) {
+        val userId = preferences.currentUserId.first()
+        if (userId <= 0L) return@withContext null
+
+        val fastToday = getTodayDateString()
+        if (!force && lastRolloverCheckedDate == fastToday && lastRolloverCheckedUserId == userId) {
+            return@withContext null
+        }
+
+        rolloverMutex.withLock {
+            val today = getTodayDateString()
+            if (!force && lastRolloverCheckedDate == today && lastRolloverCheckedUserId == userId) {
+                return@withLock null
+            }
+
+            val unclosed = activityDao.getUnclosedPastActivities(today, userId)
+            val pastDates = activityDao.getPastActivityDates(today, userId)
+            val now = System.currentTimeMillis()
+
+            val closedCount = if (unclosed.isNotEmpty()) {
+                activityDao.markIncompleteForPastDates(today, userId, now)
+            } else 0
+
+            for (pastDate in pastDates) {
+                if (dailyRecordDao.getRecordForDate(pastDate, userId) == null) {
+                    evaluateStreakForDay(pastDate)
+                }
+            }
+
+            // Also check yesterday in case user had 0 tasks yesterday (after account creation)
+            val yesterday = LocalDate.now().minusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE)
+            val user = getActiveUserSync()
+            val createdDate = user?.let {
+                Instant.ofEpochMilli(it.createdAt).atZone(ZoneId.systemDefault()).toLocalDate()
+            }
+            val yesterdayDate = LocalDate.now().minusDays(1)
+            if (createdDate != null && !yesterdayDate.isBefore(createdDate) &&
+                dailyRecordDao.getRecordForDate(yesterday, userId) == null
+            ) {
+                evaluateStreakForDay(yesterday)
+            }
+
+            lastRolloverCheckedDate = today
+            lastRolloverCheckedUserId = userId
+
+            if (closedCount > 0) {
+                com.theadditya.hanky.service.InactivityReceiver.stopActiveRingtone(HankyApplication.instance)
+                com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(HankyApplication.instance)
+
+                val summaryDate = unclosed.maxOf { it.date }
+                val summaryTasks = activityDao.getActivitiesForDateSync(summaryDate, userId)
+                val totalTarget = summaryTasks.sumOf { it.totalRequiredSeconds }
+                val totalElapsed = summaryTasks.sumOf { it.elapsedSeconds }
+                val pct = if (totalTarget > 0L) {
+                    ((totalElapsed.toDouble() / totalTarget.toDouble()) * 100.0).toInt().coerceIn(0, 100)
+                } else 0
+                val maintained = pct >= 80
+                val incompleteForDate = unclosed.count { it.date == summaryDate }
+                val streak = preferences.currentStreak.first()
+
+                return@withLock RolloverResult(
+                    finalizedDate = summaryDate,
+                    incompleteCount = incompleteForDate,
+                    completionPct = pct,
+                    isStreakMaintained = maintained,
+                    newStreak = streak
+                )
+            }
+
+            null
+        }
     }
 
     suspend fun updateStreak(newStreak: Int) {
