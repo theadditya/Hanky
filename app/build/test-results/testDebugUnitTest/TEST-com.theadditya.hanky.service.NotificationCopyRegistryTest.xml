@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.theadditya.hanky.service.NotificationCopyRegistryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:31:05.680Z" hostname="Wings" time="0.091">
+<testsuite name="com.theadditya.hanky.service.NotificationCopyRegistryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-29T06:28:16.925Z" hostname="Wings" time="0.102">
   <properties/>
-  <testcase name="dynamicShuffleDiversifiesAcrossStylesWithoutConsecutiveRepeats" classname="com.theadditya.hanky.service.NotificationCopyRegistryTest" time="0.031"/>
+  <testcase name="dynamicShuffleDiversifiesAcrossStylesWithoutConsecutiveRepeats" classname="com.theadditya.hanky.service.NotificationCopyRegistryTest" time="0.034"/>
   <testcase name="nextNonRepeatingIndexAvoidsConsecutiveRepeat" classname="com.theadditya.hanky.service.NotificationCopyRegistryTest" time="0.0"/>
-  <testcase name="allPersonasProduceNonEmptyCopyWithContextAcrossAllCategories" classname="com.theadditya.hanky.service.NotificationCopyRegistryTest" time="0.059"/>
+  <testcase name="allPersonasProduceNonEmptyCopyWithContextAcrossAllCategories" classname="com.theadditya.hanky.service.NotificationCopyRegistryTest" time="0.067"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

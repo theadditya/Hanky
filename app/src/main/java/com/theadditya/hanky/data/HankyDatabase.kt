@@ -7,12 +7,14 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.theadditya.hanky.data.dao.ActivityDao
+import com.theadditya.hanky.data.dao.BadgeDao
 import com.theadditya.hanky.data.dao.DailyRecordDao
 import com.theadditya.hanky.data.dao.DistractionAppDao
 import com.theadditya.hanky.data.dao.InfractionDao
 import com.theadditya.hanky.data.dao.NotificationDao
 import com.theadditya.hanky.data.dao.UserDao
 import com.theadditya.hanky.data.model.ActivityEntity
+import com.theadditya.hanky.data.model.BadgeEntity
 import com.theadditya.hanky.data.model.DailyRecordEntity
 import com.theadditya.hanky.data.model.DistractionAppEntity
 import com.theadditya.hanky.data.model.InfractionEntity
@@ -26,9 +28,10 @@ import com.theadditya.hanky.data.model.UserEntity
         DistractionAppEntity::class,
         InfractionEntity::class,
         UserEntity::class,
-        NotificationEntity::class
+        NotificationEntity::class,
+        BadgeEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class HankyDatabase : RoomDatabase() {
@@ -38,6 +41,7 @@ abstract class HankyDatabase : RoomDatabase() {
     abstract fun infractionDao(): InfractionDao
     abstract fun userDao(): UserDao
     abstract fun notificationDao(): NotificationDao
+    abstract fun badgeDao(): BadgeDao
 
     companion object {
         @Volatile
@@ -107,6 +111,24 @@ abstract class HankyDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `user_badges` (
+                        `userId` INTEGER NOT NULL,
+                        `badgeId` TEXT NOT NULL,
+                        `unlockedAt` INTEGER NOT NULL,
+                        `snapshotText` TEXT NOT NULL,
+                        `isSeen` INTEGER NOT NULL DEFAULT 0,
+                        `isNotified` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`userId`, `badgeId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getDatabase(context: Context): HankyDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -114,7 +136,7 @@ abstract class HankyDatabase : RoomDatabase() {
                     HankyDatabase::class.java,
                     "hanky_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

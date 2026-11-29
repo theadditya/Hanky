@@ -16,14 +16,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.theadditya.hanky.ui.components.HankyModalBottomSheet
 import com.theadditya.hanky.ui.components.HankyPillChip
 import com.theadditya.hanky.ui.components.HankySheetHeader
 import com.theadditya.hanky.ui.components.hankyInteractive
 import com.theadditya.hanky.ui.components.hankyTextFieldColors
+import com.theadditya.hanky.ui.components.resolve3DShadowColor
 import com.theadditya.hanky.ui.theme.*
 
 /**
@@ -53,7 +56,7 @@ fun AddTaskDialog(
     val durationPresets = remember { listOf(15, 25, 45, 60, 90, 120) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -211,17 +214,26 @@ fun AddTaskDialog(
                         )
                         tiers.forEach { (mins, name, tint) ->
                             val isSelected = penaltyMinutes == mins
+                            val tileShape = RoundedCornerShape(12.dp)
+                            val tileShadow = if (isSelected) tint.copy(alpha = 0.35f) else resolve3DShadowColor(LocalHankyColors.current)
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .shadow(
+                                        elevation = if (isSelected) 4.dp else 2.dp,
+                                        shape = tileShape,
+                                        clip = false,
+                                        ambientColor = tileShadow,
+                                        spotColor = tileShadow
+                                    )
                                     .hankyInteractive(cornerRadius = 12.dp, pressScale = 0.96f) {
                                         penaltyMinutes = mins
                                     }
-                                    .background(if (isSelected) tint.copy(alpha = 0.14f) else NeoInset)
+                                    .background(if (isSelected) tint.copy(alpha = 0.14f) else SurfaceDark)
                                     .border(
                                         width = 1.dp,
-                                        color = if (isSelected) tint else NeoBorder,
-                                        shape = RoundedCornerShape(12.dp)
+                                        color = if (isSelected) tint.copy(alpha = 0.65f) else DividerColor.copy(alpha = 0.7f),
+                                        shape = tileShape
                                     )
                                     .padding(vertical = 10.dp, horizontal = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
@@ -294,14 +306,23 @@ private fun NetworkModeOptionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tileShape = RoundedCornerShape(14.dp)
+    val tileShadow = if (selected) accent.copy(alpha = 0.35f) else resolve3DShadowColor(LocalHankyColors.current)
     Column(
         modifier = modifier
+            .shadow(
+                elevation = if (selected) 4.dp else 2.dp,
+                shape = tileShape,
+                clip = false,
+                ambientColor = tileShadow,
+                spotColor = tileShadow
+            )
             .hankyInteractive(cornerRadius = 14.dp, pressScale = 0.97f, onClick = onClick)
-            .background(if (selected) accent.copy(alpha = 0.12f) else NeoInset)
+            .background(if (selected) accent.copy(alpha = 0.12f) else SurfaceDark)
             .border(
                 width = 1.dp,
-                color = if (selected) accent else NeoBorder,
-                shape = RoundedCornerShape(14.dp)
+                color = if (selected) accent.copy(alpha = 0.65f) else DividerColor.copy(alpha = 0.7f),
+                shape = tileShape
             )
             .padding(12.dp)
     ) {
@@ -309,7 +330,7 @@ private fun NetworkModeOptionCard(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (selected) accent else TextSecondary,
+                tint = if (selected) HankyIconTint else HankyIconTint.copy(alpha = 0.65f),
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))

@@ -13,19 +13,35 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
-            intent.action == "android.intent.action.QUICKBOOT_POWERON"
+            intent.action == "android.intent.action.QUICKBOOT_POWERON" ||
+            intent.action == Intent.ACTION_TIMEZONE_CHANGED ||
+            intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             // 1. Reschedule daytime inactivity & 2x/day planning reminders
             InactivityReminderManager.scheduleInactivityAlarm(context)
             DailyPlanningReminderManager.scheduleNextPlanningReminder(context)
 
-            // 2. Reschedule morning wake-up alarm & midnight rollover checks
+            // 2. Reschedule morning wake-up alarm, restore active snooze, & midnight rollover checks
             BedtimeAlarmManager.scheduleWakeAlarm(context)
+            BedtimeAlarmManager.restorePendingSnoozeIfNeeded(context)
             MidnightRolloverReceiver.scheduleAll(context)
 
-            // 3. Reschedule midnight streak evaluation
+            // 3. Reschedule midnight streak evaluation & periodic badge target check
             scheduleMidnightStreakWorker(context)
+            scheduleBadgeTargetWorker(context)
         }
+    }
+
+    private fun scheduleBadgeTargetWorker(context: Context) {
+        val workRequest = PeriodicWorkRequestBuilder<BadgeTargetWorker>(
+            24, TimeUnit.HOURS
+        ).build()
+
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            "PeriodicBadgeTargetCheck",
+            ExistingPeriodicWorkPolicy.KEEP,
+            workRequest
+        )
     }
 
     private fun scheduleMidnightStreakWorker(context: Context) {

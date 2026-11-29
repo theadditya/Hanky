@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.ui.components.HankyEaseOut
-import com.theadditya.hanky.ui.components.HankyThemedLogo
+import com.theadditya.hanky.ui.components.HankyThemeImageLogo
 import com.theadditya.hanky.ui.components.hankyAmbientBackground
 import com.theadditya.hanky.ui.theme.LocalHankyColors
 import com.theadditya.hanky.ui.theme.TextPrimary
@@ -99,11 +99,9 @@ fun SplashScreen(
                 },
             contentAlignment = Alignment.Center
         ) {
-            HankyThemedLogo(
+            HankyThemeImageLogo(
                 contentDescription = "Hanky Logo",
-                showShadow = true,
-                useGradient = true,
-                modifier = Modifier.size(108.dp)
+                modifier = Modifier.size(112.dp)
             )
         }
 

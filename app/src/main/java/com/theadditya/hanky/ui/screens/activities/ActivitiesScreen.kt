@@ -25,8 +25,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -47,14 +51,16 @@ import com.theadditya.hanky.data.model.NotificationEntity
 import com.theadditya.hanky.data.repository.HankyRepository
 import com.theadditya.hanky.service.NotificationCategory
 import com.theadditya.hanky.ui.components.HalfCircularGoalGauge
+import com.theadditya.hanky.ui.components.HankyButton
 import com.theadditya.hanky.ui.components.HankyCard
 import com.theadditya.hanky.ui.components.HankyEaseOut
-import com.theadditya.hanky.ui.components.HankyNeoButton
+import com.theadditya.hanky.ui.components.HankyModalBottomSheet
 import com.theadditya.hanky.ui.components.HankySheetHeader
+import com.theadditya.hanky.ui.components.build3DBevelBorderBrush
+import com.theadditya.hanky.ui.components.card3DSurfaceLighting
 import com.theadditya.hanky.ui.components.hankyAmbientBackground
 import com.theadditya.hanky.ui.components.hankyInteractive
-import com.theadditya.hanky.ui.components.neoBrutalInteractive
-import com.theadditya.hanky.ui.components.neoBrutalShadow
+import com.theadditya.hanky.ui.components.resolve3DShadowColor
 import com.theadditya.hanky.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -191,43 +197,47 @@ fun TasksScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
-            Box(
+            val fabColors = LocalHankyColors.current
+            val fabShape = RoundedCornerShape(16.dp)
+            val fabShadow = fabColors.primary.copy(alpha = if (fabColors.isDark) 0.55f else 0.42f)
+            Row(
                 modifier = Modifier
                     .padding(bottom = navBottomInset + 86.dp, end = 4.dp)
-                    .neoBrutalShadow(
-                        shadowColor = NeoShadow,
-                        offsetX = NeoBrutalTokens.ShadowOffset,
-                        offsetY = NeoBrutalTokens.ShadowOffset,
-                        cornerRadius = 16.dp
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = fabShape,
+                        clip = false,
+                        ambientColor = fabShadow,
+                        spotColor = fabShadow
                     )
+                    .hankyInteractive(
+                        cornerRadius = 16.dp,
+                        pressScale = 0.96f,
+                        onClick = { showAddDialog = true }
+                    )
+                    .background(AccentOrange)
+                    .card3DSurfaceLighting(isDark = fabColors.isDark)
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = 0.28f),
+                        shape = fabShape
+                    )
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .neoBrutalInteractive(
-                            shadowColor = NeoShadow,
-                            cornerRadius = 16.dp,
-                            restingOffset = NeoBrutalTokens.ShadowOffset,
-                            onClick = { showAddDialog = true }
-                        )
-                        .background(AccentOrange)
-                        .border(NeoBrutalTokens.BorderWidth, NeoBorder, RoundedCornerShape(16.dp))
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "New Task",
-                        tint = OnNeoPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "New Task",
-                        color = OnNeoPrimary,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.5.sp
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "New Task",
+                    tint = OnNeoPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "New Task",
+                    color = OnNeoPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.5.sp
+                )
             }
         }
     ) { innerPadding ->
@@ -302,9 +312,25 @@ fun TasksScreen(
                         cornerRadius = 18.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        val emptyColors = LocalHankyColors.current
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .drawBehind {
+                                    val c = Offset(size.width / 2f, 58.dp.toPx())
+                                    drawCircle(
+                                        color = emptyColors.primary.copy(alpha = if (emptyColors.isDark) 0.12f else 0.08f),
+                                        radius = 44.dp.toPx(),
+                                        center = c,
+                                        style = Stroke(width = 1.dp.toPx())
+                                    )
+                                    drawCircle(
+                                        color = emptyColors.secondary.copy(alpha = if (emptyColors.isDark) 0.08f else 0.05f),
+                                        radius = 66.dp.toPx(),
+                                        center = c,
+                                        style = Stroke(width = 0.85.dp.toPx())
+                                    )
+                                }
                                 .padding(horizontal = 24.dp, vertical = 32.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -338,7 +364,7 @@ fun TasksScreen(
                                 lineHeight = 18.sp
                             )
                             Spacer(modifier = Modifier.height(18.dp))
-                            HankyNeoButton(
+                            HankyButton(
                                 onClick = { showAddDialog = true },
                                 containerColor = AccentOrange,
                                 contentColor = OnNeoPrimary,
@@ -410,52 +436,56 @@ private fun NotificationBellButton(
     unreadCount: Int,
     onClick: () -> Unit
 ) {
-    val badgeShadow = if (unreadCount > 0) AccentOrange else NeoShadow
-    Box(
+    val colors = LocalHankyColors.current
+    val pillShape = RoundedCornerShape(12.dp)
+    val badgeShadow = if (unreadCount > 0) AccentOrange.copy(alpha = 0.35f) else resolve3DShadowColor(colors)
+    val rimBrush = remember(colors, unreadCount) {
+        build3DBevelBorderBrush(
+            colors,
+            customBorderColor = if (unreadCount > 0) colors.primary.copy(alpha = 0.45f) else null
+        )
+    }
+
+    Row(
         modifier = Modifier
-            .padding(end = 2.5.dp, bottom = 2.5.dp)
-            .neoBrutalShadow(
-                shadowColor = badgeShadow,
-                offsetX = 2.5.dp,
-                offsetY = 2.5.dp,
-                cornerRadius = 11.dp
+            .shadow(
+                elevation = 4.dp,
+                shape = pillShape,
+                clip = false,
+                ambientColor = badgeShadow,
+                spotColor = badgeShadow
             )
+            .hankyInteractive(
+                cornerRadius = 12.dp,
+                pressScale = 0.94f,
+                onClick = onClick
+            )
+            .background(SurfaceDark)
+            .border(androidx.compose.foundation.BorderStroke(Card3DTokens.BorderWidth, rimBrush), pillShape)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .neoBrutalInteractive(
-                    shadowColor = badgeShadow,
-                    cornerRadius = 11.dp,
-                    restingOffset = 2.5.dp,
-                    onClick = onClick
+        Icon(
+            imageVector = if (unreadCount > 0) Icons.Default.Notifications else Icons.Default.NotificationsNone,
+            contentDescription = "Notifications",
+            tint = HankyIconTint,
+            modifier = Modifier.size(18.dp)
+        )
+        if (unreadCount > 0) {
+            Spacer(modifier = Modifier.width(5.dp))
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(AccentOrange)
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (unreadCount > 99) "99+" else "$unreadCount",
+                    color = OnNeoPrimary,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
                 )
-                .background(SurfaceDark)
-                .border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(11.dp))
-                .padding(horizontal = 10.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = if (unreadCount > 0) Icons.Default.Notifications else Icons.Default.NotificationsNone,
-                contentDescription = "Notifications",
-                tint = if (unreadCount > 0) AccentOrange else TextPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-            if (unreadCount > 0) {
-                Spacer(modifier = Modifier.width(5.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(AccentOrange)
-                        .padding(horizontal = 5.dp, vertical = 1.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (unreadCount > 99) "99+" else "$unreadCount",
-                        color = OnNeoPrimary,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
             }
         }
     }
@@ -472,7 +502,7 @@ private fun SavedNotificationsSheet(
     val timeFormatter = remember { DateTimeFormatter.ofPattern("MMM d, h:mm a") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -515,7 +545,7 @@ private fun SavedNotificationsSheet(
                         Icon(
                             Icons.Default.NotificationsNone,
                             contentDescription = null,
-                            tint = TextMuted,
+                            tint = HankyIconTint.copy(alpha = 0.65f),
                             modifier = Modifier.size(38.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -616,30 +646,37 @@ private fun StreakPillBadge(currentStreak: Int) {
         previousStreak = currentStreak
     }
 
-    val badgeShadow = if (currentStreak > 0) AccentOrange else NeoShadow
+    val colors = LocalHankyColors.current
+    val pillShape = RoundedCornerShape(12.dp)
+    val badgeShadow = if (currentStreak > 0) AccentOrange.copy(alpha = 0.35f) else resolve3DShadowColor(colors)
+    val rimBrush = remember(colors, currentStreak) {
+        build3DBevelBorderBrush(
+            colors,
+            customBorderColor = if (currentStreak > 0) colors.primary.copy(alpha = 0.50f) else null
+        )
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(end = 2.5.dp, bottom = 2.5.dp)
-            .neoBrutalShadow(
-                shadowColor = badgeShadow,
-                offsetX = 2.5.dp,
-                offsetY = 2.5.dp,
-                cornerRadius = 11.dp
+            .shadow(
+                elevation = 4.dp,
+                shape = pillShape,
+                clip = false,
+                ambientColor = badgeShadow,
+                spotColor = badgeShadow
             )
-            .clip(RoundedCornerShape(11.dp))
+            .clip(pillShape)
             .background(SurfaceDark)
             .border(
-                NeoBrutalTokens.SubtleBorderWidth,
-                if (currentStreak > 0) AccentOrange else NeoBorder,
-                RoundedCornerShape(11.dp)
+                androidx.compose.foundation.BorderStroke(Card3DTokens.BorderWidth, rimBrush),
+                pillShape
             )
             .padding(horizontal = 10.dp, vertical = 7.dp)
     ) {
         Icon(
             imageVector = Icons.Default.LocalFireDepartment,
             contentDescription = "Streak",
-            tint = if (currentStreak > 0) AccentOrange else TextMuted,
+            tint = if (currentStreak > 0) HankyIconTint else HankyIconTint.copy(alpha = 0.45f),
             modifier = Modifier
                 .size(17.dp)
                 .graphicsLayer {
@@ -670,51 +707,91 @@ fun TaskItemCard(
     val penaltyMin = task.penaltySeconds / 60
     val remainingMin = task.remainingSeconds / 60
 
+    val isCompleted = task.isCompleted
+    val isInProgress = !isCompleted && task.elapsedSeconds > 0L
+    val cardColors = LocalHankyColors.current
+    val completedCardSurface = remember(isCompleted, cardColors) {
+        if (isCompleted) cardColors.cardSelected else cardColors.surface
+    }
+
     HankyCard(
         modifier = modifier.fillMaxWidth(),
-        containerColor = SurfaceDark,
-        cornerRadius = 16.dp,
+        containerColor = completedCardSurface,
+        elevation = if (isCompleted) 3.dp else Card3DTokens.CardElevation,
+        cornerRadius = if (isCompleted) 14.dp else 16.dp,
         onClick = onClick
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+        ) {
+            if (isCompleted || isInProgress) {
+                Box(
+                    modifier = Modifier
+                        .padding(
+                            start = 8.dp,
+                            top = if (isCompleted) 10.dp else 14.dp,
+                            bottom = if (isCompleted) 10.dp else 14.dp
+                        )
+                        .width(if (isCompleted) 2.5.dp else 3.5.dp)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(2.dp))
+                        .then(
+                            if (isCompleted) Modifier.background(cardColors.successTone)
+                            else Modifier.background(cardColors.brandGradient)
+                        )
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(
+                        start = if (isCompleted || isInProgress) 11.dp else 16.dp,
+                        end = if (isCompleted) 14.dp else 16.dp,
+                        top = if (isCompleted) 11.dp else 16.dp,
+                        bottom = if (isCompleted) 11.dp else 16.dp
+                    )
+            ) {
             // Title + Status
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = if (isCompleted) Alignment.CenterVertically else Alignment.Top,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = task.title,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    color = TextPrimary,
-                    maxLines = 2,
+                    fontWeight = if (isCompleted) FontWeight.Medium else FontWeight.SemiBold,
+                    fontSize = if (isCompleted) 14.5.sp else 16.sp,
+                    color = if (isCompleted) TextPrimary.copy(alpha = 0.78f) else TextPrimary,
+                    maxLines = if (isCompleted) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 12.dp)
+                        .padding(end = 10.dp)
                 )
 
-                if (task.isCompleted) {
+                if (isCompleted) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(AccentGreen.copy(alpha = 0.14f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(AccentGreen.copy(alpha = 0.16f))
+                            .border(0.75.dp, AccentGreen.copy(alpha = 0.45f), RoundedCornerShape(9.dp))
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
                     ) {
                         Icon(
                             Icons.Default.CheckCircle,
                             contentDescription = "Completed",
                             tint = AccentGreen,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.5.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "Done",
                             color = AccentGreen,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 } else {
@@ -728,69 +805,85 @@ fun TaskItemCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(if (isCompleted) 4.dp else 6.dp))
 
             // Quiet single-line metadata
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = task.category,
-                    color = TextSecondary,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Text("·", color = TextMuted, fontSize = 12.5.sp)
-                Icon(
-                    imageVector = if (task.requiresOffline) Icons.Default.WifiOff else Icons.Default.Wifi,
-                    contentDescription = null,
-                    tint = if (task.requiresOffline) AccentOrange else AccentBlue,
-                    modifier = Modifier.size(13.dp)
-                )
-                Text(
-                    text = if (task.requiresOffline) "Strict Offline" else "Online",
-                    color = TextSecondary,
-                    fontSize = 12.5.sp
-                )
-                if (penaltyMin > 0) {
-                    Text("·", color = TextMuted, fontSize = 12.5.sp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Text(
-                        text = "+${penaltyMin}m penalty",
-                        color = AccentRed,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.5.sp
+                        text = task.category,
+                        color = TextSecondary,
+                        fontSize = if (isCompleted) 11.5.sp else 12.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text("·", color = TextMuted, fontSize = if (isCompleted) 11.5.sp else 12.5.sp)
+                    Icon(
+                        imageVector = if (task.requiresOffline) Icons.Default.WifiOff else Icons.Default.Wifi,
+                        contentDescription = null,
+                        tint = HankyIconTint,
+                        modifier = Modifier.size(12.5.dp)
+                    )
+                    Text(
+                        text = if (task.requiresOffline) "Strict Offline" else "Online",
+                        color = TextSecondary,
+                        fontSize = if (isCompleted) 11.5.sp else 12.5.sp
+                    )
+                    if (penaltyMin > 0) {
+                        Text("·", color = TextMuted, fontSize = if (isCompleted) 11.5.sp else 12.5.sp)
+                        Text(
+                            text = "+${penaltyMin}m penalty",
+                            color = AccentRed,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = if (isCompleted) 11.5.sp else 12.5.sp
+                        )
+                    }
+                }
+
+                if (isCompleted) {
+                    Text(
+                        text = "${elapsedMin}m done",
+                        color = AccentGreen,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        style = TextStyle(fontFeatureSettings = "tnum")
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            if (!isCompleted) {
+                Spacer(modifier = Modifier.height(12.dp))
 
-            LinearProgressIndicator(
-                progress = { task.progressFraction },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = if (task.isCompleted) AccentGreen else AccentOrange,
-                trackColor = NeoInset
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "$elapsedMin / $targetMin min",
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    style = TextStyle(fontFeatureSettings = "tnum")
+                LinearProgressIndicator(
+                    progress = { task.progressFraction },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = AccentOrange,
+                    trackColor = NeoInset
                 )
 
-                if (!task.isCompleted) {
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "$elapsedMin / $targetMin min",
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        style = TextStyle(fontFeatureSettings = "tnum")
+                    )
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = if (elapsedMin > 0L) "Resume" else "Focus",
@@ -807,6 +900,7 @@ fun TaskItemCard(
                         )
                     }
                 }
+            }
             }
         }
     }

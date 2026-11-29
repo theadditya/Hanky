@@ -13,6 +13,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 import com.theadditya.hanky.data.dao.ActivityDao;
 import com.theadditya.hanky.data.dao.ActivityDao_Impl;
+import com.theadditya.hanky.data.dao.BadgeDao;
+import com.theadditya.hanky.data.dao.BadgeDao_Impl;
 import com.theadditya.hanky.data.dao.DailyRecordDao;
 import com.theadditya.hanky.data.dao.DailyRecordDao_Impl;
 import com.theadditya.hanky.data.dao.DistractionAppDao;
@@ -51,10 +53,12 @@ public final class HankyDatabase_Impl extends HankyDatabase {
 
   private volatile NotificationDao _notificationDao;
 
+  private volatile BadgeDao _badgeDao;
+
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(6) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(7) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `activities` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `title` TEXT NOT NULL, `targetSeconds` INTEGER NOT NULL, `elapsedSeconds` INTEGER NOT NULL, `penaltySeconds` INTEGER NOT NULL, `isCompleted` INTEGER NOT NULL, `date` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `requiresOffline` INTEGER NOT NULL, `category` TEXT NOT NULL, `penaltyMinutesPerInfraction` INTEGER NOT NULL, `status` TEXT NOT NULL, `closedAt` INTEGER)");
@@ -69,8 +73,9 @@ public final class HankyDatabase_Impl extends HankyDatabase {
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_username` ON `users` (`username`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `notifications` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `category` TEXT NOT NULL, `title` TEXT NOT NULL, `body` TEXT NOT NULL, `relatedActivityId` INTEGER, `createdAt` INTEGER NOT NULL, `isRead` INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_notifications_userId_createdAt` ON `notifications` (`userId`, `createdAt`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `user_badges` (`userId` INTEGER NOT NULL, `badgeId` TEXT NOT NULL, `unlockedAt` INTEGER NOT NULL, `snapshotText` TEXT NOT NULL, `isSeen` INTEGER NOT NULL, `isNotified` INTEGER NOT NULL, PRIMARY KEY(`userId`, `badgeId`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '95a02b4f5d6b249489c1bd468956bc69')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd2626d83413275075a3de727009b3990')");
       }
 
       @Override
@@ -81,6 +86,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
         db.execSQL("DROP TABLE IF EXISTS `infractions`");
         db.execSQL("DROP TABLE IF EXISTS `users`");
         db.execSQL("DROP TABLE IF EXISTS `notifications`");
+        db.execSQL("DROP TABLE IF EXISTS `user_badges`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -242,9 +248,25 @@ public final class HankyDatabase_Impl extends HankyDatabase {
                   + " Expected:\n" + _infoNotifications + "\n"
                   + " Found:\n" + _existingNotifications);
         }
+        final HashMap<String, TableInfo.Column> _columnsUserBadges = new HashMap<String, TableInfo.Column>(6);
+        _columnsUserBadges.put("userId", new TableInfo.Column("userId", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsUserBadges.put("badgeId", new TableInfo.Column("badgeId", "TEXT", true, 2, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsUserBadges.put("unlockedAt", new TableInfo.Column("unlockedAt", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsUserBadges.put("snapshotText", new TableInfo.Column("snapshotText", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsUserBadges.put("isSeen", new TableInfo.Column("isSeen", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsUserBadges.put("isNotified", new TableInfo.Column("isNotified", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysUserBadges = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesUserBadges = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoUserBadges = new TableInfo("user_badges", _columnsUserBadges, _foreignKeysUserBadges, _indicesUserBadges);
+        final TableInfo _existingUserBadges = TableInfo.read(db, "user_badges");
+        if (!_infoUserBadges.equals(_existingUserBadges)) {
+          return new RoomOpenHelper.ValidationResult(false, "user_badges(com.theadditya.hanky.data.model.BadgeEntity).\n"
+                  + " Expected:\n" + _infoUserBadges + "\n"
+                  + " Found:\n" + _existingUserBadges);
+        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "95a02b4f5d6b249489c1bd468956bc69", "9f3f17d404d3ea37289e1a56522f2398");
+    }, "d2626d83413275075a3de727009b3990", "d301f3cf8fcd67bc5da7bd25c92a0b51");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -255,7 +277,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "activities","daily_records","distraction_apps","infractions","users","notifications");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "activities","daily_records","distraction_apps","infractions","users","notifications","user_badges");
   }
 
   @Override
@@ -270,6 +292,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
       _db.execSQL("DELETE FROM `infractions`");
       _db.execSQL("DELETE FROM `users`");
       _db.execSQL("DELETE FROM `notifications`");
+      _db.execSQL("DELETE FROM `user_badges`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();
@@ -290,6 +313,7 @@ public final class HankyDatabase_Impl extends HankyDatabase {
     _typeConvertersMap.put(InfractionDao.class, InfractionDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(UserDao.class, UserDao_Impl.getRequiredConverters());
     _typeConvertersMap.put(NotificationDao.class, NotificationDao_Impl.getRequiredConverters());
+    _typeConvertersMap.put(BadgeDao.class, BadgeDao_Impl.getRequiredConverters());
     return _typeConvertersMap;
   }
 
@@ -388,6 +412,20 @@ public final class HankyDatabase_Impl extends HankyDatabase {
           _notificationDao = new NotificationDao_Impl(this);
         }
         return _notificationDao;
+      }
+    }
+  }
+
+  @Override
+  public BadgeDao badgeDao() {
+    if (_badgeDao != null) {
+      return _badgeDao;
+    } else {
+      synchronized(this) {
+        if(_badgeDao == null) {
+          _badgeDao = new BadgeDao_Impl(this);
+        }
+        return _badgeDao;
       }
     }
   }

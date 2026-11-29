@@ -851,6 +851,166 @@ public final class ActivityDao_Impl implements ActivityDao {
     });
   }
 
+  @Override
+  public Flow<List<ActivityEntity>> getAllActivitiesForUser(final long userId) {
+    final String _sql = "SELECT * FROM activities WHERE userId = ? ORDER BY date ASC, id ASC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, userId);
+    return CoroutinesRoom.createFlow(__db, false, new String[] {"activities"}, new Callable<List<ActivityEntity>>() {
+      @Override
+      @NonNull
+      public List<ActivityEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfUserId = CursorUtil.getColumnIndexOrThrow(_cursor, "userId");
+          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
+          final int _cursorIndexOfTargetSeconds = CursorUtil.getColumnIndexOrThrow(_cursor, "targetSeconds");
+          final int _cursorIndexOfElapsedSeconds = CursorUtil.getColumnIndexOrThrow(_cursor, "elapsedSeconds");
+          final int _cursorIndexOfPenaltySeconds = CursorUtil.getColumnIndexOrThrow(_cursor, "penaltySeconds");
+          final int _cursorIndexOfIsCompleted = CursorUtil.getColumnIndexOrThrow(_cursor, "isCompleted");
+          final int _cursorIndexOfDate = CursorUtil.getColumnIndexOrThrow(_cursor, "date");
+          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
+          final int _cursorIndexOfRequiresOffline = CursorUtil.getColumnIndexOrThrow(_cursor, "requiresOffline");
+          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
+          final int _cursorIndexOfPenaltyMinutesPerInfraction = CursorUtil.getColumnIndexOrThrow(_cursor, "penaltyMinutesPerInfraction");
+          final int _cursorIndexOfStatus = CursorUtil.getColumnIndexOrThrow(_cursor, "status");
+          final int _cursorIndexOfClosedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "closedAt");
+          final List<ActivityEntity> _result = new ArrayList<ActivityEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final ActivityEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpUserId;
+            _tmpUserId = _cursor.getLong(_cursorIndexOfUserId);
+            final String _tmpTitle;
+            _tmpTitle = _cursor.getString(_cursorIndexOfTitle);
+            final long _tmpTargetSeconds;
+            _tmpTargetSeconds = _cursor.getLong(_cursorIndexOfTargetSeconds);
+            final long _tmpElapsedSeconds;
+            _tmpElapsedSeconds = _cursor.getLong(_cursorIndexOfElapsedSeconds);
+            final long _tmpPenaltySeconds;
+            _tmpPenaltySeconds = _cursor.getLong(_cursorIndexOfPenaltySeconds);
+            final boolean _tmpIsCompleted;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfIsCompleted);
+            _tmpIsCompleted = _tmp != 0;
+            final String _tmpDate;
+            _tmpDate = _cursor.getString(_cursorIndexOfDate);
+            final long _tmpCreatedAt;
+            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
+            final boolean _tmpRequiresOffline;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfRequiresOffline);
+            _tmpRequiresOffline = _tmp_1 != 0;
+            final String _tmpCategory;
+            _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
+            final int _tmpPenaltyMinutesPerInfraction;
+            _tmpPenaltyMinutesPerInfraction = _cursor.getInt(_cursorIndexOfPenaltyMinutesPerInfraction);
+            final String _tmpStatus;
+            _tmpStatus = _cursor.getString(_cursorIndexOfStatus);
+            final Long _tmpClosedAt;
+            if (_cursor.isNull(_cursorIndexOfClosedAt)) {
+              _tmpClosedAt = null;
+            } else {
+              _tmpClosedAt = _cursor.getLong(_cursorIndexOfClosedAt);
+            }
+            _item = new ActivityEntity(_tmpId,_tmpUserId,_tmpTitle,_tmpTargetSeconds,_tmpElapsedSeconds,_tmpPenaltySeconds,_tmpIsCompleted,_tmpDate,_tmpCreatedAt,_tmpRequiresOffline,_tmpCategory,_tmpPenaltyMinutesPerInfraction,_tmpStatus,_tmpClosedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public Object getAllActivitiesForUserSync(final long userId,
+      final Continuation<? super List<ActivityEntity>> $completion) {
+    final String _sql = "SELECT * FROM activities WHERE userId = ? ORDER BY date ASC, id ASC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, userId);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<ActivityEntity>>() {
+      @Override
+      @NonNull
+      public List<ActivityEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfUserId = CursorUtil.getColumnIndexOrThrow(_cursor, "userId");
+          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
+          final int _cursorIndexOfTargetSeconds = CursorUtil.getColumnIndexOrThrow(_cursor, "targetSeconds");
+          final int _cursorIndexOfElapsedSeconds = CursorUtil.getColumnIndexOrThrow(_cursor, "elapsedSeconds");
+          final int _cursorIndexOfPenaltySeconds = CursorUtil.getColumnIndexOrThrow(_cursor, "penaltySeconds");
+          final int _cursorIndexOfIsCompleted = CursorUtil.getColumnIndexOrThrow(_cursor, "isCompleted");
+          final int _cursorIndexOfDate = CursorUtil.getColumnIndexOrThrow(_cursor, "date");
+          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
+          final int _cursorIndexOfRequiresOffline = CursorUtil.getColumnIndexOrThrow(_cursor, "requiresOffline");
+          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
+          final int _cursorIndexOfPenaltyMinutesPerInfraction = CursorUtil.getColumnIndexOrThrow(_cursor, "penaltyMinutesPerInfraction");
+          final int _cursorIndexOfStatus = CursorUtil.getColumnIndexOrThrow(_cursor, "status");
+          final int _cursorIndexOfClosedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "closedAt");
+          final List<ActivityEntity> _result = new ArrayList<ActivityEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final ActivityEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpUserId;
+            _tmpUserId = _cursor.getLong(_cursorIndexOfUserId);
+            final String _tmpTitle;
+            _tmpTitle = _cursor.getString(_cursorIndexOfTitle);
+            final long _tmpTargetSeconds;
+            _tmpTargetSeconds = _cursor.getLong(_cursorIndexOfTargetSeconds);
+            final long _tmpElapsedSeconds;
+            _tmpElapsedSeconds = _cursor.getLong(_cursorIndexOfElapsedSeconds);
+            final long _tmpPenaltySeconds;
+            _tmpPenaltySeconds = _cursor.getLong(_cursorIndexOfPenaltySeconds);
+            final boolean _tmpIsCompleted;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfIsCompleted);
+            _tmpIsCompleted = _tmp != 0;
+            final String _tmpDate;
+            _tmpDate = _cursor.getString(_cursorIndexOfDate);
+            final long _tmpCreatedAt;
+            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
+            final boolean _tmpRequiresOffline;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfRequiresOffline);
+            _tmpRequiresOffline = _tmp_1 != 0;
+            final String _tmpCategory;
+            _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
+            final int _tmpPenaltyMinutesPerInfraction;
+            _tmpPenaltyMinutesPerInfraction = _cursor.getInt(_cursorIndexOfPenaltyMinutesPerInfraction);
+            final String _tmpStatus;
+            _tmpStatus = _cursor.getString(_cursorIndexOfStatus);
+            final Long _tmpClosedAt;
+            if (_cursor.isNull(_cursorIndexOfClosedAt)) {
+              _tmpClosedAt = null;
+            } else {
+              _tmpClosedAt = _cursor.getLong(_cursorIndexOfClosedAt);
+            }
+            _item = new ActivityEntity(_tmpId,_tmpUserId,_tmpTitle,_tmpTargetSeconds,_tmpElapsedSeconds,_tmpPenaltySeconds,_tmpIsCompleted,_tmpDate,_tmpCreatedAt,_tmpRequiresOffline,_tmpCategory,_tmpPenaltyMinutesPerInfraction,_tmpStatus,_tmpClosedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
   @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();

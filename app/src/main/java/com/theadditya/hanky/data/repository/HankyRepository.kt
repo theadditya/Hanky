@@ -3,12 +3,17 @@ package com.theadditya.hanky.data.repository
 import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.data.HankyDatabase
 import com.theadditya.hanky.data.model.ActivityEntity
+import com.theadditya.hanky.data.model.BadgeEntity
 import com.theadditya.hanky.data.model.DailyRecordEntity
 import com.theadditya.hanky.data.model.DistractionAppEntity
 import com.theadditya.hanky.data.model.InfractionEntity
 import com.theadditya.hanky.data.model.NotificationEntity
 import com.theadditya.hanky.data.model.UserEntity
 import com.theadditya.hanky.data.security.SecurityUtils
+import com.theadditya.hanky.domain.badges.BadgeEvaluationInput
+import com.theadditya.hanky.domain.badges.BadgeEvaluator
+import com.theadditya.hanky.domain.badges.BadgeStatus
+import com.theadditya.hanky.domain.badges.WeeklyImprovementSummary
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +49,9 @@ class HankyRepository(
     private val infractionDao = database.infractionDao()
     private val userDao = database.userDao()
     private val notificationDao = database.notificationDao()
+    private val badgeDao = database.badgeDao()
     private val rolloverMutex = Mutex()
+    private val badgeEvaluationMutex = Mutex()
 
     @Volatile
     private var lastRolloverCheckedDate: String? = null
@@ -82,6 +89,18 @@ class HankyRepository(
     private val _unreadNotificationCountState = MutableStateFlow(0)
     val unreadNotificationCountState: StateFlow<Int> = _unreadNotificationCountState.asStateFlow()
 
+    private val _allActivitiesState = MutableStateFlow<List<ActivityEntity>>(emptyList())
+    private val _userBadgeEntitiesState = MutableStateFlow<List<BadgeEntity>>(emptyList())
+
+    private val _badgesState = MutableStateFlow<List<BadgeStatus>>(emptyList())
+    val badgesState: StateFlow<List<BadgeStatus>> = _badgesState.asStateFlow()
+
+    private val _weeklyImprovementState = MutableStateFlow(WeeklyImprovementSummary(0L, 0L, null))
+    val weeklyImprovementState: StateFlow<WeeklyImprovementSummary> = _weeklyImprovementState.asStateFlow()
+
+    private val _unseenBadgeCountState = MutableStateFlow(0)
+    val unseenBadgeCountState: StateFlow<Int> = _unseenBadgeCountState.asStateFlow()
+
     private val initialHydrationDeferred = CompletableDeferred<Unit>()
 
     @Volatile
@@ -105,8 +124,12 @@ class HankyRepository(
                     }
                     _todayActivitiesState.value = activityDao.getActivitiesForDate(initialDate, initialUserId).first()
                     _historyActivitiesState.value = activityDao.getHistoryActivities(initialDate, initialUserId).first()
+                    _allActivitiesState.value = activityDao.getAllActivitiesForUser(initialUserId).first()
                     _dailyRecordsState.value = dailyRecordDao.getAllRecords(initialUserId).first()
+                    _userBadgeEntitiesState.value = badgeDao.getBadgesForUser(initialUserId).first()
                     _unreadNotificationCountState.value = notificationDao.getUnreadCount(initialUserId).first()
+                    recomputeInMemoryBadges(initialDate)
+                    repoScope.launch { evaluateAndPersistBadges(suppressNotifications = true) }
                 }
                 _distractionAppsState.value = distractionAppDao.getAllApps().first()
             } catch (_: Throwable) {
@@ -159,6 +182,45 @@ class HankyRepository(
 
         repoScope.launch {
             preferences.currentUserId.flatMapLatest { userId ->
+                if (userId > 0) activityDao.getAllActivitiesForUser(userId)
+                else flowOf(emptyList())
+            }.collect { _allActivitiesState.value = it }
+        }
+
+        repoScope.launch {
+            preferences.currentUserId.flatMapLatest { userId ->
+                if (userId > 0) badgeDao.getBadgesForUser(userId)
+                else flowOf(emptyList())
+            }.collect { _userBadgeEntitiesState.value = it }
+        }
+
+        repoScope.launch {
+            combine(
+                _userBadgeEntitiesState,
+                _dailyRecordsState,
+                _allActivitiesState,
+                preferences.currentStreak,
+                _activeUserFlow
+            ) { entities, records, activities, streak, user ->
+                val date = _currentTodayDate.value
+                BadgeEvaluationInput(
+                    todayDate = date,
+                    dailyRecords = records,
+                    activities = activities,
+                    currentStreak = streak,
+                    longestStreak = user?.longestStreak ?: 0,
+                    existingUnlocked = entities.associateBy { it.badgeId }
+                )
+            }.collect { input ->
+                val eval = BadgeEvaluator.evaluate(input)
+                _badgesState.value = eval.statuses
+                _weeklyImprovementState.value = eval.weeklySummary
+                _unseenBadgeCountState.value = eval.statuses.count { it.isUnlocked && !it.isSeen }
+            }
+        }
+
+        repoScope.launch {
+            preferences.currentUserId.flatMapLatest { userId ->
                 if (userId > 0) notificationDao.getUnreadCount(userId)
                 else flowOf(0)
             }.collect { _unreadNotificationCountState.value = it }
@@ -167,6 +229,22 @@ class HankyRepository(
         repoScope.launch {
             distractionAppDao.getAllApps().collect { _distractionAppsState.value = it }
         }
+    }
+
+    private fun recomputeInMemoryBadges(todayDate: String) {
+        val eval = BadgeEvaluator.evaluate(
+            BadgeEvaluationInput(
+                todayDate = todayDate,
+                dailyRecords = _dailyRecordsState.value,
+                activities = _allActivitiesState.value,
+                currentStreak = preferences.cachedCurrentStreak,
+                longestStreak = cachedUser?.longestStreak ?: 0,
+                existingUnlocked = _userBadgeEntitiesState.value.associateBy { it.badgeId }
+            )
+        )
+        _badgesState.value = eval.statuses
+        _weeklyImprovementState.value = eval.weeklySummary
+        _unseenBadgeCountState.value = eval.statuses.count { it.isUnlocked && !it.isSeen }
     }
 
     suspend fun awaitInitialHydration() {
@@ -279,6 +357,8 @@ class HankyRepository(
         preferences.setLoggedInUser(user.id)
         preferences.updateProfile(user.username, user.bio)
         preferences.updateStreak(user.currentStreak)
+        com.theadditya.hanky.widget.HankyWidgetRenderer.updateAllWidgets(HankyApplication.instance)
+        repoScope.launch { evaluateAndPersistBadges(suppressNotifications = true) }
         return Result.success(user)
     }
 
@@ -376,7 +456,10 @@ class HankyRepository(
         }
         com.theadditya.hanky.service.InactivityReminderManager.cancelInactivityAlarm(app)
         com.theadditya.hanky.service.DailyPlanningReminderManager.cancelPlanningReminders(app)
+        com.theadditya.hanky.service.WakeAlarmService.stop(app)
+        com.theadditya.hanky.service.BedtimeAlarmManager.cancelSnoozeAlarm(app)
         com.theadditya.hanky.service.AlarmSoundController.stop(app)
+        com.theadditya.hanky.widget.HankyWidgetRenderer.updateAllWidgets(app)
     }
 
     suspend fun updateUserProfile(user: UserEntity): Result<Unit> {
@@ -487,6 +570,7 @@ class HankyRepository(
             activityId = activity.id
         )
         checkAndNotifyGoal80IfCrossed()
+        evaluateAndPersistBadges(suppressNotifications = false)
         return true
     }
 
@@ -713,6 +797,7 @@ class HankyRepository(
             }
         }
 
+        evaluateAndPersistBadges(suppressNotifications = false)
         return isMaintained
     }
 
@@ -800,5 +885,101 @@ class HankyRepository(
             userDao.updateStreak(userId, newStreak)
         }
         preferences.updateStreak(newStreak)
+    }
+
+    /**
+     * Evaluates both milestone and improvement badges against the full user database
+     * (including retroactive pre-existing history) and persists newly unlocked badges.
+     */
+    suspend fun evaluateAndPersistBadges(suppressNotifications: Boolean = false) = withContext(Dispatchers.IO) {
+        val userId = preferences.currentUserId.first()
+        if (userId <= 0L) return@withContext
+
+        badgeEvaluationMutex.withLock {
+            val today = getTodayDateString()
+            val nowMillis = System.currentTimeMillis()
+            val records = dailyRecordDao.getAllRecords(userId).first()
+            val activities = activityDao.getAllActivitiesForUserSync(userId)
+            val existing = badgeDao.getBadgesForUserSync(userId).associateBy { it.badgeId }
+            val user = userDao.getUserByIdSync(userId)
+            val streak = preferences.currentStreak.first()
+
+            val eval = BadgeEvaluator.evaluate(
+                BadgeEvaluationInput(
+                    todayDate = today,
+                    nowMillis = nowMillis,
+                    dailyRecords = records,
+                    activities = activities,
+                    currentStreak = streak,
+                    longestStreak = user?.longestStreak ?: 0,
+                    existingUnlocked = existing
+                )
+            )
+
+            _badgesState.value = eval.statuses
+            _weeklyImprovementState.value = eval.weeklySummary
+            _unseenBadgeCountState.value = eval.statuses.count { it.isUnlocked && !it.isSeen }
+
+            val isInitialBackfill = !preferences.isRetroactiveBadgeBackfillDone(userId)
+            val shouldSuppressAlerts = suppressNotifications || isInitialBackfill
+
+            if (eval.newlyUnlocked.isNotEmpty()) {
+                val entitiesToInsert = eval.newlyUnlocked.map { badge ->
+                    BadgeEntity(
+                        userId = userId,
+                        badgeId = badge.definition.id,
+                        unlockedAt = badge.unlockedAt ?: nowMillis,
+                        snapshotText = badge.snapshotText,
+                        isSeen = false,
+                        isNotified = !shouldSuppressAlerts
+                    )
+                }
+                badgeDao.insertOrIgnore(entitiesToInsert)
+                _userBadgeEntitiesState.value = badgeDao.getBadgesForUserSync(userId)
+
+                if (!shouldSuppressAlerts && preferences.isInactivityReminderEnabledNow()) {
+                    val appContext = HankyApplication.instance
+                    for (badge in eval.newlyUnlocked) {
+                        com.theadditya.hanky.service.NotificationDispatcher.postBadgeUnlocked(
+                            context = appContext,
+                            badgeId = badge.definition.id,
+                            badgeTitle = badge.definition.title,
+                            snapshotText = badge.snapshotText
+                        )
+                    }
+                }
+            }
+
+            if (isInitialBackfill) {
+                preferences.markRetroactiveBadgeBackfillDone(userId)
+            }
+        }
+    }
+
+    suspend fun markBadgesSeen() = withContext(Dispatchers.IO) {
+        val userId = preferences.currentUserId.first()
+        if (userId <= 0L) return@withContext
+        badgeDao.markAllSeen(userId)
+    }
+
+    suspend fun checkAndPostPeriodicBadgeTarget(context: android.content.Context) = withContext(Dispatchers.IO) {
+        val userId = preferences.currentUserId.first()
+        if (userId <= 0L) return@withContext
+
+        if (badgeDao.getBadgesForUserSync(userId).isEmpty() && !preferences.isRetroactiveBadgeBackfillDone(userId)) {
+            evaluateAndPersistBadges(suppressNotifications = true)
+        }
+
+        val currentStatuses = _badgesState.value
+        val nextTarget = BadgeEvaluator.sortForRecentRow(currentStatuses)
+            .firstOrNull { !it.isUnlocked }
+            ?: return@withContext
+
+        com.theadditya.hanky.service.NotificationDispatcher.postBadgeTarget(
+            context = context,
+            badgeTitle = nextTarget.definition.title,
+            progressLabel = nextTarget.progressLabel,
+            criteriaHint = nextTarget.definition.criteriaText
+        )
     }
 }

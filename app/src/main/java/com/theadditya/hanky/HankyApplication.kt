@@ -17,6 +17,7 @@ class HankyApplication : Application() {
         const val PLANNING_CHANNEL_ID = "hanky_planning_channel_v2"
         const val PENALTY_CHANNEL_ID = "hanky_penalty_channel_v3"
         const val BEDTIME_ALARM_CHANNEL_ID = "hanky_bedtime_alarm_channel_v2"
+        const val SNOOZE_STATUS_CHANNEL_ID = "hanky_snooze_status_channel_v1"
         const val SUMMARY_CHANNEL_ID = "hanky_summary_channel_v1"
 
         lateinit var instance: HankyApplication
@@ -118,7 +119,20 @@ class HankyApplication : Application() {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
 
-            // 6. Milestones & Daily Rollover Summary Channel
+            // 6. Snooze Countdown Status Channel (silent ongoing status when snoozed)
+            val snoozeStatusChannel = NotificationChannel(
+                SNOOZE_STATUS_CHANNEL_ID,
+                "Alarm Snooze Status",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Ongoing countdown when your morning alarm is snoozed"
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+
+            // 7. Milestones & Daily Rollover Summary Channel
             val summaryChannel = NotificationChannel(
                 SUMMARY_CHANNEL_ID,
                 "Milestones & Daily Summary",
@@ -131,7 +145,15 @@ class HankyApplication : Application() {
             }
 
             notificationManager.createNotificationChannels(
-                listOf(focusChannel, reminderChannel, planningChannel, penaltyChannel, bedtimeAlarmChannel, summaryChannel)
+                listOf(
+                    focusChannel,
+                    reminderChannel,
+                    planningChannel,
+                    penaltyChannel,
+                    bedtimeAlarmChannel,
+                    snoozeStatusChannel,
+                    summaryChannel
+                )
             )
         }
     }

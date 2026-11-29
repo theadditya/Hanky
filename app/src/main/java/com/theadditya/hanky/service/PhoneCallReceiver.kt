@@ -12,8 +12,9 @@ class PhoneCallReceiver : BroadcastReceiver() {
             if (state == TelephonyManager.EXTRA_STATE_RINGING ||
                 state == TelephonyManager.EXTRA_STATE_OFFHOOK
             ) {
-                // Incoming or ongoing call -> auto-pause focus session
+                // Incoming or ongoing call -> auto-pause focus session & silence ringing morning alarm
                 FocusForegroundService.pauseFocus(context)
+                WakeAlarmService.silenceForCall(context)
             }
         }
     }

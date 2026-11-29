@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,7 +92,7 @@ fun PasswordStrengthIndicator(
                         .weight(1f)
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(if (isFilled) barColor else NeoBorder)
+                        .background(if (isFilled) barColor else DividerColor)
                 )
             }
         }
@@ -124,7 +125,7 @@ fun PasswordStrengthIndicator(
 fun TermsAndPolicyDialog(
     onDismiss: () -> Unit
 ) {
-    Dialog(
+    HankyDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -138,59 +139,75 @@ fun TermsAndPolicyDialog(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp)
+                    .padding(18.dp)
             ) {
                 HankySheetHeader(
-                    title = "Terms & Policy",
-                    subtitle = "Accountability rules and local privacy",
+                    title = "Terms & Privacy Policy",
+                    subtitle = "Effective November 2026 · Local-First Edition",
                     onDismiss = onDismiss
                 )
 
-                HorizontalDivider(color = DividerColor)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PolicyBadge(text = "Terms of Service", tint = AccentOrange)
+                    PolicyBadge(text = "On-Device Privacy", tint = AccentGreen)
+                    PolicyBadge(text = "Zero Tracking", tint = AccentBlue)
+                }
+
+                HorizontalDivider(color = DividerColor.copy(alpha = 0.7f))
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     PolicySection(
-                        title = "1. Zero-Excuses Accountability Contract",
-                        content = "By creating an account or logging into Hanky, you voluntarily bind yourself to a strict productivity contract. Once daily tasks are scheduled, they CANNOT be canceled, deleted, or marked complete early. You agree that finishing what you start is non-negotiable."
+                        number = "01",
+                        title = "Accountability Commitments",
+                        content = "By registering or signing in to Hanky, you agree to use the daily task lock mechanism as designed. Scheduled commitments remain active for the current calendar day until their required focus duration is fulfilled."
                     )
                     PolicySection(
-                        title = "2. Anti-Distraction Enforcement & Penalties",
-                        content = "During an active focus session, Hanky monitors foreground apps. Accessing designated distraction apps automatically pauses your session and levies a mandatory punitive time addition (+15m, +30m, or +45m) to your remaining required focus duration. You cannot unlock the finish button until every penalty second is served."
+                        number = "02",
+                        title = "Distraction Monitoring & Time Penalties",
+                        content = "When Usage Access is granted and a focus session is active, Hanky checks the foreground package solely to detect apps you have chosen to block. Opening a blocked app pauses your session and applies your selected time addition (+15m, +30m, or +45m) before completion is unlocked."
                     )
                     PolicySection(
-                        title = "3. The 80% Midnight Streak Rule",
-                        content = "At midnight (23:59), Hanky computes your completion ratio. If you completed less than 80% of your committed daily task hours, or if you failed to schedule any commitments for the day, your continuous streak resets to 0. Hanky does not offer grace passes or unearned streak freezes."
+                        number = "03",
+                        title = "Daily Goal & Streak Evaluation",
+                        content = "At 23:59 local time (or on the next app open after midnight), Hanky evaluates your daily completion ratio. Achieving at least 80% of your committed focus duration preserves your streak; falling below 80% or logging zero committed tasks resets the streak counter to zero."
                     )
                     PolicySection(
-                        title = "4. Strict Offline Mode & Deep Work Gating",
-                        content = "Tasks designated as 'Strict Offline Mode' require Wi-Fi and Mobile Data to be completely disabled before the session can begin. Reconnecting during an active offline session violates your focus policy."
+                        number = "04",
+                        title = "Strict Offline Verification",
+                        content = "Tasks configured with Strict Offline mode require active Wi-Fi and cellular data connections to remain disconnected. If connectivity is restored during an active offline session, the timer pauses automatically until the device returns offline."
                     )
                     PolicySection(
-                        title = "5. Local-First Privacy & Security",
-                        content = "Hanky operates offline-first. Your credentials, password hashes, focus logs, and preferences are stored exclusively on your device in a local Room SQLite database. Passwords are never stored in plain text and are secured using salted SHA-256 cryptographic hashing. Hanky does not track, monetize, or transmit your personal data to external advertisers."
+                        number = "05",
+                        title = "Local-First Data & Security",
+                        content = "Hanky operates entirely offline-first. Your profile details, focus logs, and preferences reside solely in a local Room SQLite database on your device. Passwords are protected with salted SHA-256 cryptographic hashing and are never stored in plain text or transmitted to external servers."
                     )
                     PolicySection(
-                        title = "6. Accountability Partner Communications",
-                        content = "If you configure an Accountability Partner Email, it is used for emergency identity verification during password resets and accountability tracking."
+                        number = "06",
+                        title = "Recovery Contact",
+                        content = "An optional Accountability Partner Email is stored locally only for identity verification if you initiate an on-device password reset. Hanky does not send automated emails or share personal data with third parties."
                     )
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                Button(
+                HankyButton(
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentOrange, contentColor = OnNeoPrimary)
+                    containerColor = AccentOrange,
+                    contentColor = OnNeoPrimary,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("I Understand", fontWeight = FontWeight.SemiBold)
+                    Text("Acknowledge & Close", fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                 }
             }
         }
@@ -198,19 +215,60 @@ fun TermsAndPolicyDialog(
 }
 
 @Composable
-private fun PolicySection(title: String, content: String) {
-    Column(modifier = Modifier.padding(bottom = 14.dp)) {
+private fun PolicyBadge(text: String, tint: Color) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(tint.copy(alpha = 0.12f))
+            .border(0.75.dp, tint.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    ) {
         Text(
-            text = title,
-            fontWeight = FontWeight.SemiBold,
-            color = TextPrimary,
-            fontSize = 13.5.sp
+            text = text,
+            color = tint,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.SemiBold
         )
-        Spacer(modifier = Modifier.height(4.dp))
+    }
+}
+
+@Composable
+private fun PolicySection(number: String, title: String, content: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(NeoInset.copy(alpha = 0.50f))
+            .border(0.75.dp, DividerColor.copy(alpha = 0.65f), RoundedCornerShape(12.dp))
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(AccentOrange.copy(alpha = 0.14f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = number,
+                    color = AccentOrange,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                fontSize = 13.5.sp
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = content,
             color = TextSecondary,
-            fontSize = 12.5.sp,
+            fontSize = 12.sp,
             lineHeight = 18.sp
         )
     }
@@ -233,7 +291,7 @@ fun ForgotPasswordDialog(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    HankyDialog(onDismissRequest = onDismiss) {
         HankyCard(
             containerColor = SurfaceDark,
             cornerRadius = 20.dp,
@@ -273,7 +331,7 @@ fun ForgotPasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("Email or Username") },
-                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = TextSecondary) },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = HankyIconTint) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = hankyTextFieldColors(),
@@ -287,7 +345,7 @@ fun ForgotPasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("Partner or Registered Email") },
-                    leadingIcon = { Icon(Icons.Default.Security, contentDescription = null, tint = AccentOrange) },
+                    leadingIcon = { Icon(Icons.Default.Security, contentDescription = null, tint = HankyIconTint) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = hankyTextFieldColors(),
@@ -301,13 +359,13 @@ fun ForgotPasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("New Password") },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary) },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
                                 if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                 contentDescription = null,
-                                tint = TextSecondary
+                                tint = HankyIconTint
                             )
                         }
                     },
@@ -327,7 +385,7 @@ fun ForgotPasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("Confirm Password") },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary) },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -399,7 +457,7 @@ fun ChangePasswordDialog(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    HankyDialog(onDismissRequest = onDismiss) {
         HankyCard(
             containerColor = SurfaceDark,
             cornerRadius = 20.dp,
@@ -439,7 +497,7 @@ fun ChangePasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("Current Password") },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary) },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                     visualTransformation = if (showPasswords) VisualTransformation.None else PasswordVisualTransformation(),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -454,13 +512,13 @@ fun ChangePasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("New Password") },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = AccentOrange) },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                     trailingIcon = {
                         IconButton(onClick = { showPasswords = !showPasswords }) {
                             Icon(
                                 if (showPasswords) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                 contentDescription = null,
-                                tint = TextSecondary
+                                tint = HankyIconTint
                             )
                         }
                     },
@@ -480,7 +538,7 @@ fun ChangePasswordDialog(
                         errorMessage = null
                     },
                     label = { Text("Confirm New Password") },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary) },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                     visualTransformation = if (showPasswords) VisualTransformation.None else PasswordVisualTransformation(),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -548,7 +606,7 @@ fun AccountSettingsDialog(
     var showPrivacyInfo by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -579,7 +637,7 @@ fun AccountSettingsDialog(
                 HankyCard(cornerRadius = 16.dp) {
                     HankySettingRow(
                         icon = Icons.Default.Lock,
-                        iconTint = AccentOrange,
+                        iconTint = HankyIconTint,
                         title = "Change Password",
                         subtitle = "Requires current password",
                         onClick = onChangePassword
@@ -588,7 +646,7 @@ fun AccountSettingsDialog(
                     val partner = activeUser?.accountabilityPartnerEmail
                     HankySettingRow(
                         icon = Icons.Default.Security,
-                        iconTint = AccentGreen,
+                        iconTint = HankyIconTint,
                         title = "Recovery Partner",
                         subtitle = if (!partner.isNullOrBlank()) partner else "Not configured (editable in Profile)",
                         showChevron = false
@@ -602,7 +660,7 @@ fun AccountSettingsDialog(
                 HankyCard(cornerRadius = 16.dp) {
                     HankySettingRow(
                         icon = Icons.Default.Description,
-                        iconTint = TextPrimary,
+                        iconTint = HankyIconTint,
                         title = "Terms & Policy",
                         subtitle = "Accountability rules & 80% streak policy",
                         onClick = onViewTerms
@@ -610,14 +668,14 @@ fun AccountSettingsDialog(
                     HorizontalDivider(color = DividerColor)
                     HankySettingRow(
                         icon = Icons.Default.Shield,
-                        iconTint = AccentBlue,
+                        iconTint = HankyIconTint,
                         title = "Local-First Privacy",
                         subtitle = "100% on-device SQLite, zero tracking",
                         trailingContent = {
                             Icon(
                                 if (showPrivacyInfo) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                                 contentDescription = null,
-                                tint = TextSecondary,
+                                tint = HankyIconTint,
                                 modifier = Modifier.size(18.dp)
                             )
                         },
@@ -676,7 +734,7 @@ fun AccountSettingsDialog(
                     HorizontalDivider(color = DividerColor)
                     HankySettingRow(
                         icon = Icons.Default.DeleteSweep,
-                        iconTint = TextSecondary,
+                        iconTint = HankyIconTint,
                         title = "Clear Cache",
                         subtitle = "Free temporary files",
                         trailingContent = {
@@ -690,7 +748,7 @@ fun AccountSettingsDialog(
                                     }
                                 },
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, NeoBorder),
+                                border = BorderStroke(1.dp, DividerColor),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text("Clear", fontSize = 12.sp, color = TextPrimary)

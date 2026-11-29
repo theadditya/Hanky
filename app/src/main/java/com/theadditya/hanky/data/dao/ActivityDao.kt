@@ -48,4 +48,10 @@ interface ActivityDao {
 
     @Query("SELECT * FROM activities WHERE userId = :userId AND (isCompleted = 1 OR status = 'INCOMPLETE' OR date < :todayDate) ORDER BY date DESC, id DESC")
     fun getHistoryActivities(todayDate: String, userId: Long): Flow<List<ActivityEntity>>
+
+    @Query("SELECT * FROM activities WHERE userId = :userId ORDER BY date ASC, id ASC")
+    fun getAllActivitiesForUser(userId: Long): Flow<List<ActivityEntity>>
+
+    @Query("SELECT * FROM activities WHERE userId = :userId ORDER BY date ASC, id ASC")
+    suspend fun getAllActivitiesForUserSync(userId: Long): List<ActivityEntity>
 }

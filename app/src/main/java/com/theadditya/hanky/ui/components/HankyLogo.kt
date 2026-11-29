@@ -1,8 +1,14 @@
 package com.theadditya.hanky.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -13,11 +19,16 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import com.theadditya.hanky.HankyApplication
+import com.theadditya.hanky.ui.theme.LauncherIconManager
 import com.theadditya.hanky.ui.theme.LocalHankyColors
 import com.theadditya.hanky.ui.theme.NeoThemeColors
 
@@ -34,6 +45,36 @@ fun resolveLogoGradientColors(colors: NeoThemeColors): List<Color> = listOf(
  * Returns the luminous 3-stop 3D emblem gradient stops customized for the active theme.
  */
 fun resolveLogo3DGradientColors(colors: NeoThemeColors): List<Color> = colors.logoGradientColors
+
+/**
+ * Renders the user-provided custom PNG brand mark matching the active color theme.
+ */
+@Composable
+fun HankyThemeImageLogo(
+    modifier: Modifier = Modifier,
+    contentDescription: String? = "Hanky Logo"
+) {
+    val prefs = HankyApplication.instance.preferencesManager
+    val colorTheme by prefs.colorThemeState.collectAsState()
+    val resId = remember(colorTheme) { LauncherIconManager.themeLogoDrawableRes(colorTheme) }
+
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = resId),
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = 1.95f
+                    scaleY = 1.95f
+                }
+        )
+    }
+}
 
 /**
  * 3D theme-reactive vector rendering of the official Hanky mark.

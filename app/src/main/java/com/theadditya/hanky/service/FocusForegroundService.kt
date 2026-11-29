@@ -106,24 +106,27 @@ class FocusForegroundService : Service() {
         }
 
         fun pauseFocus(context: Context) {
+            if (_serviceState.value !is FocusState.Running) return
             val intent = Intent(context, FocusForegroundService::class.java).apply {
                 action = ACTION_PAUSE
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
         }
 
         fun resumeFocus(context: Context) {
+            if (_serviceState.value !is FocusState.Running) return
             val intent = Intent(context, FocusForegroundService::class.java).apply {
                 action = ACTION_RESUME
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
         }
 
         fun stopFocus(context: Context) {
+            if (_serviceState.value !is FocusState.Running) return
             val intent = Intent(context, FocusForegroundService::class.java).apply {
                 action = ACTION_STOP
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
         }
     }
 
@@ -139,9 +142,15 @@ class FocusForegroundService : Service() {
                     stopSelf()
                 }
             }
-            ACTION_PAUSE -> pauseTracking()
-            ACTION_RESUME -> resumeTracking()
-            ACTION_STOP -> stopTracking()
+            ACTION_PAUSE -> {
+                if (currentActivity == null) stopSelf() else pauseTracking()
+            }
+            ACTION_RESUME -> {
+                if (currentActivity == null) stopSelf() else resumeTracking()
+            }
+            ACTION_STOP -> {
+                if (currentActivity == null) stopSelf() else stopTracking()
+            }
         }
         return START_STICKY
     }
@@ -188,6 +197,7 @@ class FocusForegroundService : Service() {
             startForeground(NOTIFICATION_ID, buildOngoingNotification())
             registerCallStateListener()
             updateUiState()
+            com.theadditya.hanky.widget.HankyWidgetProvider.updateAllWidgets(this@FocusForegroundService)
             startTicker()
             startDistractionWatcher()
             InactivityReminderManager.cancelInactivityAlarm(this@FocusForegroundService)
@@ -302,6 +312,9 @@ class FocusForegroundService : Service() {
                                 serviceScope.launch(Dispatchers.IO) {
                                     HankyApplication.instance.repository.checkAndNotifyGoal80IfCrossed()
                                 }
+                            }
+                            if (newElapsed % 30L == 0L) {
+                                com.theadditya.hanky.widget.HankyWidgetRenderer.updateAllWidgets(this@FocusForegroundService)
                             }
 
                             updateUiState()

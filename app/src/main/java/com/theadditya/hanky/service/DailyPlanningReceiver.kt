@@ -73,6 +73,9 @@ class DailyPlanningReceiver : BroadcastReceiver() {
                 )
                 if (isSleeping) return@launch
 
+                repo.evaluateAndPersistBadges(suppressNotifications = true)
+                repo.checkAndPostPeriodicBadgeTarget(context)
+
                 if (!DailyPlanningReminderManager.canSendAnotherToday(context, slotIndex)) return@launch
 
                 val todayTasks = repo.getActivitiesForDateSync(HankyRepository.getTodayDateString())

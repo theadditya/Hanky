@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -29,6 +30,53 @@ import androidx.core.view.WindowCompat
 import com.theadditya.hanky.HankyApplication
 import kotlin.math.max
 import kotlin.math.min
+
+/**
+ * Exposes Hanky's active scaled Density so standalone Android Dialogs and
+ * ModalBottomSheets (which reset LocalDensity via ProvideAndroidCompositionLocals)
+ * can re-apply both display-size and font-size scaling consistently.
+ */
+val LocalHankyDensity = staticCompositionLocalOf<Density?> { null }
+
+/**
+ * 5-step font scale presets centered at STEP_2 = 0.85f (~85% of default OS phone font).
+ */
+val FONT_SCALE_STEPS: FloatArray = floatArrayOf(0.75f, 0.80f, 0.85f, 0.95f, 1.05f)
+
+/**
+ * 5-step display ratio presets centered at STEP_2 = 1.00f (1:1 phone display ratio).
+ */
+val DISPLAY_SCALE_STEPS: FloatArray = floatArrayOf(0.88f, 0.94f, 1.00f, 1.06f, 1.12f)
+
+fun resolveFontScaleStep(preference: String): Int {
+    val norm = preference.trim().uppercase()
+    if (norm.startsWith("STEP_")) {
+        norm.removePrefix("STEP_").toIntOrNull()?.let { return it.coerceIn(0, 4) }
+    }
+    return when (norm) {
+        "SMALL" -> 1
+        "LARGE" -> 4
+        else -> 2
+    }
+}
+
+fun resolveDisplayScaleStep(preference: String): Int {
+    val norm = preference.trim().uppercase()
+    if (norm.startsWith("STEP_")) {
+        norm.removePrefix("STEP_").toIntOrNull()?.let { return it.coerceIn(0, 4) }
+    }
+    return when (norm) {
+        "SMALL" -> 1
+        "LARGE" -> 4
+        else -> 2
+    }
+}
+
+fun resolveFontScaleMultiplier(preference: String): Float =
+    FONT_SCALE_STEPS[resolveFontScaleStep(preference)]
+
+fun resolveDisplayScaleMultiplier(preference: String): Float =
+    DISPLAY_SCALE_STEPS[resolveDisplayScaleStep(preference)]
 
 /**
  * Resolves whether dark mode should be active for the stored preference
@@ -146,6 +194,7 @@ fun HankyTheme(content: @Composable () -> Unit) {
     val themeModePreference by prefs.themeModeState.collectAsState()
     val colorThemePreference by prefs.colorThemeState.collectAsState()
     val fontScalePreference by prefs.fontScaleState.collectAsState()
+    val displayScalePreference by prefs.displayScaleState.collectAsState()
 
     val systemDark = isSystemInDarkTheme()
     val isDark = resolveDarkTheme(themeModePreference, systemDark)
@@ -181,15 +230,15 @@ fun HankyTheme(content: @Composable () -> Unit) {
     }
 
     val currentDensity = LocalDensity.current
-    val customDensity = remember(currentDensity.density, currentDensity.fontScale, fontScalePreference) {
-        val fontMultiplier = when (fontScalePreference.uppercase()) {
-            "SMALL" -> 0.88f
-            "LARGE" -> 1.15f
-            else -> 1.0f
-        }
+    val customDensity = remember(
+        currentDensity.density,
+        currentDensity.fontScale,
+        fontScalePreference,
+        displayScalePreference
+    ) {
         Density(
-            density = currentDensity.density,
-            fontScale = currentDensity.fontScale * fontMultiplier
+            density = currentDensity.density * resolveDisplayScaleMultiplier(displayScalePreference),
+            fontScale = currentDensity.fontScale * resolveFontScaleMultiplier(fontScalePreference)
         )
     }
 
@@ -227,6 +276,7 @@ fun HankyTheme(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalHankyColors provides neoColors,
+        LocalHankyDensity provides customDensity,
         LocalDensity provides customDensity
     ) {
         MaterialTheme(

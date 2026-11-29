@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Full surface, border, shadow, and typography tokens for a single mode (Light or Dark)
- * of a calm editorial Neo-Brutalist theme palette.
+ * of a calm atmospheric theme palette.
  */
 @Immutable
 data class ThemeSurfaceTokens(
@@ -28,9 +28,8 @@ data class ThemeSurfaceTokens(
 )
 
 /**
- * 6 Selectable Full-Atmosphere Calm Editorial Neo-Brutalist Color Palettes.
- * Uses refined 1.5dp harmonious borders and 3dp translucent tinted offset shadows
- * for crisp depth without long-session eye strain, plus vivid per-theme 3D logo gradients.
+ * 6 Selectable Full-Atmosphere Color Palettes.
+ * Provides harmonious surfaces, crisp text contrast, and vivid per-theme 3D logo gradients.
  */
 enum class ColorThemePalette(
     val id: String,
@@ -61,8 +60,8 @@ enum class ColorThemePalette(
         secondaryDark = Color(0xFFB398EB),
         tertiaryLight = Color(0xFF9C365D),
         tertiaryDark = Color(0xFFF08CAE),
-        successToneLight = Color(0xFF146B48),
-        successToneDark = Color(0xFF5CE0A4),
+        successToneLight = Color(0xFF1D4E89),
+        successToneDark = Color(0xFF7CB7FF),
         logoGradientLight = listOf(Color(0xFF7C4DFF), Color(0xFFC82CFF), Color(0xFFFF14F0)),
         logoGradientDark = listOf(Color(0xFF9C7AFF), Color(0xFFDF66FF), Color(0xFFFF5EF4)),
         lightSurface = ThemeSurfaceTokens(
@@ -105,8 +104,8 @@ enum class ColorThemePalette(
         secondaryDark = Color(0xFF56D4F5),
         tertiaryLight = Color(0xFF4338CA),
         tertiaryDark = Color(0xFFA29BFF),
-        successToneLight = Color(0xFF146B48),
-        successToneDark = Color(0xFF5CE0A4),
+        successToneLight = Color(0xFF6B2D90),
+        successToneDark = Color(0xFFD49EFF),
         logoGradientLight = listOf(Color(0xFF3B5BDB), Color(0xFF2B7FFF), Color(0xFF00C9FF)),
         logoGradientDark = listOf(Color(0xFF6B8AFF), Color(0xFF5CE1FF), Color(0xFF9F94FF)),
         lightSurface = ThemeSurfaceTokens(
@@ -149,8 +148,8 @@ enum class ColorThemePalette(
         secondaryDark = Color(0xFFF2B649),
         tertiaryLight = Color(0xFF8C2D23),
         tertiaryDark = Color(0xFFE87A6D),
-        successToneLight = Color(0xFF146B48),
-        successToneDark = Color(0xFF5CE0A4),
+        successToneLight = Color(0xFF2D4A7A),
+        successToneDark = Color(0xFF8FB8FF),
         logoGradientLight = listOf(Color(0xFFD94826), Color(0xFFFF7833), Color(0xFFFFB733)),
         logoGradientDark = listOf(Color(0xFFFF7854), Color(0xFFFFA654), Color(0xFFFFD066)),
         lightSurface = ThemeSurfaceTokens(
@@ -193,8 +192,8 @@ enum class ColorThemePalette(
         secondaryDark = Color(0xFFB8B8B0),
         tertiaryLight = Color(0xFF5A5A54),
         tertiaryDark = Color(0xFFD4D4CC),
-        successToneLight = Color(0xFF146B48),
-        successToneDark = Color(0xFF5CE0A4),
+        successToneLight = Color(0xFF52524C),
+        successToneDark = Color(0xFFAFAEA6),
         logoGradientLight = listOf(Color(0xFF232321), Color(0xFF62625C), Color(0xFFB3B3AA)),
         logoGradientDark = listOf(Color(0xFF919189), Color(0xFFD1D1C8), Color(0xFFFFFFFF)),
         lightSurface = ThemeSurfaceTokens(
@@ -282,8 +281,8 @@ enum class ColorThemePalette(
         secondaryDark = Color(0xFFF7966F),
         tertiaryLight = Color(0xFF7D2441),
         tertiaryDark = Color(0xFFE87EA0),
-        successToneLight = Color(0xFF146B48),
-        successToneDark = Color(0xFF5CE0A4),
+        successToneLight = Color(0xFF8A5400),
+        successToneDark = Color(0xFFF5C156),
         logoGradientLight = listOf(Color(0xFFC9184A), Color(0xFFFF4D5A), Color(0xFFFF8A65)),
         logoGradientDark = listOf(Color(0xFFFF4D79), Color(0xFFFF757F), Color(0xFFFFAB8F)),
         lightSurface = ThemeSurfaceTokens(
@@ -319,19 +318,21 @@ enum class ColorThemePalette(
 
     companion object {
         fun fromId(id: String): ColorThemePalette {
-            return entries.find { it.id.equals(id, ignoreCase = true) } ?: HANKY_ORCHID
+            return entries.find { it.id.equals(id, ignoreCase = true) } ?: CRIMSON_EMBER
         }
     }
 }
 
 /**
- * Shared Calm Editorial Neo-Brutalist border and offset shadow geometry tokens.
+ * Shared 3D card elevation, bevel rim, and perspective tilt geometry tokens.
  */
-object NeoBrutalTokens {
-    val BorderWidth = 1.5.dp
-    val SubtleBorderWidth = 1.dp
-    val ShadowOffset = 3.dp
-    val CompactShadowOffset = 2.dp
+object Card3DTokens {
+    val BorderWidth = 1.dp
+    val SubtleBorderWidth = 0.75.dp
+    val CardElevation = 7.dp
+    val PressedElevation = 2.dp
+    val CompactElevation = 4.dp
+    const val MaxTiltDegrees = 3.2f
 }
 
 /**
@@ -424,6 +425,9 @@ val NeoRose: Color
     @Composable get() = LocalHankyColors.current.tertiary
 
 val AccentOrange: Color
+    @Composable get() = LocalHankyColors.current.primary
+
+val HankyIconTint: Color
     @Composable get() = LocalHankyColors.current.primary
 
 val AccentGreen: Color

@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- Phone Call Interception -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -46,12 +47,97 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Per-theme dynamic app menu launcher icons (Volcanic Ember enabled by default) -->
+        <activity-alias
+            android:name=".LauncherVolcanicEmber"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_volcanic_ember"
+            android:roundIcon="@mipmap/ic_launcher_volcanic_ember_round"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherVelvetPlum"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_velvet_plum"
+            android:roundIcon="@mipmap/ic_launcher_velvet_plum_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherCobaltBlueprint"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cobalt_blueprint"
+            android:roundIcon="@mipmap/ic_launcher_cobalt_blueprint_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherTerracotta"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_terracotta"
+            android:roundIcon="@mipmap/ic_launcher_terracotta_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherEditorialInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_editorial_ink"
+            android:roundIcon="@mipmap/ic_launcher_editorial_ink_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherBotanicalPine"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_botanical_pine"
+            android:roundIcon="@mipmap/ic_launcher_botanical_pine_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Full-screen lockscreen Morning Wake-Up Alarm UI -->
+        <activity
+            android:name=".ui.alarm.WakeAlarmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showOnLockScreen="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Hanky"
+            android:turnScreenOn="true" />
 
         <!-- Focus Timer Foreground Service -->
         <service
@@ -115,16 +201,22 @@
                 <action android:name="com.theadditya.hanky.ACTION_BEDTIME_WAKE_ALARM" />
                 <action android:name="com.theadditya.hanky.ACTION_DISMISS_BEDTIME_ALARM" />
                 <action android:name="com.theadditya.hanky.ACTION_TEST_WAKE_ALARM" />
+                <action android:name="com.theadditya.hanky.ACTION_SNOOZE_WAKE_ALARM" />
+                <action android:name="com.theadditya.hanky.ACTION_FIRE_SNOOZE_ALARM" />
+                <action android:name="com.theadditya.hanky.ACTION_CANCEL_SNOOZE_ALARM" />
+                <action android:name="com.theadditya.hanky.ACTION_SILENCE_WAKE_ALARM" />
             </intent-filter>
         </receiver>
 
-        <!-- Boot receiver to reschedule alarms on reboot -->
+        <!-- Boot / timezone / app-update receiver to reschedule alarms -->
         <receiver
             android:name=".service.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
@@ -141,17 +233,34 @@
             </intent-filter>
         </receiver>
 
-        <!-- Home Screen App Widget -->
+        <!-- Home Screen App Widgets -->
         <receiver
             android:name=".widget.HankyWidgetProvider"
-            android:exported="true">
+            android:exported="true"
+            android:label="Hanky Daily Focus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.theadditya.hanky.ACTION_UPDATE_WIDGET" />
+                <action android:name="com.theadditya.hanky.ACTION_WIDGET_START_TASK" />
+                <action android:name="com.theadditya.hanky.ACTION_WIDGET_PAUSE_FOCUS" />
+                <action android:name="com.theadditya.hanky.ACTION_WIDGET_RESUME_FOCUS" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hanky_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.HankyCompactWidgetProvider"
+            android:exported="true"
+            android:label="Hanky Mini Focus">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.theadditya.hanky.ACTION_UPDATE_WIDGET" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/hanky_widget_info" />
+                android:resource="@xml/hanky_compact_widget_info" />
         </receiver>
 
     </application>

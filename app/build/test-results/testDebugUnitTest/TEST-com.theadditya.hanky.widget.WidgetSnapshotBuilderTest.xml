@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.theadditya.hanky.widget.WidgetSnapshotBuilderTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-29T06:28:17.077Z" hostname="Wings" time="0.031">
+  <properties/>
+  <testcase name="signedOutSnapshotPromptsSignInWithOpenAction" classname="com.theadditya.hanky.widget.WidgetSnapshotBuilderTest" time="0.003"/>
+  <testcase name="widgetThemeResolverGeneratesDistinctColorsAcrossPalettesAndModes" classname="com.theadditya.hanky.widget.WidgetSnapshotBuilderTest" time="0.013"/>
+  <testcase name="idleCompletedAllAnd80PercentGoalStatusHandledAccurately" classname="com.theadditya.hanky.widget.WidgetSnapshotBuilderTest" time="0.008"/>
+  <testcase name="runningTaskShowsLiveCountdownPauseActionAndCappedUpNextList" classname="com.theadditya.hanky.widget.WidgetSnapshotBuilderTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

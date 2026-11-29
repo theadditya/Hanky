@@ -68,10 +68,12 @@ fun GeneralScreen() {
     val customNotificationUri by repo.preferences.customNotificationUri.collectAsState(initial = repo.preferences.cachedCustomNotificationUri)
     val customNotificationTitle by repo.preferences.customNotificationTitle.collectAsState(initial = repo.preferences.cachedCustomNotificationTitle)
 
+    val wakeAlarmState by com.theadditya.hanky.service.WakeAlarmService.alarmState.collectAsState()
     val playbackMode by com.theadditya.hanky.service.AlarmSoundController.playbackMode.collectAsState()
     val isTestingNotifTone = playbackMode == com.theadditya.hanky.service.AlarmSoundController.PlaybackMode.TESTING_NOTIFICATION ||
         playbackMode == com.theadditya.hanky.service.AlarmSoundController.PlaybackMode.ACTIVE_NOTIFICATION
-    val isTestingWakeAlarm = playbackMode == com.theadditya.hanky.service.AlarmSoundController.PlaybackMode.TESTING_ALARM ||
+    val isTestingWakeAlarm = wakeAlarmState is com.theadditya.hanky.service.WakeAlarmService.WakeAlarmState.Ringing ||
+        playbackMode == com.theadditya.hanky.service.AlarmSoundController.PlaybackMode.TESTING_ALARM ||
         playbackMode == com.theadditya.hanky.service.AlarmSoundController.PlaybackMode.ACTIVE_ALARM
 
     var showPermissionsSheet by remember { mutableStateOf(false) }
@@ -186,6 +188,7 @@ fun GeneralScreen() {
     var hasPhonePermission by remember { mutableStateOf<Boolean?>(null) }
     var hasNotificationPermission by remember { mutableStateOf<Boolean?>(null) }
     var canScheduleExactAlarms by remember { mutableStateOf<Boolean?>(null) }
+    var canUseFullScreenIntent by remember { mutableStateOf<Boolean?>(null) }
     var isNotificationMuted by remember { mutableStateOf(false) }
 
     suspend fun refreshPermissionsAsync() {
@@ -195,6 +198,7 @@ fun GeneralScreen() {
                 PermissionUtils.hasPhonePermission(context),
                 PermissionUtils.hasNotificationPermission(context),
                 PermissionUtils.canScheduleExactAlarms(context),
+                PermissionUtils.canUseFullScreenIntent(context),
                 com.theadditya.hanky.service.AlarmSoundController.isNotificationAudioMuted(context)
             )
         }
@@ -202,7 +206,8 @@ fun GeneralScreen() {
         hasPhonePermission = results[1]
         hasNotificationPermission = results[2]
         canScheduleExactAlarms = results[3]
-        isNotificationMuted = results[4]
+        canUseFullScreenIntent = results[4]
+        isNotificationMuted = results[5]
     }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -292,7 +297,8 @@ fun GeneralScreen() {
         hasUsageAccess?.takeIf { !it },
         hasPhonePermission?.takeIf { !it },
         hasNotificationPermission?.takeIf { !it },
-        canScheduleExactAlarms?.takeIf { !it }
+        canScheduleExactAlarms?.takeIf { !it },
+        canUseFullScreenIntent?.takeIf { !it }
     ).size
 
     val blockedCount = remember(blockedApps) { blockedApps.count { it.isBlocked } }
@@ -348,7 +354,7 @@ fun GeneralScreen() {
                 ) {
                     HankySettingRow(
                         icon = Icons.Default.Security,
-                        iconTint = AccentOrange,
+                        iconTint = HankyIconTint,
                         title = "Setup needed ($missingPermissionsCount)",
                         subtitle = "Tap to grant remaining system permissions",
                         trailingContent = {
@@ -373,7 +379,7 @@ fun GeneralScreen() {
                 HankyCard(cornerRadius = 16.dp) {
                     HankySettingRow(
                         icon = Icons.Default.Block,
-                        iconTint = AccentRed,
+                        iconTint = HankyIconTint,
                         title = "Blocked Apps",
                         subtitle = if (blockedCount == 0) "No apps blocked yet" else "$blockedCount app${if (blockedCount == 1) "" else "s"} penalized during focus",
                         onClick = { showBlockedAppsSheet = true }
@@ -389,7 +395,7 @@ fun GeneralScreen() {
                 HankyCard(cornerRadius = 16.dp) {
                     HankySettingRow(
                         icon = Icons.Default.Bedtime,
-                        iconTint = AccentBlue,
+                        iconTint = HankyIconTint,
                         title = "Sleep & Morning Alarm",
                         subtitle = sleepSubtitle,
                         onClick = { showSleepSheet = true }
@@ -397,7 +403,7 @@ fun GeneralScreen() {
                     HorizontalDivider(color = DividerColor)
                     HankySettingRow(
                         icon = Icons.Default.NotificationsActive,
-                        iconTint = AccentOrange,
+                        iconTint = HankyIconTint,
                         title = "Reminders & Chimes",
                         subtitle = remindersSubtitle,
                         onClick = { showRemindersSheet = true }
@@ -421,6 +427,7 @@ fun GeneralScreen() {
             hasPhonePermission = hasPhonePermission ?: true,
             hasNotificationPermission = hasNotificationPermission ?: true,
             canScheduleExactAlarms = canScheduleExactAlarms ?: true,
+            canUseFullScreenIntent = canUseFullScreenIntent ?: true,
             onRequestNotificationPermission = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -439,6 +446,9 @@ fun GeneralScreen() {
             },
             onOpenExactAlarmSettings = {
                 PermissionUtils.openExactAlarmSettings(context)
+            },
+            onOpenFullScreenIntentSettings = {
+                PermissionUtils.openFullScreenIntentSettings(context)
             },
             onDismiss = { showPermissionsSheet = false }
         )
@@ -468,6 +478,8 @@ fun GeneralScreen() {
             wakeHour = wakeHour,
             wakeMinute = wakeMinute,
             bedtimeAlarmEnabled = bedtimeAlarmEnabled,
+            canUseFullScreenIntent = canUseFullScreenIntent ?: true,
+            canScheduleExactAlarms = canScheduleExactAlarms ?: true,
             customAlarmUri = customAlarmUri,
             customAlarmTitle = customAlarmTitle,
             isTestingWakeAlarm = isTestingWakeAlarm,
@@ -479,7 +491,10 @@ fun GeneralScreen() {
                     putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                     putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                     if (!customAlarmUri.isNullOrBlank()) {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(customAlarmUri))
+                        val parsed = runCatching { Uri.parse(customAlarmUri) }.getOrNull()
+                        if (parsed != null && parsed.scheme != android.content.ContentResolver.SCHEME_FILE) {
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, parsed)
+                        }
                     }
                 }
                 alarmTonePickerLauncher.launch(intent)
@@ -514,7 +529,10 @@ fun GeneralScreen() {
                     putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                     putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                     if (!customNotificationUri.isNullOrBlank()) {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(customNotificationUri))
+                        val parsed = runCatching { Uri.parse(customNotificationUri) }.getOrNull()
+                        if (parsed != null && parsed.scheme != android.content.ContentResolver.SCHEME_FILE) {
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, parsed)
+                        }
                     }
                 }
                 notificationTonePickerLauncher.launch(intent)

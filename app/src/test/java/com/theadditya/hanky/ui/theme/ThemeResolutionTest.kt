@@ -64,7 +64,7 @@ class ThemeResolutionTest {
             assertEquals(palette, ColorThemePalette.fromId(palette.id))
             assertEquals(palette, ColorThemePalette.fromId(palette.id.lowercase()))
         }
-        assertEquals(ColorThemePalette.HANKY_ORCHID, ColorThemePalette.fromId("UNKNOWN_THEME"))
+        assertEquals(ColorThemePalette.CRIMSON_EMBER, ColorThemePalette.fromId("UNKNOWN_THEME"))
     }
 
     @Test
@@ -165,5 +165,27 @@ class ThemeResolutionTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun fiveStepFontAndDisplayScaleBaselinesTarget85PercentFontAndEqualDisplayRatio() {
+        assertEquals(5, FONT_SCALE_STEPS.size)
+        assertEquals(5, DISPLAY_SCALE_STEPS.size)
+
+        // Default center stops (STEP_2 / DEFAULT): ~85% font and 1.00f equal phone display ratio
+        assertEquals(0.85f, resolveFontScaleMultiplier("STEP_2"), 0.0001f)
+        assertEquals(0.85f, resolveFontScaleMultiplier("DEFAULT"), 0.0001f)
+        assertEquals(1.00f, resolveDisplayScaleMultiplier("STEP_2"), 0.0001f)
+        assertEquals(1.00f, resolveDisplayScaleMultiplier("unknown"), 0.0001f)
+
+        // Strictly increasing across all 5 stops
+        for (i in 0 until 4) {
+            assertTrue(FONT_SCALE_STEPS[i] < FONT_SCALE_STEPS[i + 1])
+            assertTrue(DISPLAY_SCALE_STEPS[i] < DISPLAY_SCALE_STEPS[i + 1])
+        }
+
+        // Legacy string preferences map deterministically
+        assertEquals(FONT_SCALE_STEPS[1], resolveFontScaleMultiplier("SMALL"), 0.0001f)
+        assertEquals(FONT_SCALE_STEPS[4], resolveFontScaleMultiplier("LARGE"), 0.0001f)
     }
 }

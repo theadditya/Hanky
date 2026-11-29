@@ -27,544 +27,761 @@
 17    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 17-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:11:5-79
 17-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:11:22-76
-18
-19    <!-- Phone Call Interception -->
-20    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-20-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:14:5-75
-20-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:14:22-72
-21
-22    <!-- App Usage Stats for Distraction Detection -->
-23    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
-23-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:17:5-19:47
-23-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:18:9-62
-24
-25    <!-- Query installed applications for distraction selection on Android 11+ -->
-26    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-26-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:22:5-24:53
-26-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:23:9-61
-27
-28    <queries>
-28-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:26:5-31:15
-29        <intent>
-29-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:27:9-30:18
-30            <action android:name="android.intent.action.MAIN" />
-30-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:28:13-65
-30-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:28:21-62
-31
-32            <category android:name="android.intent.category.LAUNCHER" />
-32-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-73
-32-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:23-70
-33        </intent>
-34    </queries>
-35
-36    <!-- Network state check -->
-37    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-37-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:34:5-79
-37-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:34:22-76
-38    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-38-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:35:5-81
-38-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:35:22-78
-39
-40    <permission
-40-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
-41        android:name="com.theadditya.hanky.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-41-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
-42        android:protectionLevel="signature" />
-42-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
-43
-44    <uses-permission android:name="com.theadditya.hanky.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-44-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
-44-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
-45
-46    <application
-46-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:37:5-157:19
-47        android:name="com.theadditya.hanky.HankyApplication"
-47-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:38:9-41
-48        android:allowBackup="true"
-48-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:39:9-35
-49        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-49-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
-50        android:debuggable="true"
-51        android:extractNativeLibs="false"
-52        android:icon="@mipmap/ic_launcher"
-52-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:40:9-43
-53        android:label="@string/app_name"
-53-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:41:9-41
-54        android:roundIcon="@mipmap/ic_launcher_round"
-54-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:42:9-54
-55        android:supportsRtl="true"
-55-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:43:9-35
-56        android:theme="@style/Theme.Hanky" >
-56-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:44:9-43
-57        <activity
-57-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:46:9-54:20
-58            android:name="com.theadditya.hanky.MainActivity"
-58-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:47:13-41
-59            android:exported="true"
-59-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:48:13-36
-60            android:windowSoftInputMode="adjustResize" >
-60-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:49:13-55
-61            <intent-filter>
-61-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:50:13-53:29
-62                <action android:name="android.intent.action.MAIN" />
-62-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:28:13-65
-62-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:28:21-62
-63
-64                <category android:name="android.intent.category.LAUNCHER" />
-64-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-73
-64-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:23-70
-65            </intent-filter>
-66        </activity>
-67
-68        <!-- Focus Timer Foreground Service -->
-69        <service
-69-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:57:9-65:19
-70            android:name="com.theadditya.hanky.service.FocusForegroundService"
-70-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:58:13-59
-71            android:enabled="true"
-71-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:59:13-35
-72            android:exported="false"
-72-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-37
-73            android:foregroundServiceType="specialUse" >
-73-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:61:13-55
-74            <property
-74-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:62:13-64:83
-75                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-75-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:63:17-76
-76                android:value="Focus session timer and distraction enforcement" />
-76-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:64:17-80
-77        </service>
-78
-79        <!-- Morning Wake-Up Alarm Foreground Service -->
-80        <service
-80-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:68:9-76:19
-81            android:name="com.theadditya.hanky.service.WakeAlarmService"
-81-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:69:13-53
-82            android:enabled="true"
-82-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:70:13-35
-83            android:exported="false"
-83-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:71:13-37
-84            android:foregroundServiceType="specialUse" >
-84-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:72:13-55
-85            <property
-85-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:62:13-64:83
-86                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-86-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:63:17-76
-87                android:value="Scheduled morning wake-up alarm playback" />
-87-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:64:17-80
-88        </service>
-89
-90        <!-- Phone call state broadcast receiver -->
-91        <receiver
-91-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:79:9-85:20
-92            android:name="com.theadditya.hanky.service.PhoneCallReceiver"
-92-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:80:13-54
-93            android:exported="true" >
-93-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:81:13-36
-94            <intent-filter>
-94-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:82:13-84:29
-95                <action android:name="android.intent.action.PHONE_STATE" />
-95-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:83:17-76
-95-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:83:25-73
-96            </intent-filter>
-97        </receiver>
+18    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+18-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:12:5-81
+18-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:12:22-78
+19
+20    <!-- Phone Call Interception -->
+21    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+21-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:15:5-75
+21-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:15:22-72
+22
+23    <!-- App Usage Stats for Distraction Detection -->
+24    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+24-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:18:5-20:47
+24-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:19:9-62
+25
+26    <!-- Query installed applications for distraction selection on Android 11+ -->
+27    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+27-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:23:5-25:53
+27-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:24:9-61
+28
+29    <queries>
+29-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:27:5-32:15
+30        <intent>
+30-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:28:9-31:18
+31            <action android:name="android.intent.action.MAIN" />
+31-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+31-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
+32
+33            <category android:name="android.intent.category.LAUNCHER" />
+33-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+33-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+34        </intent>
+35    </queries>
+36
+37    <!-- Network state check -->
+38    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+38-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:35:5-79
+38-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:35:22-76
+39    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+39-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:36:5-81
+39-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:36:22-78
+40
+41    <permission
+41-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+42        android:name="com.theadditya.hanky.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+42-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+43        android:protectionLevel="signature" />
+43-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+44
+45    <uses-permission android:name="com.theadditya.hanky.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+45-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+45-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+46
+47    <application
+47-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:38:5-266:19
+48        android:name="com.theadditya.hanky.HankyApplication"
+48-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:39:9-41
+49        android:allowBackup="true"
+49-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:40:9-35
+50        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+50-->[androidx.core:core:1.15.0] /home/theadditya/.gradle/caches/8.13/transforms/492c56e4a68fd2dc0cc3288bf47a08e9/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+51        android:debuggable="true"
+52        android:extractNativeLibs="false"
+53        android:icon="@mipmap/ic_launcher"
+53-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:41:9-43
+54        android:label="@string/app_name"
+54-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:42:9-41
+55        android:roundIcon="@mipmap/ic_launcher_round"
+55-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:43:9-54
+56        android:supportsRtl="true"
+56-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:44:9-35
+57        android:theme="@style/Theme.Hanky" >
+57-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:45:9-43
+58        <activity
+58-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:47:9-50:58
+59            android:name="com.theadditya.hanky.MainActivity"
+59-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:48:13-41
+60            android:exported="true"
+60-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:49:13-36
+61            android:windowSoftInputMode="adjustResize" />
+61-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:50:13-55
+62
+63        <activity-alias
+63-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:118:9-129:26
+64            android:name="com.theadditya.hanky.LauncherBotanicalPine"
+64-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:119:13-50
+65            android:enabled="false"
+65-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:120:13-36
+66            android:exported="true"
+66-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:121:13-36
+67            android:icon="@mipmap/ic_launcher_botanical_pine"
+67-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:122:13-62
+68            android:roundIcon="@mipmap/ic_launcher_botanical_pine_round"
+68-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:123:13-73
+69            android:targetActivity="com.theadditya.hanky.MainActivity" >
+69-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:124:13-51
+70            <intent-filter>
+70-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-63:29
+71                <action android:name="android.intent.action.MAIN" />
+71-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+71-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
+72
+73                <category android:name="android.intent.category.LAUNCHER" />
+73-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+73-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+74            </intent-filter>
+75        </activity-alias>
+76        <activity-alias
+76-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:105:9-116:26
+77            android:name="com.theadditya.hanky.LauncherEditorialInk"
+77-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:106:13-49
+78            android:enabled="false"
+78-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:107:13-36
+79            android:exported="true"
+79-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:108:13-36
+80            android:icon="@mipmap/ic_launcher_editorial_ink"
+80-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:109:13-61
+81            android:roundIcon="@mipmap/ic_launcher_editorial_ink_round"
+81-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:110:13-72
+82            android:targetActivity="com.theadditya.hanky.MainActivity" >
+82-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:111:13-51
+83            <intent-filter>
+83-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-63:29
+84                <action android:name="android.intent.action.MAIN" />
+84-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+84-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
+85
+86                <category android:name="android.intent.category.LAUNCHER" />
+86-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+86-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+87            </intent-filter>
+88        </activity-alias>
+89        <activity-alias
+89-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:9-103:26
+90            android:name="com.theadditya.hanky.LauncherTerracotta"
+90-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:93:13-47
+91            android:enabled="false"
+91-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:94:13-36
+92            android:exported="true"
+92-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:95:13-36
+93            android:icon="@mipmap/ic_launcher_terracotta"
+93-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:96:13-58
+94            android:roundIcon="@mipmap/ic_launcher_terracotta_round"
+94-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:97:13-69
+95            android:targetActivity="com.theadditya.hanky.MainActivity" >
+95-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:98:13-51
+96            <intent-filter>
+96-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-63:29
+97                <action android:name="android.intent.action.MAIN" />
+97-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+97-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
 98
-99        <!-- Inactivity alarm receiver for unfinished-task reminders -->
-100        <receiver
-100-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:88:9-97:20
-101            android:name="com.theadditya.hanky.service.InactivityReceiver"
-101-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:89:13-55
-102            android:exported="false" >
-102-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:90:13-37
-103            <intent-filter>
-103-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:91:13-96:29
-104                <action android:name="com.theadditya.hanky.ACTION_INACTIVITY_CHECK" />
-104-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:17-87
-104-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:92:25-84
-105                <action android:name="com.theadditya.hanky.ACTION_TEST_CHIME" />
-105-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:93:17-81
-105-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:93:25-78
-106                <action android:name="com.theadditya.hanky.ACTION_DISMISS_INACTIVITY_ALERT" />
-106-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:94:17-95
-106-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:94:25-92
-107                <action android:name="com.theadditya.hanky.ACTION_SNOOZE_INACTIVITY_ALERT" />
-107-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:95:17-94
-107-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:95:25-91
-108            </intent-filter>
-109        </receiver>
-110
-111        <!-- Twice-daily planning reminder receiver when 0 tasks are planned -->
-112        <receiver
-112-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:100:9-108:20
-113            android:name="com.theadditya.hanky.service.DailyPlanningReceiver"
-113-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:101:13-58
-114            android:exported="false" >
-114-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:102:13-37
-115            <intent-filter>
-115-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:103:13-107:29
-116                <action android:name="com.theadditya.hanky.ACTION_PLANNING_CHECK" />
-116-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:104:17-85
-116-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:104:25-82
-117                <action android:name="com.theadditya.hanky.ACTION_DISMISS_PLANNING" />
-117-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:105:17-87
-117-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:105:25-84
-118                <action android:name="com.theadditya.hanky.ACTION_TEST_PLANNING" />
-118-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:106:17-84
-118-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:106:25-81
-119            </intent-filter>
-120        </receiver>
-121
-122        <!-- Bedtime wake-up alarm receiver -->
-123        <receiver
-123-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:111:9-119:20
-124            android:name="com.theadditya.hanky.service.BedtimeAlarmReceiver"
-124-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:112:13-57
-125            android:exported="false" >
-125-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:113:13-37
-126            <intent-filter>
-126-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:114:13-118:29
-127                <action android:name="com.theadditya.hanky.ACTION_BEDTIME_WAKE_ALARM" />
-127-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:115:17-89
-127-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:115:25-86
-128                <action android:name="com.theadditya.hanky.ACTION_DISMISS_BEDTIME_ALARM" />
-128-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:116:17-92
-128-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:116:25-89
-129                <action android:name="com.theadditya.hanky.ACTION_TEST_WAKE_ALARM" />
-129-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:117:17-86
-129-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:117:25-83
-130            </intent-filter>
-131        </receiver>
-132
-133        <!-- Boot receiver to reschedule alarms on reboot -->
-134        <receiver
-134-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:122:9-129:20
-135            android:name="com.theadditya.hanky.service.BootReceiver"
-135-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:123:13-49
-136            android:exported="true" >
-136-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:124:13-36
-137            <intent-filter>
-137-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:125:13-128:29
-138                <action android:name="android.intent.action.BOOT_COMPLETED" />
-138-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:126:17-79
-138-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:126:25-76
-139                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-139-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:127:17-82
-139-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:127:25-79
-140            </intent-filter>
-141        </receiver>
-142
-143        <!-- Midnight day-end rollover, streak-risk, and wind-down receiver -->
-144        <receiver
-144-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:132:9-142:20
-145            android:name="com.theadditya.hanky.service.MidnightRolloverReceiver"
-145-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:133:13-61
-146            android:exported="false" >
-146-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:134:13-37
-147            <intent-filter>
-147-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:135:13-141:29
-148                <action android:name="com.theadditya.hanky.ACTION_MIDNIGHT_ROLLOVER" />
-148-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:17-88
-148-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:25-85
-149                <action android:name="com.theadditya.hanky.ACTION_STREAK_RISK_CHECK" />
-149-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:17-88
-149-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:25-85
-150                <action android:name="com.theadditya.hanky.ACTION_WIND_DOWN_CHECK" />
-150-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:138:17-86
-150-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:138:25-83
-151                <action android:name="android.intent.action.DATE_CHANGED" />
-151-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:17-77
-151-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:25-74
-152                <action android:name="android.intent.action.TIME_SET" />
-152-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:17-73
-152-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:25-70
-153            </intent-filter>
-154        </receiver>
-155
-156        <!-- Home Screen App Widget -->
-157        <receiver
-157-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:145:9-155:20
-158            android:name="com.theadditya.hanky.widget.HankyWidgetProvider"
-158-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:146:13-55
-159            android:exported="true" >
-159-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:147:13-36
-160            <intent-filter>
-160-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:148:13-151:29
-161                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-161-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:149:17-84
-161-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:149:25-81
-162                <action android:name="com.theadditya.hanky.ACTION_UPDATE_WIDGET" />
-162-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:150:17-84
-162-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:150:25-81
-163            </intent-filter>
-164
-165            <meta-data
-165-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:152:13-154:61
-166                android:name="android.appwidget.provider"
-166-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:153:17-58
-167                android:resource="@xml/hanky_widget_info" />
-167-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:154:17-58
-168        </receiver>
-169
-170        <provider
-170-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:29:9-37:20
-171            android:name="androidx.startup.InitializationProvider"
-171-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:30:13-67
-172            android:authorities="com.theadditya.hanky.androidx-startup"
-172-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:31:13-68
-173            android:exported="false" >
-173-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:32:13-37
-174            <meta-data
-174-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:34:13-36:52
-175                android:name="androidx.work.WorkManagerInitializer"
-175-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:35:17-68
-176                android:value="androidx.startup" />
-176-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:36:17-49
-177            <meta-data
-177-->[androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
-178                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-178-->[androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
-179                android:value="androidx.startup" />
-179-->[androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
-180            <meta-data
-180-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
-181                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-181-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
-182                android:value="androidx.startup" />
-182-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
-183            <meta-data
-183-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:29:13-31:52
-184                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-184-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:30:17-85
-185                android:value="androidx.startup" />
-185-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:31:17-49
-186        </provider>
-187
-188        <service
-188-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:39:9-45:35
-189            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
-189-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:40:13-88
-190            android:directBootAware="false"
-190-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:41:13-44
-191            android:enabled="@bool/enable_system_alarm_service_default"
-191-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:42:13-72
-192            android:exported="false" />
-192-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:43:13-37
-193        <service
-193-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:46:9-52:35
-194            android:name="androidx.work.impl.background.systemjob.SystemJobService"
-194-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:47:13-84
-195            android:directBootAware="false"
-195-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:48:13-44
-196            android:enabled="@bool/enable_system_job_service_default"
-196-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:49:13-70
-197            android:exported="true"
-197-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:50:13-36
-198            android:permission="android.permission.BIND_JOB_SERVICE" />
-198-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:51:13-69
-199        <service
-199-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:53:9-59:35
-200            android:name="androidx.work.impl.foreground.SystemForegroundService"
-200-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:54:13-81
-201            android:directBootAware="false"
-201-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:55:13-44
-202            android:enabled="@bool/enable_system_foreground_service_default"
-202-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:56:13-77
-203            android:exported="false" />
-203-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:57:13-37
-204
-205        <receiver
-205-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:61:9-66:35
-206            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
-206-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:62:13-88
-207            android:directBootAware="false"
-207-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:63:13-44
-208            android:enabled="true"
-208-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:64:13-35
-209            android:exported="false" />
-209-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:65:13-37
-210        <receiver
-210-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:67:9-77:20
-211            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
-211-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:68:13-106
-212            android:directBootAware="false"
-212-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:69:13-44
-213            android:enabled="false"
-213-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:70:13-36
-214            android:exported="false" >
-214-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:71:13-37
-215            <intent-filter>
-215-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:73:13-76:29
-216                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-216-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:17-87
-216-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:25-84
-217                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-217-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:17-90
-217-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:25-87
-218            </intent-filter>
-219        </receiver>
-220        <receiver
-220-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:78:9-88:20
-221            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
-221-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:79:13-104
-222            android:directBootAware="false"
-222-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:80:13-44
-223            android:enabled="false"
-223-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:81:13-36
-224            android:exported="false" >
-224-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:82:13-37
-225            <intent-filter>
-225-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:84:13-87:29
-226                <action android:name="android.intent.action.BATTERY_OKAY" />
-226-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:17-77
-226-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:25-74
-227                <action android:name="android.intent.action.BATTERY_LOW" />
-227-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:17-76
-227-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:25-73
-228            </intent-filter>
-229        </receiver>
-230        <receiver
-230-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:89:9-99:20
-231            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
-231-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:90:13-104
-232            android:directBootAware="false"
-232-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:91:13-44
-233            android:enabled="false"
-233-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:92:13-36
-234            android:exported="false" >
-234-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:93:13-37
-235            <intent-filter>
-235-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:95:13-98:29
-236                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
-236-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:17-83
-236-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:25-80
-237                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
-237-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:17-82
-237-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:25-79
-238            </intent-filter>
-239        </receiver>
-240        <receiver
-240-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:100:9-109:20
-241            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
-241-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:101:13-103
-242            android:directBootAware="false"
-242-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:102:13-44
-243            android:enabled="false"
-243-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:103:13-36
-244            android:exported="false" >
-244-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:104:13-37
-245            <intent-filter>
-245-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:106:13-108:29
-246                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-246-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:17-79
-246-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:25-76
-247            </intent-filter>
-248        </receiver>
-249        <receiver
-249-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:110:9-121:20
-250            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
-250-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:111:13-88
-251            android:directBootAware="false"
-251-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:112:13-44
-252            android:enabled="false"
-252-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:113:13-36
-253            android:exported="false" >
-253-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:114:13-37
-254            <intent-filter>
-254-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:116:13-120:29
-255                <action android:name="android.intent.action.BOOT_COMPLETED" />
-255-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:126:17-79
-255-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:126:25-76
-256                <action android:name="android.intent.action.TIME_SET" />
-256-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:17-73
-256-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:25-70
-257                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-257-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:119:17-81
-257-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:119:25-78
+99                <category android:name="android.intent.category.LAUNCHER" />
+99-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+99-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+100            </intent-filter>
+101        </activity-alias>
+102        <activity-alias
+102-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:79:9-90:26
+103            android:name="com.theadditya.hanky.LauncherCobaltBlueprint"
+103-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:80:13-52
+104            android:enabled="false"
+104-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:81:13-36
+105            android:exported="true"
+105-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:82:13-36
+106            android:icon="@mipmap/ic_launcher_cobalt_blueprint"
+106-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:83:13-64
+107            android:roundIcon="@mipmap/ic_launcher_cobalt_blueprint_round"
+107-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:84:13-75
+108            android:targetActivity="com.theadditya.hanky.MainActivity" >
+108-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:85:13-51
+109            <intent-filter>
+109-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-63:29
+110                <action android:name="android.intent.action.MAIN" />
+110-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+110-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
+111
+112                <category android:name="android.intent.category.LAUNCHER" />
+112-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+112-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+113            </intent-filter>
+114        </activity-alias>
+115        <activity-alias
+115-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:66:9-77:26
+116            android:name="com.theadditya.hanky.LauncherVelvetPlum"
+116-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:67:13-47
+117            android:enabled="false"
+117-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:68:13-36
+118            android:exported="true"
+118-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:69:13-36
+119            android:icon="@mipmap/ic_launcher_velvet_plum"
+119-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:70:13-59
+120            android:roundIcon="@mipmap/ic_launcher_velvet_plum_round"
+120-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:71:13-70
+121            android:targetActivity="com.theadditya.hanky.MainActivity" >
+121-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:72:13-51
+122            <intent-filter>
+122-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-63:29
+123                <action android:name="android.intent.action.MAIN" />
+123-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+123-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
+124
+125                <category android:name="android.intent.category.LAUNCHER" />
+125-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+125-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+126            </intent-filter>
+127        </activity-alias> <!-- Per-theme dynamic app menu launcher icons (Volcanic Ember enabled by default) -->
+128        <activity-alias
+128-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:53:9-64:26
+129            android:name="com.theadditya.hanky.LauncherVolcanicEmber"
+129-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:54:13-50
+130            android:enabled="true"
+130-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:55:13-35
+131            android:exported="true"
+131-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:56:13-36
+132            android:icon="@mipmap/ic_launcher_volcanic_ember"
+132-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:57:13-62
+133            android:roundIcon="@mipmap/ic_launcher_volcanic_ember_round"
+133-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:58:13-73
+134            android:targetActivity="com.theadditya.hanky.MainActivity" >
+134-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:59:13-51
+135            <intent-filter>
+135-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:60:13-63:29
+136                <action android:name="android.intent.action.MAIN" />
+136-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:13-65
+136-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:29:21-62
+137
+138                <category android:name="android.intent.category.LAUNCHER" />
+138-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:13-73
+138-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:30:23-70
+139            </intent-filter>
+140        </activity-alias>
+141
+142        <!-- Full-screen lockscreen Morning Wake-Up Alarm UI -->
+143        <activity
+143-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:132:9-140:43
+144            android:name="com.theadditya.hanky.ui.alarm.WakeAlarmActivity"
+144-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:133:13-55
+145            android:excludeFromRecents="true"
+145-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:134:13-46
+146            android:exported="false"
+146-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:135:13-37
+147            android:launchMode="singleInstance"
+147-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:136:13-48
+148            android:showOnLockScreen="true"
+148-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:137:13-44
+149            android:taskAffinity=""
+149-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:138:13-36
+150            android:theme="@style/Theme.Hanky"
+150-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:139:13-47
+151            android:turnScreenOn="true" />
+151-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:140:13-40
+152
+153        <!-- Focus Timer Foreground Service -->
+154        <service
+154-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:143:9-151:19
+155            android:name="com.theadditya.hanky.service.FocusForegroundService"
+155-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:144:13-59
+156            android:enabled="true"
+156-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:145:13-35
+157            android:exported="false"
+157-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:146:13-37
+158            android:foregroundServiceType="specialUse" >
+158-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:147:13-55
+159            <property
+159-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:148:13-150:83
+160                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+160-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:149:17-76
+161                android:value="Focus session timer and distraction enforcement" />
+161-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:150:17-80
+162        </service>
+163
+164        <!-- Morning Wake-Up Alarm Foreground Service -->
+165        <service
+165-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:154:9-162:19
+166            android:name="com.theadditya.hanky.service.WakeAlarmService"
+166-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:155:13-53
+167            android:enabled="true"
+167-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:156:13-35
+168            android:exported="false"
+168-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:157:13-37
+169            android:foregroundServiceType="specialUse" >
+169-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:158:13-55
+170            <property
+170-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:148:13-150:83
+171                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+171-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:149:17-76
+172                android:value="Scheduled morning wake-up alarm playback" />
+172-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:150:17-80
+173        </service>
+174
+175        <!-- Phone call state broadcast receiver -->
+176        <receiver
+176-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:165:9-171:20
+177            android:name="com.theadditya.hanky.service.PhoneCallReceiver"
+177-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:166:13-54
+178            android:exported="true" >
+178-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:167:13-36
+179            <intent-filter>
+179-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:168:13-170:29
+180                <action android:name="android.intent.action.PHONE_STATE" />
+180-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:169:17-76
+180-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:169:25-73
+181            </intent-filter>
+182        </receiver>
+183
+184        <!-- Inactivity alarm receiver for unfinished-task reminders -->
+185        <receiver
+185-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:174:9-183:20
+186            android:name="com.theadditya.hanky.service.InactivityReceiver"
+186-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:175:13-55
+187            android:exported="false" >
+187-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:176:13-37
+188            <intent-filter>
+188-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:177:13-182:29
+189                <action android:name="com.theadditya.hanky.ACTION_INACTIVITY_CHECK" />
+189-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:178:17-87
+189-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:178:25-84
+190                <action android:name="com.theadditya.hanky.ACTION_TEST_CHIME" />
+190-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:179:17-81
+190-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:179:25-78
+191                <action android:name="com.theadditya.hanky.ACTION_DISMISS_INACTIVITY_ALERT" />
+191-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:180:17-95
+191-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:180:25-92
+192                <action android:name="com.theadditya.hanky.ACTION_SNOOZE_INACTIVITY_ALERT" />
+192-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:181:17-94
+192-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:181:25-91
+193            </intent-filter>
+194        </receiver>
+195
+196        <!-- Twice-daily planning reminder receiver when 0 tasks are planned -->
+197        <receiver
+197-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:186:9-194:20
+198            android:name="com.theadditya.hanky.service.DailyPlanningReceiver"
+198-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:187:13-58
+199            android:exported="false" >
+199-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:188:13-37
+200            <intent-filter>
+200-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:189:13-193:29
+201                <action android:name="com.theadditya.hanky.ACTION_PLANNING_CHECK" />
+201-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:190:17-85
+201-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:190:25-82
+202                <action android:name="com.theadditya.hanky.ACTION_DISMISS_PLANNING" />
+202-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:191:17-87
+202-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:191:25-84
+203                <action android:name="com.theadditya.hanky.ACTION_TEST_PLANNING" />
+203-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:192:17-84
+203-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:192:25-81
+204            </intent-filter>
+205        </receiver>
+206
+207        <!-- Bedtime wake-up alarm receiver -->
+208        <receiver
+208-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:197:9-209:20
+209            android:name="com.theadditya.hanky.service.BedtimeAlarmReceiver"
+209-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:198:13-57
+210            android:exported="false" >
+210-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:199:13-37
+211            <intent-filter>
+211-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:200:13-208:29
+212                <action android:name="com.theadditya.hanky.ACTION_BEDTIME_WAKE_ALARM" />
+212-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:201:17-89
+212-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:201:25-86
+213                <action android:name="com.theadditya.hanky.ACTION_DISMISS_BEDTIME_ALARM" />
+213-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:202:17-92
+213-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:202:25-89
+214                <action android:name="com.theadditya.hanky.ACTION_TEST_WAKE_ALARM" />
+214-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:203:17-86
+214-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:203:25-83
+215                <action android:name="com.theadditya.hanky.ACTION_SNOOZE_WAKE_ALARM" />
+215-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:204:17-88
+215-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:204:25-85
+216                <action android:name="com.theadditya.hanky.ACTION_FIRE_SNOOZE_ALARM" />
+216-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:205:17-88
+216-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:205:25-85
+217                <action android:name="com.theadditya.hanky.ACTION_CANCEL_SNOOZE_ALARM" />
+217-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:206:17-90
+217-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:206:25-87
+218                <action android:name="com.theadditya.hanky.ACTION_SILENCE_WAKE_ALARM" />
+218-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:207:17-89
+218-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:207:25-86
+219            </intent-filter>
+220        </receiver>
+221
+222        <!-- Boot / timezone / app-update receiver to reschedule alarms -->
+223        <receiver
+223-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:212:9-221:20
+224            android:name="com.theadditya.hanky.service.BootReceiver"
+224-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:213:13-49
+225            android:exported="true" >
+225-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:214:13-36
+226            <intent-filter>
+226-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:215:13-220:29
+227                <action android:name="android.intent.action.BOOT_COMPLETED" />
+227-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:216:17-79
+227-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:216:25-76
+228                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+228-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:217:17-82
+228-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:217:25-79
+229                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+229-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:218:17-81
+229-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:218:25-78
+230                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+230-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:219:17-84
+230-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:219:25-81
+231            </intent-filter>
+232        </receiver>
+233
+234        <!-- Midnight day-end rollover, streak-risk, and wind-down receiver -->
+235        <receiver
+235-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:224:9-234:20
+236            android:name="com.theadditya.hanky.service.MidnightRolloverReceiver"
+236-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:225:13-61
+237            android:exported="false" >
+237-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:226:13-37
+238            <intent-filter>
+238-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:227:13-233:29
+239                <action android:name="com.theadditya.hanky.ACTION_MIDNIGHT_ROLLOVER" />
+239-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:228:17-88
+239-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:228:25-85
+240                <action android:name="com.theadditya.hanky.ACTION_STREAK_RISK_CHECK" />
+240-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:229:17-88
+240-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:229:25-85
+241                <action android:name="com.theadditya.hanky.ACTION_WIND_DOWN_CHECK" />
+241-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:230:17-86
+241-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:230:25-83
+242                <action android:name="android.intent.action.DATE_CHANGED" />
+242-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:231:17-77
+242-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:231:25-74
+243                <action android:name="android.intent.action.TIME_SET" />
+243-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:232:17-73
+243-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:232:25-70
+244            </intent-filter>
+245        </receiver>
+246
+247        <!-- Home Screen App Widgets -->
+248        <receiver
+248-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:237:9-251:20
+249            android:name="com.theadditya.hanky.widget.HankyWidgetProvider"
+249-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:238:13-55
+250            android:exported="true"
+250-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:239:13-36
+251            android:label="Hanky Daily Focus" >
+251-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:240:13-46
+252            <intent-filter>
+252-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:241:13-247:29
+253                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+253-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:242:17-84
+253-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:242:25-81
+254                <action android:name="com.theadditya.hanky.ACTION_UPDATE_WIDGET" />
+254-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:243:17-84
+254-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:243:25-81
+255                <action android:name="com.theadditya.hanky.ACTION_WIDGET_START_TASK" />
+255-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:244:17-88
+255-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:244:25-85
+256                <action android:name="com.theadditya.hanky.ACTION_WIDGET_PAUSE_FOCUS" />
+256-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:245:17-89
+256-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:245:25-86
+257                <action android:name="com.theadditya.hanky.ACTION_WIDGET_RESUME_FOCUS" />
+257-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:246:17-90
+257-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:246:25-87
 258            </intent-filter>
-259        </receiver>
-260        <receiver
-260-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:122:9-131:20
-261            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
-261-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:123:13-99
-262            android:directBootAware="false"
-262-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:124:13-44
-263            android:enabled="@bool/enable_system_alarm_service_default"
-263-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:125:13-72
-264            android:exported="false" >
-264-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:126:13-37
-265            <intent-filter>
-265-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:128:13-130:29
-266                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
-266-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:17-98
-266-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:25-95
-267            </intent-filter>
-268        </receiver>
-269        <receiver
-269-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:132:9-142:20
-270            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
-270-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:133:13-78
-271            android:directBootAware="false"
-271-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:134:13-44
-272            android:enabled="true"
-272-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:135:13-35
-273            android:exported="true"
-273-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:136:13-36
-274            android:permission="android.permission.DUMP" >
-274-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:137:13-57
-275            <intent-filter>
-275-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:139:13-141:29
-276                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
-276-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:17-88
-276-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:25-85
-277            </intent-filter>
-278        </receiver>
-279
-280        <service
-280-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
-281            android:name="androidx.room.MultiInstanceInvalidationService"
-281-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
-282            android:directBootAware="true"
-282-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
-283            android:exported="false" />
-283-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
-284
-285        <receiver
-285-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:34:9-52:20
-286            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-286-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:35:13-76
-287            android:directBootAware="false"
-287-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:36:13-44
-288            android:enabled="true"
-288-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:37:13-35
-289            android:exported="true"
-289-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:38:13-36
-290            android:permission="android.permission.DUMP" >
-290-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:39:13-57
-291            <intent-filter>
-291-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:40:13-42:29
-292                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-292-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:17-91
-292-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:25-88
-293            </intent-filter>
-294            <intent-filter>
-294-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:43:13-45:29
-295                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-295-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:17-85
-295-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:25-82
-296            </intent-filter>
-297            <intent-filter>
-297-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:46:13-48:29
-298                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-298-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:17-88
-298-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:25-85
-299            </intent-filter>
-300            <intent-filter>
-300-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:49:13-51:29
-301                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-301-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:17-95
-301-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:25-92
-302            </intent-filter>
-303        </receiver>
-304    </application>
-305
-306</manifest>
+259
+260            <meta-data
+260-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:248:13-250:61
+261                android:name="android.appwidget.provider"
+261-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:249:17-58
+262                android:resource="@xml/hanky_widget_info" />
+262-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:250:17-58
+263        </receiver>
+264        <receiver
+264-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:253:9-264:20
+265            android:name="com.theadditya.hanky.widget.HankyCompactWidgetProvider"
+265-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:254:13-62
+266            android:exported="true"
+266-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:255:13-36
+267            android:label="Hanky Mini Focus" >
+267-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:256:13-45
+268            <intent-filter>
+268-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:257:13-260:29
+269                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+269-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:242:17-84
+269-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:242:25-81
+270                <action android:name="com.theadditya.hanky.ACTION_UPDATE_WIDGET" />
+270-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:243:17-84
+270-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:243:25-81
+271            </intent-filter>
+272
+273            <meta-data
+273-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:248:13-250:61
+274                android:name="android.appwidget.provider"
+274-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:249:17-58
+275                android:resource="@xml/hanky_compact_widget_info" />
+275-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:250:17-58
+276        </receiver>
+277
+278        <provider
+278-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:29:9-37:20
+279            android:name="androidx.startup.InitializationProvider"
+279-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:30:13-67
+280            android:authorities="com.theadditya.hanky.androidx-startup"
+280-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:31:13-68
+281            android:exported="false" >
+281-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:32:13-37
+282            <meta-data
+282-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:34:13-36:52
+283                android:name="androidx.work.WorkManagerInitializer"
+283-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:35:17-68
+284                android:value="androidx.startup" />
+284-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:36:17-49
+285            <meta-data
+285-->[androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+286                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+286-->[androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+287                android:value="androidx.startup" />
+287-->[androidx.emoji2:emoji2:1.3.0] /home/theadditya/.gradle/caches/8.13/transforms/5b72002cad112e04beff70394888aa2b/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+288            <meta-data
+288-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
+289                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+289-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
+290                android:value="androidx.startup" />
+290-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/theadditya/.gradle/caches/8.13/transforms/e1bafee32a2c535509eb4db868499339/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
+291            <meta-data
+291-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:29:13-31:52
+292                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+292-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:30:17-85
+293                android:value="androidx.startup" />
+293-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:31:17-49
+294        </provider>
+295
+296        <service
+296-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:39:9-45:35
+297            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+297-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:40:13-88
+298            android:directBootAware="false"
+298-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:41:13-44
+299            android:enabled="@bool/enable_system_alarm_service_default"
+299-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:42:13-72
+300            android:exported="false" />
+300-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:43:13-37
+301        <service
+301-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:46:9-52:35
+302            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+302-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:47:13-84
+303            android:directBootAware="false"
+303-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:48:13-44
+304            android:enabled="@bool/enable_system_job_service_default"
+304-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:49:13-70
+305            android:exported="true"
+305-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:50:13-36
+306            android:permission="android.permission.BIND_JOB_SERVICE" />
+306-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:51:13-69
+307        <service
+307-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:53:9-59:35
+308            android:name="androidx.work.impl.foreground.SystemForegroundService"
+308-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:54:13-81
+309            android:directBootAware="false"
+309-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:55:13-44
+310            android:enabled="@bool/enable_system_foreground_service_default"
+310-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:56:13-77
+311            android:exported="false" />
+311-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:57:13-37
+312
+313        <receiver
+313-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:61:9-66:35
+314            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+314-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:62:13-88
+315            android:directBootAware="false"
+315-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:63:13-44
+316            android:enabled="true"
+316-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:64:13-35
+317            android:exported="false" />
+317-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:65:13-37
+318        <receiver
+318-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:67:9-77:20
+319            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+319-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:68:13-106
+320            android:directBootAware="false"
+320-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:69:13-44
+321            android:enabled="false"
+321-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:70:13-36
+322            android:exported="false" >
+322-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:71:13-37
+323            <intent-filter>
+323-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:73:13-76:29
+324                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+324-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:17-87
+324-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:25-84
+325                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+325-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:17-90
+325-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:25-87
+326            </intent-filter>
+327        </receiver>
+328        <receiver
+328-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:78:9-88:20
+329            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+329-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:79:13-104
+330            android:directBootAware="false"
+330-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:80:13-44
+331            android:enabled="false"
+331-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:81:13-36
+332            android:exported="false" >
+332-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:82:13-37
+333            <intent-filter>
+333-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:84:13-87:29
+334                <action android:name="android.intent.action.BATTERY_OKAY" />
+334-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:17-77
+334-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:25-74
+335                <action android:name="android.intent.action.BATTERY_LOW" />
+335-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:17-76
+335-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:25-73
+336            </intent-filter>
+337        </receiver>
+338        <receiver
+338-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:89:9-99:20
+339            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+339-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:90:13-104
+340            android:directBootAware="false"
+340-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:91:13-44
+341            android:enabled="false"
+341-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:92:13-36
+342            android:exported="false" >
+342-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:93:13-37
+343            <intent-filter>
+343-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:95:13-98:29
+344                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+344-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:17-83
+344-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:25-80
+345                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+345-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:17-82
+345-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:25-79
+346            </intent-filter>
+347        </receiver>
+348        <receiver
+348-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:100:9-109:20
+349            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+349-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:101:13-103
+350            android:directBootAware="false"
+350-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:102:13-44
+351            android:enabled="false"
+351-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:103:13-36
+352            android:exported="false" >
+352-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:104:13-37
+353            <intent-filter>
+353-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:106:13-108:29
+354                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+354-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:17-79
+354-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:25-76
+355            </intent-filter>
+356        </receiver>
+357        <receiver
+357-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:110:9-121:20
+358            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+358-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:111:13-88
+359            android:directBootAware="false"
+359-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:112:13-44
+360            android:enabled="false"
+360-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:113:13-36
+361            android:exported="false" >
+361-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:114:13-37
+362            <intent-filter>
+362-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:116:13-120:29
+363                <action android:name="android.intent.action.BOOT_COMPLETED" />
+363-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:216:17-79
+363-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:216:25-76
+364                <action android:name="android.intent.action.TIME_SET" />
+364-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:232:17-73
+364-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:232:25-70
+365                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+365-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:218:17-81
+365-->/home/theadditya/Hanky/app/src/main/AndroidManifest.xml:218:25-78
+366            </intent-filter>
+367        </receiver>
+368        <receiver
+368-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:122:9-131:20
+369            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+369-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:123:13-99
+370            android:directBootAware="false"
+370-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:124:13-44
+371            android:enabled="@bool/enable_system_alarm_service_default"
+371-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:125:13-72
+372            android:exported="false" >
+372-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:126:13-37
+373            <intent-filter>
+373-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:128:13-130:29
+374                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+374-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:17-98
+374-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:25-95
+375            </intent-filter>
+376        </receiver>
+377        <receiver
+377-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:132:9-142:20
+378            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+378-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:133:13-78
+379            android:directBootAware="false"
+379-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:134:13-44
+380            android:enabled="true"
+380-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:135:13-35
+381            android:exported="true"
+381-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:136:13-36
+382            android:permission="android.permission.DUMP" >
+382-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:137:13-57
+383            <intent-filter>
+383-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:139:13-141:29
+384                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+384-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:17-88
+384-->[androidx.work:work-runtime:2.10.0] /home/theadditya/.gradle/caches/8.13/transforms/c2ee8ea9c9eaec41e330d7e8c14e0b1f/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:25-85
+385            </intent-filter>
+386        </receiver>
+387
+388        <service
+388-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+389            android:name="androidx.room.MultiInstanceInvalidationService"
+389-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+390            android:directBootAware="true"
+390-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+391            android:exported="false" />
+391-->[androidx.room:room-runtime:2.6.1] /home/theadditya/.gradle/caches/8.13/transforms/612c27f3d2087e8267ecd1d65075ee13/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+392
+393        <receiver
+393-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:34:9-52:20
+394            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+394-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:35:13-76
+395            android:directBootAware="false"
+395-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:36:13-44
+396            android:enabled="true"
+396-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:37:13-35
+397            android:exported="true"
+397-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:38:13-36
+398            android:permission="android.permission.DUMP" >
+398-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:39:13-57
+399            <intent-filter>
+399-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:40:13-42:29
+400                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+400-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:17-91
+400-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:25-88
+401            </intent-filter>
+402            <intent-filter>
+402-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:43:13-45:29
+403                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+403-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:17-85
+403-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:25-82
+404            </intent-filter>
+405            <intent-filter>
+405-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:46:13-48:29
+406                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+406-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:17-88
+406-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:25-85
+407            </intent-filter>
+408            <intent-filter>
+408-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:49:13-51:29
+409                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+409-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:17-95
+409-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/theadditya/.gradle/caches/8.13/transforms/903feef0c01d8bf3328a2438fddc67a5/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:25-92
+410            </intent-filter>
+411        </receiver>
+412    </application>
+413
+414</manifest>

@@ -111,6 +111,7 @@ class MidnightRolloverReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_MIDNIGHT_ROLLOVER, Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED -> {
                         scheduleMidnightRollover(context)
+                        BedtimeAlarmManager.scheduleWakeAlarm(context)
                         val result = repo.finalizePastDaysIfNeeded()
                         if (result != null && prefs.cachedIsLoggedIn) {
                             NotificationDispatcher.postDayRolloverSummary(context, result)

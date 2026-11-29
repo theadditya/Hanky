@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Neo-Brutalist typographic hierarchy: heavy, tight-tracked display headlines
+ * Clean, modern typographic hierarchy: bold, tight-tracked display headlines
  * paired with crisp, legible sans-serif body text and tabular numerals.
  */
 val Typography = Typography(

@@ -54,10 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -76,6 +73,9 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.theadditya.hanky.service.MidnightStreakWorker
 import com.theadditya.hanky.ui.components.HankyEaseOut
+import com.theadditya.hanky.ui.components.build3DBevelBorderBrush
+import com.theadditya.hanky.ui.components.card3DSurfaceLighting
+import com.theadditya.hanky.ui.components.resolve3DShadowColor
 import com.theadditya.hanky.ui.navigation.Screen
 import com.theadditya.hanky.ui.screens.auth.AuthScreen
 import com.theadditya.hanky.ui.screens.focus.DedicatedFocusScreen
@@ -137,6 +137,29 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         triggerMidnightCatchUp()
+        com.theadditya.hanky.widget.HankyWidgetRenderer.updateAllWidgets(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) {
+            lifecycleScope.launch(Dispatchers.Default) {
+                val prefs = HankyApplication.instance.preferencesManager
+                kotlinx.coroutines.withTimeoutOrNull(150L) {
+                    prefs.awaitInitialBackfill()
+                }
+                val activeTheme = prefs.cachedColorTheme
+                if (prefs.hasPendingLauncherIconSync() ||
+                    com.theadditya.hanky.ui.theme.LauncherIconManager.needsSync(applicationContext, activeTheme)
+                ) {
+                    prefs.clearPendingLauncherIconSync()
+                    com.theadditya.hanky.ui.theme.LauncherIconManager.syncLauncherIcon(
+                        applicationContext,
+                        activeTheme
+                    )
+                }
+            }
+        }
     }
 
     private fun triggerMidnightCatchUp() {
@@ -180,10 +203,12 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch(Dispatchers.Default) {
             scheduleMidnightStreakWorker()
+            scheduleBadgeTargetWorker()
             com.theadditya.hanky.service.MidnightRolloverReceiver.scheduleAll(this@MainActivity)
             com.theadditya.hanky.service.InactivityReminderManager.ensureInactivityAlarmScheduled(this@MainActivity)
             com.theadditya.hanky.service.DailyPlanningReminderManager.scheduleNextPlanningReminder(this@MainActivity)
             com.theadditya.hanky.service.BedtimeAlarmManager.scheduleWakeAlarm(this@MainActivity)
+            com.theadditya.hanky.service.BedtimeAlarmManager.restorePendingSnoozeIfNeeded(this@MainActivity)
         }
         handleNotificationIntent(intent)
 
@@ -264,6 +289,18 @@ class MainActivity : ComponentActivity() {
             "MidnightStreakEvaluation",
             ExistingPeriodicWorkPolicy.KEEP,
             midnightWorkRequest
+        )
+    }
+
+    private fun scheduleBadgeTargetWorker() {
+        val workRequest = PeriodicWorkRequestBuilder<com.theadditya.hanky.service.BadgeTargetWorker>(
+            24, TimeUnit.HOURS
+        ).build()
+
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "PeriodicBadgeTargetCheck",
+            ExistingPeriodicWorkPolicy.KEEP,
+            workRequest
         )
     }
 }
@@ -438,10 +475,13 @@ fun MainTabsPagerScreen(
             }
         }
 
+        val unseenBadgeCount by HankyApplication.instance.repository.unseenBadgeCountState.collectAsState()
+
         HankyBottomNavigationBar(
             selectedIndex = activeTabIndex,
             onSelectTab = ::selectTab,
             items = bottomNavItems,
+            showProfileDot = unseenBadgeCount > 0,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -455,59 +495,31 @@ private fun HankyBottomNavigationBar(
     selectedIndex: Int,
     onSelectTab: (Int) -> Unit,
     items: List<BottomNavItem>,
+    showProfileDot: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
     val colors = LocalHankyColors.current
-    val dockShape = RoundedCornerShape(26.dp)
-    val glassBaseBrush = remember(colors) {
-        Brush.verticalGradient(
-            colors = listOf(
-                colors.glassSurface,
-                colors.background.copy(alpha = if (colors.isDark) 0.80f else 0.70f)
-            )
-        )
-    }
-    val glassSheenBrush = remember(colors) {
-        Brush.linearGradient(
-            colors = listOf(
-                colors.glassTint,
-                Color.Transparent,
-                colors.secondary.copy(alpha = if (colors.isDark) 0.12f else 0.06f)
-            )
-        )
-    }
-    val glassBorderBrush = remember(colors) {
-        Brush.verticalGradient(
-            colors = listOf(
-                colors.glassBorderHighlight,
-                colors.neoBorder.copy(alpha = 0.50f)
-            )
-        )
-    }
-    val floatingShadowColor = remember(colors) {
-        if (colors.isDark) Color.Black.copy(alpha = 0.52f)
-        else colors.neoBorder.copy(alpha = 0.14f)
-    }
+    val dockShape = RoundedCornerShape(24.dp)
+    val dockShadowColor = remember(colors) { resolve3DShadowColor(colors) }
+    val dockBorderBrush = remember(colors) { build3DBevelBorderBrush(colors) }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .drawBehind {
-                val r = 26.dp.toPx()
-                drawRoundRect(
-                    color = floatingShadowColor,
-                    topLeft = Offset(0f, 5.dp.toPx()),
-                    size = size,
-                    cornerRadius = CornerRadius(r, r)
-                )
-            }
+            .height(62.dp)
+            .shadow(
+                elevation = 10.dp,
+                shape = dockShape,
+                clip = false,
+                ambientColor = dockShadowColor,
+                spotColor = dockShadowColor
+            )
             .clip(dockShape)
-            .background(glassBaseBrush)
-            .background(glassSheenBrush)
-            .border(BorderStroke(1.25.dp, glassBorderBrush), dockShape)
-            .padding(horizontal = 6.dp, vertical = 6.dp)
+            .background(colors.surface)
+            .card3DSurfaceLighting(isDark = colors.isDark)
+            .border(BorderStroke(1.dp, dockBorderBrush), dockShape)
+            .padding(horizontal = 6.dp, vertical = 5.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -523,13 +535,13 @@ private fun HankyBottomNavigationBar(
                     animationSpec = tween(durationMillis = 80),
                     label = "tabPressAlpha"
                 )
-                val pillShape = RoundedCornerShape(20.dp)
+                val pillShape = RoundedCornerShape(18.dp)
                 val pillBg = if (isSelected) {
-                    colors.primary.copy(alpha = if (colors.isDark) 0.24f else 0.15f)
+                    colors.primary.copy(alpha = if (colors.isDark) 0.20f else 0.12f)
                 } else {
                     Color.Transparent
                 }
-                val iconTint = if (isSelected) colors.primary else colors.textSecondary
+                val iconTint = if (isSelected) colors.primary else colors.primary.copy(alpha = 0.55f)
                 val labelColor = if (isSelected) colors.textPrimary else colors.textSecondary
 
                 Column(
@@ -541,7 +553,7 @@ private fun HankyBottomNavigationBar(
                         .background(pillBg)
                         .then(
                             if (isSelected) {
-                                Modifier.border(1.dp, colors.primary.copy(alpha = 0.45f), pillShape)
+                                Modifier.border(0.75.dp, colors.primary.copy(alpha = 0.38f), pillShape)
                             } else {
                                 Modifier
                             }
@@ -558,17 +570,27 @@ private fun HankyBottomNavigationBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(
-                        imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                        contentDescription = item.label,
-                        tint = iconTint,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(
+                            imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = item.label,
+                            tint = iconTint,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        if (showProfileDot && item.screen == Screen.Profile) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(colors.successTone)
+                            )
+                        }
+                    }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = item.label,
                         fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = labelColor,
                         maxLines = 1
                     )

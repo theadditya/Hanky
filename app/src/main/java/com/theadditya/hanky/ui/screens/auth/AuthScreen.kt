@@ -21,7 +21,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,17 +38,17 @@ import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.R
 import com.theadditya.hanky.data.security.SecurityUtils
 import com.theadditya.hanky.ui.components.ForgotPasswordDialog
+import com.theadditya.hanky.ui.components.HankyButton
 import com.theadditya.hanky.ui.components.HankyCard
 import com.theadditya.hanky.ui.components.HankyEaseOut
-import com.theadditya.hanky.ui.components.HankyNeoButton
 import com.theadditya.hanky.ui.components.HankyPillChip
-import com.theadditya.hanky.ui.components.HankyThemedLogo
+import com.theadditya.hanky.ui.components.HankyThemeImageLogo
 import com.theadditya.hanky.ui.components.PasswordStrengthIndicator
 import com.theadditya.hanky.ui.components.TermsAndPolicyDialog
 import com.theadditya.hanky.ui.components.hankyAmbientBackground
 import com.theadditya.hanky.ui.components.hankyInteractive
 import com.theadditya.hanky.ui.components.hankyTextFieldColors
-import com.theadditya.hanky.ui.components.neoBrutalShadow
+import com.theadditya.hanky.ui.components.resolve3DShadowColor
 import com.theadditya.hanky.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -88,10 +92,26 @@ fun AuthScreen(
         )
     }
 
+    val authColors = LocalHankyColors.current
     Column(
         modifier = Modifier
             .fillMaxSize()
             .hankyAmbientBackground()
+            .drawBehind {
+                val c = Offset(size.width / 2f, 92.dp.toPx())
+                drawCircle(
+                    color = authColors.primary.copy(alpha = if (authColors.isDark) 0.12f else 0.08f),
+                    radius = 72.dp.toPx(),
+                    center = c,
+                    style = Stroke(width = 1.dp.toPx())
+                )
+                drawCircle(
+                    color = authColors.secondary.copy(alpha = if (authColors.isDark) 0.08f else 0.05f),
+                    radius = 104.dp.toPx(),
+                    center = c,
+                    style = Stroke(width = 0.85.dp.toPx())
+                )
+            }
             .systemBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
@@ -100,11 +120,9 @@ fun AuthScreen(
     ) {
         Spacer(modifier = Modifier.height(10.dp))
 
-        HankyThemedLogo(
+        HankyThemeImageLogo(
             contentDescription = "Hanky Logo",
-            showShadow = true,
-            useGradient = true,
-            modifier = Modifier.size(72.dp)
+            modifier = Modifier.size(74.dp)
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -126,13 +144,15 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(22.dp))
 
-        // Neo-Brutalist Segmented Switch
+        // Modern Segmented Switch
+        val switchColors = LocalHankyColors.current
+        val tabShadow = resolve3DShadowColor(switchColors)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(NeoInset)
-                .border(NeoBrutalTokens.BorderWidth, NeoBorder, RoundedCornerShape(14.dp))
+                .border(Card3DTokens.SubtleBorderWidth, DividerColor.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -152,14 +172,13 @@ fun AuthScreen(
                     .weight(1f)
                     .then(
                         if (isLoginTab) {
-                            Modifier
-                                .padding(end = 2.dp, bottom = 2.dp)
-                                .neoBrutalShadow(
-                                    shadowColor = NeoShadow,
-                                    offsetX = 2.dp,
-                                    offsetY = 2.dp,
-                                    cornerRadius = 10.dp
-                                )
+                            Modifier.shadow(
+                                elevation = 3.dp,
+                                shape = RoundedCornerShape(10.dp),
+                                clip = false,
+                                ambientColor = tabShadow,
+                                spotColor = tabShadow
+                            )
                         } else Modifier
                     )
                     .hankyInteractive(cornerRadius = 10.dp, pressScale = 0.97f) {
@@ -168,7 +187,7 @@ fun AuthScreen(
                     }
                     .background(loginBg)
                     .then(
-                        if (isLoginTab) Modifier.border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(10.dp))
+                        if (isLoginTab) Modifier.border(Card3DTokens.SubtleBorderWidth, DividerColor.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
                         else Modifier
                     )
                     .padding(vertical = 10.dp),
@@ -187,14 +206,13 @@ fun AuthScreen(
                     .weight(1f)
                     .then(
                         if (!isLoginTab) {
-                            Modifier
-                                .padding(end = 2.dp, bottom = 2.dp)
-                                .neoBrutalShadow(
-                                    shadowColor = NeoShadow,
-                                    offsetX = 2.dp,
-                                    offsetY = 2.dp,
-                                    cornerRadius = 10.dp
-                                )
+                            Modifier.shadow(
+                                elevation = 3.dp,
+                                shape = RoundedCornerShape(10.dp),
+                                clip = false,
+                                ambientColor = tabShadow,
+                                spotColor = tabShadow
+                            )
                         } else Modifier
                     )
                     .hankyInteractive(cornerRadius = 10.dp, pressScale = 0.97f) {
@@ -203,7 +221,7 @@ fun AuthScreen(
                     }
                     .background(signupBg)
                     .then(
-                        if (!isLoginTab) Modifier.border(NeoBrutalTokens.SubtleBorderWidth, NeoBorder, RoundedCornerShape(10.dp))
+                        if (!isLoginTab) Modifier.border(Card3DTokens.SubtleBorderWidth, DividerColor.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
                         else Modifier
                     )
                     .padding(vertical = 10.dp),
@@ -292,7 +310,7 @@ fun AuthScreen(
                                 successMessage = null
                             },
                             label = { Text("Email or Username") },
-                            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = TextSecondary) },
+                            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = HankyIconTint) },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             colors = hankyTextFieldColors(),
@@ -309,13 +327,13 @@ fun AuthScreen(
                                 successMessage = null
                             },
                             label = { Text("Password") },
-                            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary) },
+                            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                             trailingIcon = {
                                 IconButton(onClick = { showLoginPassword = !showLoginPassword }) {
                                     Icon(
                                         if (showLoginPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                         contentDescription = null,
-                                        tint = TextSecondary
+                                        tint = HankyIconTint
                                     )
                                 }
                             },
@@ -342,7 +360,7 @@ fun AuthScreen(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        HankyNeoButton(
+                        HankyButton(
                             onClick = {
                                 scope.launch {
                                     isLoading = true
@@ -414,7 +432,7 @@ fun AuthScreen(
                                 errorMessage = null
                             },
                             label = { Text("Email") },
-                            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = TextSecondary) },
+                            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = HankyIconTint) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
@@ -429,7 +447,7 @@ fun AuthScreen(
                                 errorMessage = null
                             },
                             label = { Text("Username") },
-                            leadingIcon = { Icon(Icons.Default.AlternateEmail, contentDescription = null, tint = TextSecondary) },
+                            leadingIcon = { Icon(Icons.Default.AlternateEmail, contentDescription = null, tint = HankyIconTint) },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             colors = hankyTextFieldColors(),
@@ -443,13 +461,13 @@ fun AuthScreen(
                                 errorMessage = null
                             },
                             label = { Text("Password") },
-                            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = TextSecondary) },
+                            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = HankyIconTint) },
                             trailingIcon = {
                                 IconButton(onClick = { showSignupPassword = !showSignupPassword }) {
                                     Icon(
                                         if (showSignupPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                         contentDescription = null,
-                                        tint = TextSecondary
+                                        tint = HankyIconTint
                                     )
                                 }
                             },
@@ -520,7 +538,7 @@ fun AuthScreen(
                             value = signupAccountabilityPartner,
                             onValueChange = { signupAccountabilityPartner = it },
                             label = { Text("Partner Email (Optional)") },
-                            leadingIcon = { Icon(Icons.Default.Security, contentDescription = null, tint = TextSecondary) },
+                            leadingIcon = { Icon(Icons.Default.Security, contentDescription = null, tint = HankyIconTint) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
@@ -555,16 +573,16 @@ fun AuthScreen(
                             )
                         }
 
-                        HankyNeoButton(
+                        HankyButton(
                             onClick = {
                                 if (!acceptedTerms) {
                                     errorMessage = "Please accept the Terms & Policy to register."
-                                    return@HankyNeoButton
+                                    return@HankyButton
                                 }
                                 val passValidation = SecurityUtils.validatePassword(signupPassword)
                                 if (!passValidation.isValid) {
                                     errorMessage = "Password must be 8+ characters with uppercase, lowercase, number, and symbol."
-                                    return@HankyNeoButton
+                                    return@HankyButton
                                 }
 
                                 val ageInt = signupAgeText.toIntOrNull() ?: 21
@@ -609,7 +627,7 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        HankyNeoButton(
+        HankyButton(
             onClick = {
                 scope.launch {
                     val existing = repo.getActiveUserSync()

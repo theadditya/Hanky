@@ -1,6 +1,7 @@
 package com.theadditya.hanky.ui.screens.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,9 +20,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -30,8 +37,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.theadditya.hanky.HankyApplication
 import com.theadditya.hanky.data.model.ActivityEntity
 import com.theadditya.hanky.data.repository.HankyRepository
+import com.theadditya.hanky.ui.components.HankyButton
 import com.theadditya.hanky.ui.components.HankyCard
-import com.theadditya.hanky.ui.components.HankyNeoButton
 import com.theadditya.hanky.ui.components.HankyPillChip
 import com.theadditya.hanky.ui.components.HankySectionHeader
 import com.theadditya.hanky.ui.components.hankyAmbientBackground
@@ -131,41 +138,122 @@ fun HistoryScreen() {
             }
         }
 
-        // Summary Strip
+        // Hero Summary Plaque
         item(key = "history_summary") {
-            HankyCard(cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
-                Row(
+            val colors = LocalHankyColors.current
+            val totalResolved = (totalCompleted + totalIncomplete).coerceAtLeast(1)
+            val completedRatio = (totalCompleted.toFloat() / totalResolved.toFloat()).coerceIn(0f, 1f)
+            HankyCard(
+                cornerRadius = 18.dp,
+                borderColor = colors.primary.copy(alpha = 0.30f),
+                elevation = 8.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 14.dp, horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                        .drawBehind {
+                            val arcCenter = Offset(size.width * 0.94f, size.height * 0.12f)
+                            drawCircle(
+                                color = colors.primary.copy(alpha = if (colors.isDark) 0.10f else 0.06f),
+                                radius = size.width * 0.28f,
+                                center = arcCenter,
+                                style = Stroke(width = 1.dp.toPx())
+                            )
+                        }
                 ) {
-                    SummaryStatColumn(
-                        value = "$totalCompleted",
-                        label = "Done",
-                        valueColor = AccentGreen
+                    // 2.5dp Top Brand Gradient Bar
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(2.5.dp)
+                            .background(colors.brandGradient)
                     )
-                    VerticalDivider(modifier = Modifier.height(28.dp), color = DividerColor)
-                    SummaryStatColumn(
-                        value = "$totalIncomplete",
-                        label = "Missed",
-                        valueColor = if (totalIncomplete > 0) AccentRed else TextSecondary
-                    )
-                    VerticalDivider(modifier = Modifier.height(28.dp), color = DividerColor)
-                    val hours = totalFocusMinutes / 60
-                    val mins = totalFocusMinutes % 60
-                    SummaryStatColumn(
-                        value = if (hours > 0) "${hours}h ${mins}m" else "${mins}m",
-                        label = "Focused",
-                        valueColor = AccentOrange
-                    )
-                    VerticalDivider(modifier = Modifier.height(28.dp), color = DividerColor)
-                    SummaryStatColumn(
-                        value = "${totalPenaltyMinutes}m",
-                        label = "Penalties",
-                        valueColor = if (totalPenaltyMinutes > 0) AccentRed else TextSecondary
-                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 11.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SummaryStatWell(
+                            value = "$totalCompleted",
+                            label = "Done",
+                            valueColor = AccentGreen,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SummaryStatWell(
+                            value = "$totalIncomplete",
+                            label = "Missed",
+                            valueColor = if (totalIncomplete > 0) AccentRed else TextSecondary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        val hours = totalFocusMinutes / 60
+                        val mins = totalFocusMinutes % 60
+                        SummaryStatWell(
+                            value = if (hours > 0) "${hours}h ${mins}m" else "${mins}m",
+                            label = "Focused",
+                            valueColor = AccentOrange,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SummaryStatWell(
+                            value = "${totalPenaltyMinutes}m",
+                            label = "Penalties",
+                            valueColor = if (totalPenaltyMinutes > 0) AccentRed else TextSecondary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    if (totalCompleted + totalIncomplete > 0) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp)
+                                .padding(bottom = 10.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(NeoInset.copy(alpha = 0.45f))
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Completion rate",
+                                color = TextSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(64.dp)
+                                        .height(5.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(DividerColor.copy(alpha = 0.55f))
+                                ) {
+                                    if (completedRatio > 0f) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(completedRatio)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(colors.brandGradient)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "${(completedRatio * 100).toInt()}%",
+                                    color = TextPrimary,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    style = TextStyle(fontFeatureSettings = "tnum")
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -257,7 +345,7 @@ fun HistoryScreen() {
 
             if (!showAllHistory && filteredTasks.size > 100) {
                 item(key = "history_show_all") {
-                    HankyNeoButton(
+                    HankyButton(
                         onClick = { showAllHistory = true },
                         containerColor = SurfaceDark,
                         contentColor = AccentOrange,
@@ -281,25 +369,35 @@ fun HistoryScreen() {
 }
 
 @Composable
-private fun SummaryStatColumn(
+private fun SummaryStatWell(
     value: String,
     label: String,
-    valueColor: androidx.compose.ui.graphics.Color
+    valueColor: Color,
+    modifier: Modifier = Modifier
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(11.dp))
+            .background(NeoInset.copy(alpha = 0.55f))
+            .border(0.75.dp, DividerColor.copy(alpha = 0.55f), RoundedCornerShape(11.dp))
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
             text = value,
-            fontSize = 18.sp,
+            fontSize = 16.5.sp,
             fontWeight = FontWeight.Bold,
             color = valueColor,
+            maxLines = 1,
             style = TextStyle(fontFeatureSettings = "tnum")
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
-            fontSize = 11.5.sp,
+            fontSize = 10.5.sp,
             fontWeight = FontWeight.Medium,
-            color = TextSecondary
+            color = TextSecondary,
+            maxLines = 1
         )
     }
 }
@@ -310,100 +408,130 @@ fun HistoryTaskItemCard(
     modifier: Modifier = Modifier
 ) {
     val isDone = task.isCompleted
+    val colors = LocalHankyColors.current
 
     HankyCard(
         modifier = modifier.fillMaxWidth(),
-        containerColor = SurfaceDark,
+        containerColor = if (isDone) colors.cardSelected else SurfaceDark,
+        elevation = if (isDone) 4.dp else Card3DTokens.CardElevation,
         cornerRadius = 16.dp
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = task.title,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary,
-                    fontSize = 15.5.sp,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 10.dp)
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = if (isDone) Icons.Default.CheckCircle else Icons.Default.Cancel,
-                        contentDescription = null,
-                        tint = if (isDone) AccentGreen else AccentRed,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isDone) "Done" else "Missed",
-                        color = if (isDone) AccentGreen else AccentRed,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(start = 8.dp, top = 14.dp, bottom = 14.dp)
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(if (isDone) colors.successTone else AccentRed.copy(alpha = 0.78f))
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 11.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = task.category,
+                        text = task.title,
+                        fontWeight = FontWeight.Normal,
+                        color = if (isDone) TextPrimary.copy(alpha = 0.78f) else TextPrimary.copy(alpha = 0.92f),
+                        fontSize = 14.5.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp)
+                    )
+
+                    val badgeTint = if (isDone) AccentGreen else AccentRed
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(badgeTint.copy(alpha = 0.14f))
+                            .border(0.75.dp, badgeTint.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isDone) Icons.Default.CheckCircle else Icons.Default.Cancel,
+                            contentDescription = null,
+                            tint = badgeTint,
+                            modifier = Modifier.size(13.5.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (isDone) "Done" else "Missed",
+                            color = badgeTint,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = task.category,
+                            color = TextSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Normal
+                        )
+                        Text("·", color = TextMuted, fontSize = 12.sp)
+                        Icon(
+                            imageVector = if (task.requiresOffline) Icons.Default.WifiOff else Icons.Default.Wifi,
+                            contentDescription = null,
+                            tint = HankyIconTint,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = if (task.requiresOffline) "Offline" else "Online",
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    Text(
+                        text = "${task.elapsedSeconds / 60}m / ${task.targetSeconds / 60}m",
                         color = TextSecondary,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text("·", color = TextMuted, fontSize = 12.sp)
-                    Icon(
-                        imageVector = if (task.requiresOffline) Icons.Default.WifiOff else Icons.Default.Wifi,
-                        contentDescription = null,
-                        tint = if (task.requiresOffline) AccentOrange else AccentBlue,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Text(
-                        text = if (task.requiresOffline) "Offline" else "Online",
-                        color = TextSecondary,
-                        fontSize = 12.sp
+                        style = TextStyle(fontFeatureSettings = "tnum")
                     )
                 }
 
-                Text(
-                    text = "${task.elapsedSeconds / 60}m / ${task.targetSeconds / 60}m",
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    style = TextStyle(fontFeatureSettings = "tnum")
-                )
-            }
-
-            if (task.penaltySeconds > 0) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = AccentRed,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "+${task.penaltySeconds / 60}m distraction penalty",
-                        color = AccentRed,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                if (task.penaltySeconds > 0) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = AccentRed,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "+${task.penaltySeconds / 60}m distraction penalty",
+                            color = AccentRed,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Normal
+                        )
+                    }
                 }
             }
         }

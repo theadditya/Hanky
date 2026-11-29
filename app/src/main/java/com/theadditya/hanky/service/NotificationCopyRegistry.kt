@@ -64,7 +64,9 @@ enum class NotificationCategory(val label: String) {
     GOAL_80_REACHED("80% Milestone"),
     DAY_ROLLOVER_SUMMARY("Day Rollover"),
     BEDTIME_WIND_DOWN("Wind Down"),
-    TASK_COMPLETED("Task Completed")
+    TASK_COMPLETED("Task Completed"),
+    BADGE_UNLOCKED("Badge Unlocked"),
+    BADGE_TARGET("Badge Target")
 }
 
 /**
@@ -641,6 +643,60 @@ object NotificationCopyRegistry {
         return pickRotating("completed_${concrete.id}", pool, seed)
     }
 
+    fun getBadgeUnlockedCopy(
+        persona: NotificationPersona,
+        badgeTitle: String,
+        snapshotText: String,
+        seed: Long = System.nanoTime()
+    ): NotificationCopy {
+        val concrete = resolveConcretePersona(persona, "badge_unlocked", seed)
+        val detail = if (snapshotText.isNotBlank()) snapshotText else "New milestone archived on your profile."
+        val pool = when (concrete) {
+            NotificationPersona.SHARP_PRO -> listOf(
+                NotificationCopy("Badge Unlocked: $badgeTitle", detail),
+                NotificationCopy("Earned · $badgeTitle", "$detail Open Profile to inspect it.")
+            )
+            NotificationPersona.WITTY_COACH -> listOf(
+                NotificationCopy("New Trophy · $badgeTitle", "$detail Your focus ledger just leveled up.")
+            )
+            NotificationPersona.DRILL_SERGEANT -> listOf(
+                NotificationCopy("$badgeTitle Secured", "$detail Keep stacking proof, not excuses.")
+            )
+            NotificationPersona.CALM_MENTOR -> listOf(
+                NotificationCopy("Milestone Reached · $badgeTitle", "$detail Steady discipline compounds quietly.")
+            )
+            NotificationPersona.DYNAMIC_SHUFFLE -> emptyList()
+        }
+        return pickRotating("badge_unlocked_${concrete.id}", pool, seed)
+    }
+
+    fun getBadgeTargetCopy(
+        persona: NotificationPersona,
+        badgeTitle: String,
+        progressLabel: String,
+        criteriaHint: String,
+        seed: Long = System.nanoTime()
+    ): NotificationCopy {
+        val concrete = resolveConcretePersona(persona, "badge_target", seed)
+        val pool = when (concrete) {
+            NotificationPersona.SHARP_PRO -> listOf(
+                NotificationCopy("Next Badge Target: $badgeTitle", "Progress: $progressLabel. $criteriaHint"),
+                NotificationCopy("$badgeTitle Within Reach", "Current pace: $progressLabel. Stay locked in.")
+            )
+            NotificationPersona.WITTY_COACH -> listOf(
+                NotificationCopy("Target in Sight: $badgeTitle", "$progressLabel logged so far. $criteriaHint")
+            )
+            NotificationPersona.DRILL_SERGEANT -> listOf(
+                NotificationCopy("Finish $badgeTitle", "Standing at $progressLabel. $criteriaHint")
+            )
+            NotificationPersona.CALM_MENTOR -> listOf(
+                NotificationCopy("Badge Check-In · $badgeTitle", "You are at $progressLabel. $criteriaHint")
+            )
+            NotificationPersona.DYNAMIC_SHUFFLE -> emptyList()
+        }
+        return pickRotating("badge_target_${concrete.id}", pool, seed)
+    }
+
     /**
      * Returns sample items across all notification types (used for unit verification).
      */
@@ -654,7 +710,7 @@ object NotificationCopyRegistry {
             NotificationCategory.INACTIVITY to getInactivityCopy(
                 samplePersona,
                 taskTitle = "System Architecture",
-                unfinishedCount = 2,
+                unfinishedCount = 3 - 1,
                 remainingDayText = "5h 20m left",
                 seed = 0L
             ),
@@ -708,6 +764,19 @@ object NotificationCopyRegistry {
                 samplePersona,
                 taskTitle = "System Architecture",
                 elapsedMinutes = 60,
+                seed = 0L
+            ),
+            NotificationCategory.BADGE_UNLOCKED to getBadgeUnlockedCopy(
+                samplePersona,
+                badgeTitle = "Weekly Lock-In",
+                snapshotText = "7-day focus streak reached",
+                seed = 0L
+            ),
+            NotificationCategory.BADGE_TARGET to getBadgeTargetCopy(
+                samplePersona,
+                badgeTitle = "10-Hour Block",
+                progressLabel = "8.2h / 10h",
+                criteriaHint = "Accumulate 10 total hours of logged focus across all tasks.",
                 seed = 0L
             )
         )

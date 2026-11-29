@@ -11,6 +11,7 @@ import android.media.RingtoneManager
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -59,6 +60,7 @@ object AlarmSoundController {
     private var activeMediaPlayer: MediaPlayer? = null
     private var activeRingtone: Ringtone? = null
     private var stopJob: Job? = null
+    private var volumeRampJob: Job? = null
     private var activeFocusRequest: AudioFocusRequest? = null
     private var activeVibrator: Vibrator? = null
     private var activeCompletionSignal: CompletableDeferred<Unit>? = null
@@ -112,6 +114,8 @@ object AlarmSoundController {
         customUriStr: String?,
         durationMs: Long,
         vibrationPattern: LongArray? = null,
+        repeatVibration: Boolean = false,
+        gradualVolumeDurationMs: Long = 0L,
         onTimeout: (() -> Unit)? = null
     ) {
         val appContext = context.applicationContext
@@ -128,6 +132,8 @@ object AlarmSoundController {
                 customUriStr = customUriStr,
                 durationMs = durationMs,
                 vibrationPattern = vibrationPattern,
+                repeatVibration = repeatVibration,
+                gradualVolumeDurationMs = gradualVolumeDurationMs,
                 signal = signal,
                 onTimeout = onTimeout
             )
@@ -141,6 +147,8 @@ object AlarmSoundController {
         customUriStr: String?,
         durationMs: Long,
         vibrationPattern: LongArray?,
+        repeatVibration: Boolean,
+        gradualVolumeDurationMs: Long,
         signal: CompletableDeferred<Unit>,
         onTimeout: (() -> Unit)?
     ) {
@@ -170,31 +178,37 @@ object AlarmSoundController {
         val defaultUri = resolveDefaultUri(appContext, kind)
         val targetUri = resolveToneUri(appContext, kind, customUriStr)
         val loop = (kind == ToneKind.ALARM)
+        val useGradual = kind == ToneKind.ALARM && gradualVolumeDurationMs > 0L
+        val initialVolume = if (useGradual) 0.15f else 1.0f
 
         var started = false
         var usedRingtone = false
 
         if (targetUri != null) {
             if (targetUri.scheme == ContentResolver.SCHEME_FILE) {
-                started = startMediaPlayerFromFile(appContext, targetUri, attrs, loop, generation)
+                started = startMediaPlayerFromFile(appContext, targetUri, attrs, loop, initialVolume, generation)
             } else {
                 // For system/provider URIs, prefer RingtoneManager (privileged IRingtonePlayer), then MediaPlayer
-                usedRingtone = startRingtone(appContext, targetUri, attrs, loop)
-                started = usedRingtone || startMediaPlayerFromUri(appContext, targetUri, attrs, loop, generation)
+                usedRingtone = startRingtone(appContext, targetUri, attrs, loop, initialVolume)
+                started = usedRingtone || startMediaPlayerFromUri(appContext, targetUri, attrs, loop, initialVolume, generation)
             }
         }
 
         if (!started && defaultUri != null && targetUri != defaultUri) {
-            usedRingtone = startRingtone(appContext, defaultUri, attrs, loop)
-            started = usedRingtone || startMediaPlayerFromUri(appContext, defaultUri, attrs, loop, generation)
+            usedRingtone = startRingtone(appContext, defaultUri, attrs, loop, initialVolume)
+            started = usedRingtone || startMediaPlayerFromUri(appContext, defaultUri, attrs, loop, initialVolume, generation)
         }
 
         if (!started) {
             playEmergencyBeep(usage)
         }
 
+        if (useGradual && started) {
+            startGradualVolumeRamp(gradualVolumeDurationMs, generation)
+        }
+
         if (vibrationPattern != null) {
-            vibratePattern(appContext, vibrationPattern)
+            vibratePattern(appContext, vibrationPattern, kind, repeatVibration)
         }
 
         stopJob = mainScope.launch {
@@ -227,11 +241,30 @@ object AlarmSoundController {
         }
     }
 
+    private fun startGradualVolumeRamp(rampDurationMs: Long, generation: Long) {
+        volumeRampJob?.cancel()
+        volumeRampJob = mainScope.launch {
+            val steps = 20
+            val stepDelay = (rampDurationMs / steps).coerceAtLeast(150L)
+            for (i in 1..steps) {
+                if (generation != playbackGeneration) return@launch
+                delay(stepDelay)
+                if (generation != playbackGeneration) return@launch
+                val vol = (0.15f + (0.85f * (i.toFloat() / steps))).coerceIn(0.15f, 1.0f)
+                runCatching { activeMediaPlayer?.setVolume(vol, vol) }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    runCatching { activeRingtone?.volume = vol }
+                }
+            }
+        }
+    }
+
     private fun startMediaPlayerFromFile(
         context: Context,
         uri: Uri,
         attrs: AudioAttributes,
         loop: Boolean,
+        initialVolume: Float,
         generation: Long
     ): Boolean {
         return try {
@@ -244,6 +277,7 @@ object AlarmSoundController {
                     setDataSource(fis.fd)
                 }
                 isLooping = loop
+                setVolume(initialVolume, initialVolume)
                 setOnCompletionListener {
                     if (generation == playbackGeneration) stopOnMain(context)
                 }
@@ -268,6 +302,7 @@ object AlarmSoundController {
         uri: Uri,
         attrs: AudioAttributes,
         loop: Boolean,
+        initialVolume: Float,
         generation: Long
     ): Boolean {
         return try {
@@ -275,6 +310,7 @@ object AlarmSoundController {
                 setAudioAttributes(attrs)
                 setDataSource(context, uri)
                 isLooping = loop
+                setVolume(initialVolume, initialVolume)
                 setOnCompletionListener {
                     if (generation == playbackGeneration) stopOnMain(context)
                 }
@@ -298,13 +334,15 @@ object AlarmSoundController {
         context: Context,
         uri: Uri,
         attrs: AudioAttributes,
-        loop: Boolean
+        loop: Boolean,
+        initialVolume: Float
     ): Boolean {
         return try {
             val ringtone = RingtoneManager.getRingtone(context, uri) ?: return false
             ringtone.audioAttributes = attrs
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 ringtone.isLooping = loop
+                ringtone.volume = initialVolume
             }
             ringtone.play()
             activeRingtone = ringtone
@@ -325,6 +363,17 @@ object AlarmSoundController {
             ToneGenerator(stream, 85).startTone(ToneGenerator.TONE_PROP_BEEP2, 450)
         } catch (e: Exception) {
             Log.w(TAG, "Emergency ToneGenerator failed", e)
+        }
+    }
+
+    /**
+     * Silences active audio & vibration (e.g. hardware Volume-Silence or incoming phone call)
+     * while preserving any pending ring-timeout job.
+     */
+    fun silenceCurrentPlayback(context: Context? = null) {
+        val appCtx = context?.applicationContext
+        mainScope.launch {
+            releaseAudioAndVibratorOnly(appCtx)
         }
     }
 
@@ -351,6 +400,12 @@ object AlarmSoundController {
     private fun releasePlayersOnly(appContext: Context?) {
         stopJob?.cancel()
         stopJob = null
+        releaseAudioAndVibratorOnly(appContext)
+    }
+
+    private fun releaseAudioAndVibratorOnly(appContext: Context?) {
+        volumeRampJob?.cancel()
+        volumeRampJob = null
 
         try {
             activeMediaPlayer?.let { mp ->
@@ -384,7 +439,12 @@ object AlarmSoundController {
         }
     }
 
-    private fun vibratePattern(context: Context, pattern: LongArray) {
+    private fun vibratePattern(
+        context: Context,
+        pattern: LongArray,
+        kind: ToneKind,
+        repeat: Boolean
+    ) {
         try {
             val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
@@ -394,7 +454,15 @@ object AlarmSoundController {
                 context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             }
             activeVibrator = vibrator
-            vibrator?.vibrate(VibrationEffect.createWaveform(pattern, -1))
+            val effect = VibrationEffect.createWaveform(pattern, if (repeat) 0 else -1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && kind == ToneKind.ALARM) {
+                val attrs = VibrationAttributes.Builder()
+                    .setUsage(VibrationAttributes.USAGE_ALARM)
+                    .build()
+                vibrator?.vibrate(effect, attrs)
+            } else {
+                vibrator?.vibrate(effect)
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Vibration failed", e)
         }

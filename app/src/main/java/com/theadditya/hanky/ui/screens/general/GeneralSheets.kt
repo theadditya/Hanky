@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,12 +30,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theadditya.hanky.data.model.DistractionAppEntity
 import com.theadditya.hanky.data.repository.HankyRepository
+import com.theadditya.hanky.ui.components.HankyAlertDialog
 import com.theadditya.hanky.ui.components.HankyCard
+import com.theadditya.hanky.ui.components.HankyModalBottomSheet
 import com.theadditya.hanky.ui.components.HankyPillChip
 import com.theadditya.hanky.ui.components.HankySettingRow
 import com.theadditya.hanky.ui.components.HankySheetHeader
 import com.theadditya.hanky.ui.components.hankyInteractive
 import com.theadditya.hanky.ui.components.hankyTextFieldColors
+import com.theadditya.hanky.ui.components.resolve3DShadowColor
 import com.theadditya.hanky.ui.theme.*
 import com.theadditya.hanky.util.ActiveHoursCalculator
 import com.theadditya.hanky.util.PermissionUtils
@@ -52,14 +56,16 @@ fun PermissionsBottomSheet(
     hasPhonePermission: Boolean,
     hasNotificationPermission: Boolean,
     canScheduleExactAlarms: Boolean,
+    canUseFullScreenIntent: Boolean,
     onRequestNotificationPermission: () -> Unit,
     onOpenUsageAccess: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
+    onOpenFullScreenIntentSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -85,7 +91,7 @@ fun PermissionsBottomSheet(
                     needsDivider = true
                     HankySettingRow(
                         icon = Icons.Default.Security,
-                        iconTint = AccentRed,
+                        iconTint = HankyIconTint,
                         title = "Usage Access",
                         subtitle = "Detect distraction apps during focus",
                         trailingContent = {
@@ -100,7 +106,7 @@ fun PermissionsBottomSheet(
                     needsDivider = true
                     HankySettingRow(
                         icon = Icons.Default.Phone,
-                        iconTint = AccentOrange,
+                        iconTint = HankyIconTint,
                         title = "Phone State",
                         subtitle = "Auto-pause timer during calls",
                         trailingContent = {
@@ -115,7 +121,7 @@ fun PermissionsBottomSheet(
                     needsDivider = true
                     HankySettingRow(
                         icon = Icons.Default.Notifications,
-                        iconTint = AccentRed,
+                        iconTint = HankyIconTint,
                         title = "Notifications",
                         subtitle = "Live timer, penalties, and wake alarms",
                         trailingContent = {
@@ -127,13 +133,28 @@ fun PermissionsBottomSheet(
                 }
                 if (!canScheduleExactAlarms) {
                     if (needsDivider) HorizontalDivider(color = DividerColor)
+                    needsDivider = true
                     HankySettingRow(
                         icon = Icons.Default.Alarm,
-                        iconTint = AccentBlue,
+                        iconTint = HankyIconTint,
                         title = "Alarms & Reminders",
                         subtitle = "Fire morning alarms and reminders on time",
                         trailingContent = {
                             TextButton(onClick = onOpenExactAlarmSettings) {
+                                Text("Allow", color = AccentOrange, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    )
+                }
+                if (!canUseFullScreenIntent) {
+                    if (needsDivider) HorizontalDivider(color = DividerColor)
+                    HankySettingRow(
+                        icon = Icons.Default.Fullscreen,
+                        iconTint = HankyIconTint,
+                        title = "Full-Screen Alarms",
+                        subtitle = "Ring morning alarm across the full lockscreen",
+                        trailingContent = {
+                            TextButton(onClick = onOpenFullScreenIntentSettings) {
                                 Text("Allow", color = AccentOrange, fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -177,7 +198,7 @@ fun BlockedAppsBottomSheet(
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -199,10 +220,10 @@ fun BlockedAppsBottomSheet(
                 trailingAction = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onRescan, enabled = !isLoadingApps) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Rescan", tint = TextSecondary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Refresh, contentDescription = "Rescan", tint = HankyIconTint, modifier = Modifier.size(20.dp))
                         }
                         IconButton(onClick = { showAddCustomDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "Add Custom", tint = AccentOrange, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.Add, contentDescription = "Add Custom", tint = HankyIconTint, modifier = Modifier.size(22.dp))
                         }
                     }
                 }
@@ -213,12 +234,12 @@ fun BlockedAppsBottomSheet(
                 onValueChange = { searchQuery = it },
                 placeholder = { Text("Search installed apps...", fontSize = 13.5.sp, color = TextMuted) },
                 leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(19.dp))
+                    Icon(Icons.Default.Search, contentDescription = null, tint = HankyIconTint, modifier = Modifier.size(19.dp))
                 },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = HankyIconTint, modifier = Modifier.size(18.dp))
                         }
                     }
                 },
@@ -303,7 +324,7 @@ fun BlockedAppsBottomSheet(
         var customAppName by remember { mutableStateOf("") }
         var customPackageName by remember { mutableStateOf("") }
 
-        AlertDialog(
+        HankyAlertDialog(
             onDismissRequest = { showAddCustomDialog = false },
             containerColor = SurfaceDark,
             shape = RoundedCornerShape(18.dp),
@@ -371,7 +392,7 @@ private fun BlockedAppRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(NeoInset.copy(alpha = 0.55f))
-            .border(1.dp, NeoBorder, RoundedCornerShape(14.dp))
+            .border(0.75.dp, DividerColor.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -417,6 +438,8 @@ fun SleepScheduleBottomSheet(
     wakeHour: Int,
     wakeMinute: Int,
     bedtimeAlarmEnabled: Boolean,
+    canUseFullScreenIntent: Boolean,
+    canScheduleExactAlarms: Boolean,
     customAlarmUri: String?,
     customAlarmTitle: String,
     isTestingWakeAlarm: Boolean,
@@ -424,6 +447,21 @@ fun SleepScheduleBottomSheet(
     onPickCustomAlarmFile: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val prefs = repo.preferences
+    val snoozeMinutes by prefs.alarmSnoozeMinutes.collectAsState(initial = prefs.cachedAlarmSnoozeMinutes)
+    val maxSnoozes by prefs.alarmMaxSnoozes.collectAsState(initial = prefs.cachedAlarmMaxSnoozes)
+    val autoSnooze by prefs.alarmAutoSnooze.collectAsState(initial = prefs.cachedAlarmAutoSnooze)
+    val ringDurationMinutes by prefs.alarmRingDurationMinutes.collectAsState(initial = prefs.cachedAlarmRingDurationMinutes)
+    val gradualVolume by prefs.alarmGradualVolume.collectAsState(initial = prefs.cachedAlarmGradualVolume)
+    val vibrationEnabled by prefs.alarmVibrationEnabled.collectAsState(initial = prefs.cachedAlarmVibrationEnabled)
+    val volumeButtonBehavior by prefs.alarmVolumeButtonBehavior.collectAsState(initial = prefs.cachedAlarmVolumeButtonBehavior)
+    val dismissChallenge by prefs.alarmDismissChallenge.collectAsState(initial = prefs.cachedAlarmDismissChallenge)
+    val alarmLabel by prefs.alarmLabel.collectAsState(initial = prefs.cachedAlarmLabel)
+    val activeDaysMask by prefs.alarmActiveDaysMask.collectAsState(initial = prefs.cachedAlarmActiveDaysMask)
+    val snoozeTriggerAtMillis by prefs.snoozeTriggerAtMillis.collectAsState()
+    val snoozeCount by prefs.snoozeCountState.collectAsState()
+    val skippedWakeDate by prefs.skippedWakeDateState.collectAsState()
+
     val sleepDurationMinutes = ActiveHoursCalculator.calculateSleepDurationMinutes(
         bedHour = bedtimeHour,
         bedMinute = bedtimeMinute,
@@ -435,7 +473,7 @@ fun SleepScheduleBottomSheet(
     val sleepDurationStr = if (mins == 0) "$hrs hrs sleep" else "${hrs}h ${mins}m sleep"
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -456,12 +494,135 @@ fun SleepScheduleBottomSheet(
                 onDismiss = onDismiss
             )
 
+            if (!canUseFullScreenIntent || !canScheduleExactAlarms) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AccentOrange.copy(alpha = 0.1f))
+                        .border(1.dp, AccentOrange.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (!canUseFullScreenIntent) {
+                            "Allow Full-Screen Alarms so the morning alarm opens over your lockscreen."
+                        } else {
+                            "Allow Alarms & Reminders for exact morning wake-up timing."
+                        },
+                        color = TextPrimary,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = {
+                            if (!canUseFullScreenIntent) {
+                                PermissionUtils.openFullScreenIntentSettings(context)
+                            } else {
+                                PermissionUtils.openExactAlarmSettings(context)
+                            }
+                        }
+                    ) {
+                        Text("Allow", color = AccentOrange, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+            }
+
             BedtimeStatusBanner(
                 bedtimeHour = bedtimeHour,
                 bedtimeMinute = bedtimeMinute,
                 wakeHour = wakeHour,
                 wakeMinute = wakeMinute
             )
+
+            var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(15_000L)
+                    nowMillis = System.currentTimeMillis()
+                }
+            }
+            val isSnoozedNow = snoozeTriggerAtMillis > nowMillis
+            if (isSnoozedNow) {
+                val snoozeCal = remember(snoozeTriggerAtMillis) {
+                    Calendar.getInstance().apply { timeInMillis = snoozeTriggerAtMillis }
+                }
+                val snoozeTimeStr = ActiveHoursCalculator.formatTime(
+                    snoozeCal.get(Calendar.HOUR_OF_DAY),
+                    snoozeCal.get(Calendar.MINUTE)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AccentOrange.copy(alpha = 0.12f))
+                        .border(1.dp, AccentOrange.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Snoozed · Rings at $snoozeTimeStr (Snooze #$snoozeCount)",
+                        color = TextPrimary,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = {
+                        com.theadditya.hanky.service.BedtimeAlarmManager.cancelSnoozeAlarm(context)
+                    }) {
+                        Text("Cancel", color = AccentRed, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+            } else if (bedtimeAlarmEnabled) {
+                val nextMillis = remember(wakeHour, wakeMinute, activeDaysMask, skippedWakeDate, bedtimeAlarmEnabled) {
+                    com.theadditya.hanky.service.BedtimeAlarmManager.getNextScheduledWakeMillis(includeSkipped = true)
+                }
+                val nextText = if (nextMillis != null) {
+                    val deltaStr = com.theadditya.hanky.service.AlarmScheduleCalculator.formatTimeUntil(nextMillis - nowMillis)
+                    val dateStr = com.theadditya.hanky.service.AlarmScheduleCalculator.formatShortDayAndTime(nextMillis)
+                    if (!skippedWakeDate.isNullOrBlank()) {
+                        "Next skipped · Rings $dateStr (in $deltaStr)"
+                    } else {
+                        "Next alarm in $deltaStr · $dateStr"
+                    }
+                } else {
+                    "No active days selected"
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(NeoInset.copy(alpha = 0.55f))
+                        .border(0.75.dp, DividerColor.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = nextText,
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (!skippedWakeDate.isNullOrBlank()) {
+                        TextButton(onClick = {
+                            com.theadditya.hanky.service.BedtimeAlarmManager.clearSkippedAlarm(context)
+                        }) {
+                            Text("Undo Skip", color = AccentBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        }
+                    } else if (nextMillis != null) {
+                        TextButton(onClick = {
+                            com.theadditya.hanky.service.BedtimeAlarmManager.skipNextAlarm(context)
+                        }) {
+                            Text("Skip Next", color = TextSecondary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -542,6 +703,7 @@ fun SleepScheduleBottomSheet(
                                 com.theadditya.hanky.service.BedtimeAlarmManager.scheduleWakeAlarm(context)
                             } else {
                                 com.theadditya.hanky.service.BedtimeAlarmManager.cancelWakeAlarm(context)
+                                com.theadditya.hanky.service.BedtimeAlarmManager.cancelSnoozeAlarm(context)
                             }
                         },
                         colors = SwitchDefaults.colors(
@@ -549,6 +711,177 @@ fun SleepScheduleBottomSheet(
                             checkedTrackColor = AccentBlue
                         )
                     )
+                }
+            }
+
+            if (bedtimeAlarmEnabled) {
+                // Active Days & Label Card
+                HankyCard(cornerRadius = 14.dp, containerColor = NeoInset.copy(alpha = 0.45f)) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Active Days", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val days = listOf(
+                                Calendar.SUNDAY to "S",
+                                Calendar.MONDAY to "M",
+                                Calendar.TUESDAY to "T",
+                                Calendar.WEDNESDAY to "W",
+                                Calendar.THURSDAY to "T",
+                                Calendar.FRIDAY to "F",
+                                Calendar.SATURDAY to "S"
+                            )
+                            days.forEach { (calDay, shortLabel) ->
+                                val selected = com.theadditya.hanky.service.AlarmScheduleCalculator.isDayEnabled(
+                                    activeDaysMask,
+                                    calDay
+                                )
+                                HankyPillChip(
+                                    label = shortLabel,
+                                    selected = selected,
+                                    onClick = {
+                                        val nextMask = com.theadditya.hanky.service.AlarmScheduleCalculator.toggleDay(
+                                            activeDaysMask,
+                                            calDay
+                                        )
+                                        prefs.setAlarmActiveDaysMask(nextMask)
+                                        com.theadditya.hanky.service.BedtimeAlarmManager.scheduleWakeAlarm(context)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = alarmLabel,
+                            onValueChange = { prefs.setAlarmLabel(it) },
+                            label = { Text("Alarm Label (optional)", fontSize = 12.sp) },
+                            placeholder = { Text("e.g. Morning Deep Work", fontSize = 12.5.sp, color = TextMuted) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = hankyTextFieldColors(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                // Snooze & Stop Behavior Card
+                HankyCard(cornerRadius = 14.dp, containerColor = NeoInset.copy(alpha = 0.45f)) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Snooze Duration", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val snoozeOptions = listOf(0 to "Off", 5 to "5m", 10 to "10m", 15 to "15m", 20 to "20m")
+                            snoozeOptions.forEach { (mins, label) ->
+                                val selected = if (mins == 0) maxSnoozes == 0 else (maxSnoozes != 0 && snoozeMinutes == mins)
+                                HankyPillChip(
+                                    label = label,
+                                    selected = selected,
+                                    onClick = {
+                                        if (mins == 0) {
+                                            prefs.setAlarmMaxSnoozes(0)
+                                        } else {
+                                            prefs.setAlarmSnoozeMinutes(mins)
+                                            if (maxSnoozes == 0) prefs.setAlarmMaxSnoozes(3)
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        if (maxSnoozes != 0) {
+                            Text("Max Snoozes", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                val maxOptions = listOf(1 to "1", 2 to "2", 3 to "3", -1 to "∞")
+                                maxOptions.forEach { (count, label) ->
+                                    HankyPillChip(
+                                        label = label,
+                                        selected = maxSnoozes == count,
+                                        onClick = { prefs.setAlarmMaxSnoozes(count) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                            AlarmOptionSwitchRow(
+                                title = "Auto-snooze on timeout",
+                                subtitle = "Snoozes automatically if unanswered",
+                                checked = autoSnooze,
+                                onCheckedChange = { prefs.setAlarmAutoSnooze(it) }
+                            )
+                        }
+
+                        HorizontalDivider(color = DividerColor)
+
+                        Text("Stop Method", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            com.theadditya.hanky.service.WakeAlarmService.DismissChallenge.entries.forEach { mode ->
+                                HankyPillChip(
+                                    label = mode.label,
+                                    selected = dismissChallenge.equals(mode.name, ignoreCase = true),
+                                    onClick = { prefs.setAlarmDismissChallenge(mode.name) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Sound, Vibration & Hardware Keys Card
+                HankyCard(cornerRadius = 14.dp, containerColor = NeoInset.copy(alpha = 0.45f)) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AlarmOptionSwitchRow(
+                            title = "Gradual volume fade-in",
+                            subtitle = "Ramps up smoothly over 20 seconds",
+                            checked = gradualVolume,
+                            onCheckedChange = { prefs.setAlarmGradualVolume(it) }
+                        )
+                        AlarmOptionSwitchRow(
+                            title = "Vibrate while ringing",
+                            subtitle = "Continuous pulse pattern until stopped",
+                            checked = vibrationEnabled,
+                            onCheckedChange = { prefs.setAlarmVibrationEnabled(it) }
+                        )
+
+                        Text("Max Ring Duration", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf(1 to "1m", 3 to "3m", 5 to "5m", 10 to "10m").forEach { (mins, label) ->
+                                HankyPillChip(
+                                    label = label,
+                                    selected = ringDurationMinutes == mins,
+                                    onClick = { prefs.setAlarmRingDurationMinutes(mins) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        Text("Volume Buttons", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf("SNOOZE" to "Snooze", "SILENCE" to "Silence", "NONE" to "Ignore").forEach { (id, label) ->
+                                HankyPillChip(
+                                    label = label,
+                                    selected = volumeButtonBehavior.equals(id, ignoreCase = true),
+                                    onClick = { prefs.setAlarmVolumeButtonBehavior(id) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -560,7 +893,7 @@ fun SleepScheduleBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Default.Alarm, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Alarm, contentDescription = null, tint = HankyIconTint, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text("Alarm tone", color = TextSecondary, fontSize = 11.sp)
@@ -592,7 +925,7 @@ fun SleepScheduleBottomSheet(
                             onClick = onPickSystemAlarm,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeoBorder)
+                            border = BorderStroke(1.dp, DividerColor)
                         ) {
                             Text("System Alarms", fontSize = 12.sp, color = TextPrimary)
                         }
@@ -600,7 +933,7 @@ fun SleepScheduleBottomSheet(
                             onClick = onPickCustomAlarmFile,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeoBorder)
+                            border = BorderStroke(1.dp, DividerColor)
                         ) {
                             Text("Audio File", fontSize = 12.sp, color = TextPrimary)
                         }
@@ -630,11 +963,42 @@ fun SleepScheduleBottomSheet(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (isTestingWakeAlarm) "Stop Alarm" else "Test Alarm", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text(
+                            if (isTestingWakeAlarm) "Stop Alarm" else "Test Full-Screen Alarm",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AlarmOptionSwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.Medium, color = TextPrimary, fontSize = 13.5.sp)
+            Text(subtitle, color = TextSecondary, fontSize = 11.5.sp)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = OnNeoPrimary,
+                checkedTrackColor = AccentBlue
+            )
+        )
     }
 }
 
@@ -645,11 +1009,20 @@ private fun ScheduleTimeTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val tileShape = RoundedCornerShape(14.dp)
+    val tileShadow = resolve3DShadowColor(LocalHankyColors.current)
     Column(
         modifier = modifier
+            .shadow(
+                elevation = 3.dp,
+                shape = tileShape,
+                clip = false,
+                ambientColor = tileShadow,
+                spotColor = tileShadow
+            )
             .hankyInteractive(cornerRadius = 14.dp, pressScale = 0.97f, onClick = onClick)
-            .background(NeoInset)
-            .border(1.dp, NeoBorder, RoundedCornerShape(14.dp))
+            .background(SurfaceDark)
+            .border(1.dp, DividerColor.copy(alpha = 0.75f), tileShape)
             .padding(14.dp)
     ) {
         Text(label, fontSize = 12.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
@@ -697,7 +1070,7 @@ private fun BedtimeStatusBanner(
         Icon(
             imageVector = if (isSleepingNow) Icons.Default.Bedtime else Icons.Default.WbSunny,
             contentDescription = null,
-            tint = accent,
+            tint = HankyIconTint,
             modifier = Modifier.size(19.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))
@@ -730,7 +1103,7 @@ fun RemindersBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    HankyModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceDark,
@@ -819,7 +1192,7 @@ fun RemindersBottomSheet(
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Notifications, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(17.dp))
+                    Icon(Icons.Default.Notifications, contentDescription = null, tint = HankyIconTint, modifier = Modifier.size(17.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Device is on Vibrate or Notification volume is 0. Test previews use Media volume.",
@@ -838,7 +1211,7 @@ fun RemindersBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Default.MusicNote, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.MusicNote, contentDescription = null, tint = HankyIconTint, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text("Alert tone", color = TextSecondary, fontSize = 11.sp)
@@ -888,7 +1261,7 @@ fun RemindersBottomSheet(
                             onClick = onPickSystemNotifTone,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeoBorder)
+                            border = BorderStroke(1.dp, DividerColor)
                         ) {
                             Text("System Tones", fontSize = 12.sp, color = TextPrimary)
                         }
@@ -896,7 +1269,7 @@ fun RemindersBottomSheet(
                             onClick = onPickCustomNotifFile,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeoBorder)
+                            border = BorderStroke(1.dp, DividerColor)
                         ) {
                             Text("Audio File", fontSize = 12.sp, color = TextPrimary)
                         }
@@ -919,7 +1292,7 @@ fun RemindersBottomSheet(
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeoBorder)
+                            border = BorderStroke(1.dp, DividerColor)
                         ) {
                             Text("Test Reminder", fontSize = 12.sp, color = TextPrimary)
                         }
@@ -927,7 +1300,7 @@ fun RemindersBottomSheet(
                             onClick = { PermissionUtils.openAppNotificationSettings(context) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeoBorder)
+                            border = BorderStroke(1.dp, DividerColor)
                         ) {
                             Text("OS Channels", fontSize = 12.sp, color = TextPrimary)
                         }
@@ -941,7 +1314,7 @@ fun RemindersBottomSheet(
                             },
                             modifier = Modifier.align(Alignment.End)
                         ) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(14.dp), tint = TextSecondary)
+                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(14.dp), tint = HankyIconTint)
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Reset to Default Notification", fontSize = 12.sp, color = TextSecondary)
                         }

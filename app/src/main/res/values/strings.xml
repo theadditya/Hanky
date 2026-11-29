@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Hanky</string>
-    <string name="widget_description" formatted="false">Live focus task status and daily 80% streak progress</string>
+    <string name="widget_description" formatted="false">Daily focus dashboard with live timer, 80% goal progress, and upcoming tasks</string>
+    <string name="widget_compact_description" formatted="false">Compact 2x2 focus timer, streak, and quick-start control</string>
 </resources>

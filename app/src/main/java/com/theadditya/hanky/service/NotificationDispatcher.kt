@@ -26,6 +26,8 @@ object NotificationDispatcher {
     private const val ROLLOVER_NOTIFICATION_ID = 3021
     private const val STREAK_RISK_NOTIFICATION_ID = 3022
     private const val WIND_DOWN_NOTIFICATION_ID = 3023
+    private const val BADGE_TARGET_NOTIFICATION_ID = 3024
+    private const val FIVE_DAYS_MILLIS = 5L * 24L * 60L * 60L * 1000L
 
     fun saveNotificationToDb(
         category: NotificationCategory,
@@ -196,6 +198,62 @@ object NotificationDispatcher {
             priority = NotificationCompat.PRIORITY_DEFAULT,
             category = NotificationCompat.CATEGORY_REMINDER
         )
+    }
+
+    fun postBadgeUnlocked(
+        context: Context,
+        badgeId: String,
+        badgeTitle: String,
+        snapshotText: String
+    ) {
+        val copy = NotificationCopyRegistry.getBadgeUnlockedCopy(
+            persona = NotificationPersona.DYNAMIC_SHUFFLE,
+            badgeTitle = badgeTitle,
+            snapshotText = snapshotText
+        )
+        saveNotificationToDb(NotificationCategory.BADGE_UNLOCKED, copy.title, copy.body)
+
+        val notificationId = 3100 + (badgeId.hashCode() and 0x0FFF)
+        postSimpleNotification(
+            context = context,
+            channelId = HankyApplication.SUMMARY_CHANNEL_ID,
+            notificationId = notificationId,
+            title = copy.title,
+            body = copy.body,
+            priority = NotificationCompat.PRIORITY_DEFAULT,
+            category = NotificationCompat.CATEGORY_STATUS
+        )
+    }
+
+    fun postBadgeTarget(
+        context: Context,
+        badgeTitle: String,
+        progressLabel: String,
+        criteriaHint: String
+    ): Boolean {
+        val app = HankyApplication.instance
+        if (!app.preferencesManager.tryClaimIntervalNotificationSlot("badge_target", FIVE_DAYS_MILLIS)) {
+            return false
+        }
+
+        val copy = NotificationCopyRegistry.getBadgeTargetCopy(
+            persona = NotificationPersona.DYNAMIC_SHUFFLE,
+            badgeTitle = badgeTitle,
+            progressLabel = progressLabel,
+            criteriaHint = criteriaHint
+        )
+        saveNotificationToDb(NotificationCategory.BADGE_TARGET, copy.title, copy.body)
+
+        postSimpleNotification(
+            context = context,
+            channelId = HankyApplication.PLANNING_CHANNEL_ID,
+            notificationId = BADGE_TARGET_NOTIFICATION_ID,
+            title = copy.title,
+            body = copy.body,
+            priority = NotificationCompat.PRIORITY_DEFAULT,
+            category = NotificationCompat.CATEGORY_REMINDER
+        )
+        return true
     }
 
     private fun postSimpleNotification(
